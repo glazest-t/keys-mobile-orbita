@@ -1,5 +1,5 @@
 import editorial from '../../../spec/hotel-editorial.json' with {type:'json'};
-import {addedVisuals} from './searchFacets.ts';
+import {addedVisuals,hotelSearchSource} from './searchFacets.ts';
 // Visual content follows «Все экраны». Prices, inventory and all bookings remain demo data.
 // The hotel's cover is served locally so contrast can be measured on the image.
 // Source: https://mantera.ru/upload/iblock/085/k3rkzcqoh8t9b345pyoiz36iafe9ouro.jpg
@@ -79,8 +79,9 @@ function reviewSamples(id:string):HotelReview[]{
 }
 // Demo attachments reuse this hotel's gallery; they are not real guest uploads.
 export function hotelReviews(id:string):HotelReview[]{
- const photos=[...new Set(hotelVisual(id).photos)];
  const original=reviewSamples(id);
+ if(hotelSearchSource(id))return original;
+ const photos=[...new Set(hotelVisual(id).photos)];
  const names=new Set(original.map(review=>review.name));
  const reviews=[...original,...variedReviewExamples.filter(review=>!names.has(review.name))].slice(0,25);
  const photoCounts=[3,2,0,0,1,0,0,2,0,3,0,1,0,0,2,0,0,3,0,1,0,0,2,0,0];
@@ -92,6 +93,7 @@ export function hotelReviewTags(id:string){return ['Все',...new Set(hotelRevi
 // Short summaries of the prototype's positive review examples.
 export function hotelReviewPraise(id:string){
  if(id==='orbit-sea')return 'завтраки, спа и близость к морю';
+ if(hotelSearchSource(id))return '';
  const labels:Record<string,string>={'Еда':'питание','Тишина':'спокойную атмосферу','Номера':'комфортные номера','Спа':'спа','Транспорт':'удобное расположение','Бассейн':'бассейн','Сервис':'внимательный персонал','Чистота':'чистоту','Расположение':'расположение','Завтрак':'завтраки'};
  const points=[...new Set(hotelReviews(id).filter(r=>Number(r.score.replace(',','.'))>=4.5).flatMap(r=>r.tags).map(tag=>labels[tag]).filter(Boolean))].slice(0,3);
  return points.length>1?points.slice(0,-1).join(', ')+' и '+points[points.length-1]:points[0]||'';

@@ -1,3 +1,5 @@
+import {BookingInclusions} from './BookingSummary';
+import {travelPlanRate} from './travelPlanCatalog';
 import {awaitingPayment} from './pendingPayment';
 import {AwaitingPaymentStatus} from './PendingBooking';
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
@@ -24,7 +26,7 @@ import {BottomSheet,FlowStack,MobileScroll,useFlow,type FlowScreen} from '../mob
 import {StatusBadge,Button,Icon,Row} from '../ui';
 import {catalog,dateLabel,guestLabel,nights,formatMoney,hotelPhoto,cancellationDeadline,cancellationLabel,cancelBooking,type Booking,type Commerce} from './model';
 import {bookingGuests,wishSummary} from './bookingParty';
-import {rateTitle} from './roomOffers';
+import {rateMealLabel,rateTitle} from './roomOffers';
 import {guestCountLabel} from './search';
 import {CancellationPanel} from './Catalog';
 import {amendmentInput,commitAmendment,previewAmendment,type AmendmentInput,type AmendmentPreview} from './amendment';
@@ -62,7 +64,7 @@ function RecordDetails({active=true}:{active?:boolean}){
  <Section title="Проживание"><InfoRow label="Заезд">{shortDate(d.search.checkIn)} · с {tripFacts(b).checkInTime}</InfoRow><InfoRow label="Выезд">{shortDate(d.search.checkOut)} · до {tripFacts(b).checkOutTime}</InfoRow><InfoRow label="Срок">{stayLength(d.search)} · {d.search.checkIn.slice(0,4)} год</InfoRow></Section>
  <Section title="Номер и гости"><InfoRow label="Номер">{room.title}</InfoRow>{b.stay&&<InfoRow label="Размещение">{b.stay.roomNumber} · {b.stay.floor} этаж</InfoRow>}<InfoRow label="Гости">{partyLabel(d.search)}</InfoRow><InfoRow label="На имя">{d.contact.name} {d.contact.surname}</InfoRow>{guests.map((g,i)=><InfoRow key={i} label={`Гость ${i+2}`}>{g.name} {g.surname}</InfoRow>)}</Section>
  <div className="record-details-column">
- <Section title={'Тариф «'+rateTitle(rate)+'»'}><InfoRow label="Питание" positive={mealIncludesBreakfast(rate.mealPlan)||d.services.includes('sea-breakfast')}>{mealIncludesBreakfast(rate.mealPlan)?mealLabel(rate.mealPlan):d.services.includes('sea-breakfast')?'Добавлен':'Не включён'}</InfoRow><InfoRow label="Wi-Fi" positive>Включён</InfoRow><CancellationTerms booking={b}/></Section>
+ <Section title={'Тариф «'+rateTitle(rate)+'»'}><InfoRow label="Питание" positive={mealIncludesBreakfast(rate.mealPlan)||d.services.includes('sea-breakfast')}>{travelPlanRate(rate.id)?rateMealLabel(rate):mealIncludesBreakfast(rate.mealPlan)?mealLabel(rate.mealPlan):d.services.includes('sea-breakfast')?'Добавлен':'Не включён'}</InfoRow><InfoRow label="Wi-Fi" positive>Включён</InfoRow><CancellationTerms booking={b}/>{travelPlanRate(rate.id)&&<BookingInclusions draft={d}/>}</Section>
  {!pending&&<section className="record-section record-confirmation-documents"><h2>Документы поездки</h2><div className="record-card"><RecordDocumentsLink pending={pending} title="Подтверждение брони" onOpen={()=>flow.push(recordScreen(false,true))}/></div></section>}
  </div>
 

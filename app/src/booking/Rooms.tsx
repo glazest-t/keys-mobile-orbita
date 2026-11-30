@@ -10,11 +10,12 @@ import {hotelProgramProgress} from '../rewards/loyalty';
 import {ratePrice} from './friendlyRate';
 import {FriendlyRateBadge} from '../hotelier/FriendlyRateBadge';
 import {mealLabel,mealIncludesBreakfast} from './searchFacets';
-import {createContext,useContext,useState,type ReactNode,type Dispatch,type SetStateAction} from 'react';
+import {createContext,useContext,useId,useState,type ReactNode,type Dispatch,type SetStateAction} from 'react';
 import {BottomSheet,Carousel,MobileScroll,useFlow,type FlowScreen} from '../mobile';
 import {Button,Icon,IconButton,StatusBadge} from '../ui';
 import {catalog,type Commerce,cancellationLabel,cancellationDeadline,formatMoney} from './model';
-import {roomOffers,roomQuote,rateTitle,includedRoomServices,roomBeds,bedOptions} from './roomOffers';
+import {groupedRoomOffers,roomQuote,rateTitle,rateMealLabel,includedRateDescriptions,includedRateServices,roomBeds,bedOptions} from './roomOffers';
+import {travelPlanRate,type CatalogRate} from './travelPlanCatalog';
 import {roomVisual} from './roomVisuals';
 import {HotelCardPhotos} from './HotelCardPhotos';
 import './rooms.css';
@@ -52,33 +53,50 @@ function roomEquipmentSummary(visual:ReturnType<typeof roomVisual>){
  return roomEquipmentPriority.flatMap(kind=>amenities.get(kind)||[]).slice(0,4).join(' · ');
 }
 
+function RateInclusions({rate}:{rate:CatalogRate}){
+ const id=useId();
+ const services=includedRateDescriptions(rate);
+ if(!services.length)return null;
+ return <>
+  <button type="button" className="room-link room-rate-inclusions-trigger" popoverTarget={id}>
+   <Icon name="gift" size={16} inheritColor/>
+   <span>Включено в тариф</span>
+   <Icon name="chevron-down" size={12} inheritColor/>
+  </button>
+  <div id={id} popover="auto" className="room-rate-inclusions-popover" role="group" aria-labelledby={id+'-title'}>
+   <strong id={id+'-title'} className="room-rate-inclusions-title">Включено в тариф</strong>
+   <ul role="list">
+    {services.map(service=><li key={service}><Icon name="check" size={14} inheritColor/><span>{service}</span></li>)}
+   </ul>
+  </div>
+ </>;
+}
+
 export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,active=true,error,header,embedded=false}:{setCommerce:Dispatch<SetStateAction<Commerce>>;embedded?:boolean;header:ReactNode;error?:string;active?:boolean;commerce:Commerce;owner:string|null;onChoose:(id:string)=>void;onEdit:(kind:'dates'|'guests')=>void}){
  const november=useNovember();
  const flow=useFlow(),gallery=useContext(GalleryContext)!,d=commerce.draft!;
  const [equipment,setEquipment]=useState<string|null>(null),[details,setDetails]=useState<string|null>(null);
  const hasFilters=Object.values(activeRoomFilters(commerce)).some(values=>values.length>0);
- const offers=roomOffers(commerce,owner),rate=details?catalog.rates.find(r=>r.id===details):undefined,detailRoom=rate?catalog.rooms.find(r=>r.id===rate.roomId):undefined,detailQuote=rate?roomQuote(commerce,owner,rate.id):undefined;
+ const {matching,other}=groupedRoomOffers(commerce,owner);
+ const rate=details?catalog.rates.find(r=>r.id===details):undefined,detailRoom=rate?catalog.rooms.find(r=>r.id===rate.roomId):undefined,detailQuote=rate?roomQuote(commerce,owner,rate.id):undefined;
  const equipRoom=equipment?catalog.rooms.find(r=>r.id===equipment):undefined,v=equipment?roomVisual(equipment):null;
  const free=Date.now()<=Date.parse(cancellationDeadline(d.search));
  const ruleRows=(r:typeof catalog.rates[number])=>[
-  {icon:'cafe',text:mealLabel(r.mealPlan)},
+  ...(!travelPlanRate(r.id)||r.mealPlan!=='none'||travelPlanRate(r.id)?.includedServiceIds.includes('dinner-two')?[{icon:'cafe',text:rateMealLabel(r)}]:[]),
   {icon:'return',text:free?'Бесплатная отмена':'Отмена со штрафом'},
   {icon:'card',text:'Оплата онлайн или в отеле'},
  ];
  const showGallery=(id:string)=>{gallery.setCategory('Все фото');flow.push(roomGalleryScreen(id));};
  const Container=embedded?'div':MobileScroll,Content=embedded?'div':'main';
- return <><Container className={"booking-scroll "+(isDesktop?"page-scroll":"rooms-filtered-scroll")}>{header}{isDesktop&&<RoomFilterBar commerce={commerce} setCommerce={setCommerce} owner={owner} disabled={!active}/>}<Content className="booking-content rooms-page" inert={!active} aria-hidden={!active}><div className="rooms-selection">
-
-  {!offers.length&&<section className="room-empty"><h2>Нет подходящих предложений</h2><p>{hasFilters?'Измените или сбросьте фильтры, чтобы увидеть другие номера и тарифы.':'Измените даты или состав гостей.'}</p>{hasFilters&&<Button variant="secondary" onClick={()=>setCommerce(state=>updateRoomFilters(state,emptyRoomSelectionFilters()))}>Сбросить фильтры</Button>}<Button variant="ghost" onClick={()=>onEdit('dates')}>Изменить даты</Button></section>}
-  {offers.map(({room,rates})=>{const visual=roomVisual(room.id),equipmentSummary=roomEquipmentSummary(visual);return <article className="room-offer" key={room.id}><div className="room-offer-photo">{isDesktop?<RoomPhotoGallery title={room.title} photos={visual.photos}/>:<HotelCardPhotos name={room.title} photos={visual.photos.map(p=>p.src)} onOpen={()=>showGallery(room.id)}/>}</div><div className="room-offer-heading">
+ const renderOffer=({room,rates}:ReturnType<typeof groupedRoomOffers>['matching'][number])=>{const visual=roomVisual(room.id),equipmentSummary=roomEquipmentSummary(visual);return <article className="room-offer" key={room.id}><div className="room-offer-photo">{!visual.photos.length?<div className="gallery-empty"><Icon outline name="camera" size={32}/><p>Фото номера пока нет</p></div>:isDesktop?<RoomPhotoGallery title={room.title} photos={visual.photos}/>:<HotelCardPhotos name={room.title} photos={visual.photos.map(p=>p.src)} onOpen={()=>showGallery(room.id)}/>}</div><div className="room-offer-heading">
    <h2>{room.title}</h2>
    <Carousel className="room-offer-facts" contentClassName="room-offer-facts-track" ariaLabel={'Характеристики: '+room.title} showScrollbar>
     <RoomCapacityTag capacity={room.maxGuests}/>
-    <StatusBadge tone="info" icon="room-area">{visual.area} м²</StatusBadge>
+    {visual.area>0&&<StatusBadge tone="info" icon="room-area">{visual.area} м²</StatusBadge>}
     <RoomBedTag roomId={room.id}/>
    </Carousel>
    {equipmentSummary&&<p className="room-equipment-summary">{equipmentSummary}</p>}
-   <button className="room-link" onClick={()=>setEquipment(room.id)}>Оснащение номера<Icon name="chevron-right" size={14} inheritColor/></button>
+   {visual.amenities.length>0&&<button className="room-link" onClick={()=>setEquipment(room.id)}>Оснащение номера<Icon name="chevron-right" size={14} inheritColor/></button>}
   </div><Carousel ariaLabel={'Тарифы: '+room.title} contentClassName="room-offer-rates">
    {rates.map(({rate:r,quote:q})=>{
     const appearance=rateAppearance(r);
@@ -87,8 +105,11 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
      {appearance==='friendly'&&<FriendlyRateBadge role/>}
      {r.kind==='hotel_loyalty'&&<span className="room-loyalty-label"><Icon name="review" size={14} inheritColor/>{hotelProgramProgress(commerce,owner,d.hotelId).current?.name}</span>}
      <h3>{rateTitle(r)}</h3>
-     <ul className="room-rate-rules">{ruleRows(r).map(({icon,text})=><li key={icon}><Icon name={icon} size={18} inheritColor/><span>{text}</span></li>)}</ul>
-     <button className="room-link" onClick={()=>setDetails(r.id)}>Что входит в тариф<Icon name="chevron-right" size={14} inheritColor/></button>
+     <div className="room-rate-conditions">
+      <ul className="room-rate-rules">{ruleRows(r).map(({icon,text})=><li key={icon}><Icon name={icon} size={18} inheritColor/><span>{text}</span></li>)}</ul>
+      <button type="button" className="room-link" onClick={()=>setDetails(r.id)}>Условия тарифа<Icon name="chevron-right" size={14} inheritColor/></button>
+     </div>
+     <RateInclusions rate={r}/>
      <div className="room-rate-price">
       <div>
        {price.discountMinor>0&&<small><s>{formatMoney(price.baseMinor)}</s></small>}
@@ -102,10 +123,22 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
      </div>
     </section>;
    })}
-  </Carousel></article>;})}
+  </Carousel></article>;};
+ return <><Container className={"booking-scroll "+(isDesktop?"page-scroll":"rooms-filtered-scroll")}>{header}{isDesktop&&<RoomFilterBar commerce={commerce} setCommerce={setCommerce} owner={owner} disabled={!active}/>}<Content className="booking-content rooms-page" inert={!active} aria-hidden={!active}><div className="rooms-selection">
+
+  {!matching.length&&!other.length&&<section className="room-empty"><h2>Нет подходящих предложений</h2><p>{hasFilters?'Измените или сбросьте фильтры, чтобы увидеть другие номера и тарифы.':'Измените даты или состав гостей.'}</p>{hasFilters&&<Button variant="secondary" onClick={()=>setCommerce(state=>updateRoomFilters(state,emptyRoomSelectionFilters()))}>Сбросить фильтры</Button>}<Button variant="ghost" onClick={()=>onEdit('dates')}>Изменить даты</Button></section>}
+  {matching.map(renderOffer)}
+  {other.length>0&&<details className="room-other-offers" key={d.id}>
+   <summary>
+    <span className="room-other-show">Показать остальные номера и тарифы</span>
+    <span className="room-other-hide">Скрыть остальные номера и тарифы</span>
+    <Icon name="chevron-down" size={18} inheritColor/>
+   </summary>
+   <div className="rooms-selection room-other-list">{other.map(renderOffer)}</div>
+  </details>}
   {error&&active&&<p className="field-error" role="alert">{error}</p>}</div></Content></Container>
   <BottomSheet open={!!equipment} onOpenChange={o=>{if(!o)setEquipment(null);}} title="Оснащение номера" snap={.86}><div className="room-equipment room-detail-panel">{equipRoom&&v&&<><p className="room-detail-caption">{equipRoom.title}</p><div className="room-specs">{[['room-area',v.area+' м²'],['guests','До '+equipRoom.maxGuests+' гостей'],[amenityIcon(v.view,'pin'),v.view],['floor',v.floor]].filter(([,label])=>!!label).map(([icon,label])=><span key={label}><span className="room-equipment-icon"><Icon name={icon} size={17} inheritColor/></span>{label}</span>)}</div><section><h3>Кровати</h3><div className="room-bed-options">{roomBeds(equipRoom.id).map(b=><span key={b}><span className="room-equipment-icon"><Icon name={bedOptions[b].icon} size={20} inheritColor/></span>{bedOptions[b].label}</span>)}</div></section><section><h3>В номере</h3><div className="room-equipment-grid">{v.amenities.map(([icon,title])=><Feature key={title} icon={amenityIcon(title,icon)} title={title}/>)}</div></section><p>{v.description}</p><Button dismissOnly variant="secondary" onClick={()=>setEquipment(null)}>Понятно</Button></>}</div></BottomSheet>
-  <BottomSheet open={!!details} onOpenChange={o=>{if(!o)setDetails(null);}} title="Что входит в тариф" snap={.87}><div className="room-rate-detail room-detail-panel">{rate&&detailRoom&&detailQuote&&<><p className="room-detail-caption">{detailRoom.title} · {rateTitle(rate)}</p>{rate.kind==='friendly_rate'&&<FriendlyRateBadge role/>}<section><h3>Основное</h3><Feature icon="cafe" title={mealLabel(rate.mealPlan)} detail={mealIncludesBreakfast(rate.mealPlan)?'Для гостей в бронировании':'Питание можно добавить отдельно'}/><Feature icon="check" title={free?'Бесплатная отмена':'Отмена со штрафом'} detail={'До '+cancellationLabel(d.search)+'. Позже — стоимость одной ночи.'}/><Feature icon="card" title="Оплата онлайн или в отеле" detail="Способ оплаты выбирается при оформлении"/></section><section><h3>Ещё в тарифе</h3>{includedRoomServices(detailRoom.id).map(service=><Feature key={service.icon} {...service}/>)}</section>{rate.kind==='friendly_rate'&&<p className="room-rate-policy">Программа отеля не совмещается с Friendly Rate. Баллы «Ключей» доступны.</p>}<div className="room-detail-price"><span><small>За {detailQuote.nights} ноч.</small><strong>{formatMoney(detailQuote.lodgingMinor)}</strong></span><Button onClick={()=>{setDetails(null);onChoose(rate.id);}}>Выбрать</Button></div></>}</div></BottomSheet>
+  <BottomSheet open={!!details} onOpenChange={o=>{if(!o)setDetails(null);}} title="Условия тарифа" snap={.87}><div className="room-rate-detail room-detail-panel">{rate&&detailRoom&&detailQuote&&<><p className="room-detail-caption">{detailRoom.title} · {rateTitle(rate)}</p>{rate.kind==='friendly_rate'&&<FriendlyRateBadge role/>}<section><h3>Основное</h3>{!travelPlanRate(rate.id)&&<Feature icon="cafe" title={mealLabel(rate.mealPlan)} detail={mealIncludesBreakfast(rate.mealPlan)?'Для гостей в бронировании':'Питание можно добавить отдельно'}/>}<Feature icon="check" title={free?'Бесплатная отмена':'Отмена со штрафом'} detail={'До '+cancellationLabel(d.search)+'. Позже — стоимость одной ночи.'}/><Feature icon="card" title="Оплата онлайн или в отеле" detail="Способ оплаты выбирается при оформлении"/></section><section><h3>{travelPlanRate(rate.id)?'Включено в тариф':'Ещё в тарифе'}</h3>{includedRateServices(rate).map(({id,...service})=><Feature key={id} {...service}/>)}</section>{rate.kind==='friendly_rate'&&<p className="room-rate-policy">Программа отеля не совмещается с Friendly Rate. Баллы «Ключей» доступны.</p>}<div className="room-detail-price"><span><small>За {detailQuote.nights} ноч.</small><strong>{formatMoney(detailQuote.lodgingMinor)}</strong></span><Button onClick={()=>{setDetails(null);onChoose(rate.id);}}>Выбрать</Button></div></>}</div></BottomSheet>
 
  </>;
 }

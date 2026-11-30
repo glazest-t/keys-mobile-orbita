@@ -1,45 +1,60 @@
 import {getPrototypeVariant} from '../prototypeVariant.ts';
 import {swipePreferenceScore,travelStyleMatch} from './swipePreferences.ts';
 import {promotionBasisPoints} from './promotions.ts';
-import {type Commerce,catalog,searchHotels,quoteDraft,startDraft,cancellationDeadline} from './model.ts';
+import {type Commerce,catalog,searchHotels,bookingRateChoices,quoteDraft,startDraft,cancellationDeadline} from './model.ts';
+import {travelPlanRate} from './travelPlanCatalog.ts';
 import {hotelVisual} from './presentation.ts';
 import {hotelFacets} from './searchFacets.ts';
-import {filterGroups,normalizeFilters,groupValues,priceRange,priceMode,priceError,sortKey,compareNumber,updateSearchOptions} from './filterSchema.ts';
+import {filterGroups,normalizeFilters,groupValues,priceRange,matchesSearchPrice,priceError,sortKey,compareNumber,updateSearchOptions} from './filterSchema.ts';
 export function appliedOfferFilters(commerce:Commerce){
  const filters=normalizeFilters(commerce.searchFilters);
  return getPrototypeVariant()==='november'?filters.filter(v=>!v.startsWith('Сеть отеля: ')):filters;
 }
-export function matchesHotelFilter(commerce:Commerce,id:string,group:string,value:string):boolean|undefined{
+export function matchesHotelFilter(commerce:Commerce,id:string,group:string,value:string,rateId?:string):boolean|undefined{
  const h=hotelFacets(id),visual=hotelVisual(id);
+ const plan=travelPlanRate(rateId);
  if(group==='Тип размещения')return h?.type===value;
  if(group==='Звездность отеля')return visual.stars===(value==='Без звёзд'?0:Number(value[0]));
  if(group==='Сеть отеля')return h?.network===value;
  if(group==='Бонусы и скидки')return value==='Горячие скидки'?promotionBasisPoints(id)>=1000:(h?.bonuses.includes(value)??false);
- if(group==='Возможности бронирования')return (h?.booking.includes(value)??false);
+ if(group==='Возможности бронирования')return !!h?.booking.includes(value)||value==='Можно с детьми'&&!!plan?.party.maxChildren;
  if(group==='Парковка')return (h?.parking.includes(value)??false);
- if(group==='Общие удобства')return (h?.amenities.includes(value)??false);
+ if(group==='Общие удобства')return !!h?.amenities.includes(value)||value==='Детская комната'&&!!plan?.includedServiceIds.includes('kids-room');
  if(group==='Оплата')return value==='Бесплатная отмена'?Date.now()<=Date.parse(cancellationDeadline(commerce.search)):(h?.payment.includes(value)??false);
- if(!group)return value==='У моря'?visual.distance.includes('моря'):value==='В центре'?visual.distance.includes('центре'):visual.styles.includes(value)||visual.amenities.includes(value);
+ if(!group)return value==='У моря'?(visual.styles.includes(value)||visual.distance.includes('моря')):value==='В центре'?visual.distance.includes('центре'):visual.styles.includes(value)||visual.amenities.includes(value);
  // Room and meal groups are matched together on an available room/rate in searchHotels.
  return undefined;
+}
+export function searchPlanThemes(commerce:Commerce,owner:string|null){
+ return commerce.collection==='friendly'||commerce.collection==='discount'?[]:commerce.swipePreferences?.[owner||'guest']?.themes||[];
 }
 export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle=false}:{rankByStyle?:boolean}={}){
  if(getPrototypeVariant()==='november')commerce={...commerce,searchDistrict:undefined,searchFilters:commerce.searchFilters?.filter(f=>!f.startsWith('Сеть отеля: '))};
  const filters=appliedOfferFilters(commerce),range=priceRange(commerce),sort=sortKey(commerce.searchSort);
  if(priceError(range))return [];
- const themes=commerce.swipePreferences?.[owner||'guest']?.themes;
- const hotels=searchHotels(commerce,{includeStyleExamples:rankByStyle&&!!themes?.length}).filter(h=>{
+ const themes=rankByStyle?searchPlanThemes(commerce,owner):[];
+ const includeStyleExamples=rankByStyle&&!!commerce.swipePreferences?.[owner||'guest']?.themes.length;
+ const compareRates=themes.length>0||commerce.search.childrenAges.length>0;
+ const hotels=searchHotels(commerce,{includeStyleExamples,themes}).flatMap(h=>{
   const visual=hotelVisual(h.id),district=commerce.searchDistrict;
-  if(visual.rating<(commerce.minRating||0)||district&&district.city===commerce.search.city&&hotelFacets(h.id)?.district!==district.name)return false;
-  if(!filterGroups.every(group=>{const values=groupValues(filters,group.name);return !values.length||(group.mode==='or'?values.some(v=>matchesHotelFilter(commerce,h.id,group.name,v)!==false):values.every(v=>matchesHotelFilter(commerce,h.id,group.name,v)!==false));}))return false;
-  return filters.filter(f=>!f.includes(': ')).every(f=>matchesHotelFilter(commerce,h.id,'',f));
- }).map(h=>({h,q:quoteDraft(startDraft(commerce,h.id,'preview',owner),owner)})).filter(({h,q})=>{
-  const price=priceMode(commerce)==='night'?Math.round(q.lodgingMinor/q.nights/100)*100:q.lodgingMinor;
-  return price>=(range.min??0)&&(range.max===null||price<=range.max)&&(commerce.collection!=='discount'||promotionBasisPoints(h.id)>=1000&&q.hotelDiscountMinor>0)&&(commerce.collection!=='friendly'||catalog.rates.find(r=>r.id===q.rateId)?.kind==='friendly_rate');
+  if(visual.rating<(commerce.minRating||0)||district&&district.city===commerce.search.city&&hotelFacets(h.id)?.district!==district.name)return [];
+  if(!filters.filter(f=>!f.includes(': ')).every(f=>matchesHotelFilter(commerce,h.id,'',f)))return [];
+  const options={themes,fromSearch:true};
+  const candidates=bookingRateChoices(commerce,h.id,owner,options);
+  for(const rate of compareRates?candidates:candidates.slice(0,1)){
+   const complies=filterGroups.every(group=>{
+    const values=groupValues(filters,group.name),matches=(value:string)=>matchesHotelFilter(commerce,h.id,group.name,value,rate.id)!==false;
+    return !values.length||(group.mode==='or'?values.some(matches):values.every(matches));
+   });
+   if(!complies)continue;
+   const q=quoteDraft(startDraft(commerce,h.id,'preview',owner,undefined,{...options,rateId:rate.id}),owner);
+   if(matchesSearchPrice(commerce,q,range)&&(commerce.collection!=='discount'||promotionBasisPoints(h.id)>=1000&&q.hotelDiscountMinor>0)&&(commerce.collection!=='friendly'||rate.kind==='friendly_rate'))return [{h,q}];
+  }
+  return [];
  });
- if(rankByStyle&&sort==='recommended'&&themes?.length&&filterCount(commerce)===0&&!commerce.collection){
+ if(sort==='recommended'&&themes.length&&!commerce.collection&&(!filterCount(commerce)||hotels.some(({q})=>travelPlanRate(q.rateId)))){
   const styleMatches=new Map(hotels.map(({h})=>[h.id,travelStyleMatch(h.id,themes).percent]));
-  return hotels.sort((a,b)=>compareNumber(styleMatches.get(a.h.id),styleMatches.get(b.h.id),true));
+  return hotels.sort((a,b)=>Number(!!travelPlanRate(b.q.rateId))-Number(!!travelPlanRate(a.q.rateId))||compareNumber(styleMatches.get(a.h.id),styleMatches.get(b.h.id),true));
  }
  hotels.sort((a,b)=>{
   const av=hotelVisual(a.h.id),bv=hotelVisual(b.h.id);

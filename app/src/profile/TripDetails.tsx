@@ -7,12 +7,13 @@ import {PendingCancellationButton,PendingPaymentFooter} from '../booking/Pending
 import type {Dispatch,SetStateAction,ReactNode} from 'react';
 import {isDesktop} from '../desktop/surface';
 import {BookingReward} from '../booking/BookingReward';
-import {mealLabel} from '../booking/searchFacets';
+import {BookingInclusions} from '../booking/BookingSummary';
+import {travelPlanRate} from '../booking/travelPlanCatalog';
 import {wishSummary} from '../booking/bookingParty';
 import {Button,Icon,Row} from '../ui';
 import {BookingHotelContacts} from '../booking/BookingHotelContacts';
 import {catalog,formatMoney,guestLabel,hotelPhoto,type Booking,type Commerce} from '../booking/model';
-import {rateTitle} from '../booking/roomOffers';
+import {rateMealLabel,rateTitle} from '../booking/roomOffers';
 import {tripFacts} from '../booking/trip';
 import {HistoryStatus} from './HistoryTimeline';
 import {isPastTrip} from './history';
@@ -31,7 +32,7 @@ export function TripDetails({booking:b,commerce,setCommerce,onBooking,onRepeat,o
     <div className="trip-detail-guests"><span className="icon-tile"><Icon name="guests" size={22} inheritColor/></span><div><h2>{guestLabel(b.draft.search)}</h2><p>{[b.draft.contact,...(b.draft.additionalGuest?[b.draft.additionalGuest]:[]),...(b.draft.otherGuests||[])].map(g=>[g.name,g.surname].filter(Boolean).join(' ')).filter(Boolean).join(', ')}</p></div></div>
    </section>;
  const contacts=<section className="trip-detail-panel trip-detail-contacts"><h2>{editorialText("РШ-047", "Контакты отеля", "Контакты")}</h2><BookingHotelContacts hotelId={b.draft.hotelId}/></section>;
- const terms=!isDesktop&&<section className="trip-detail-panel trip-detail-terms"><h2>Условия проживания</h2><div className="trip-detail-money"><div><span>Питание</span><strong>{rate&&mealLabel(rate.mealPlan)}</strong></div><div><span>Wi-Fi</span><strong>Включён</strong></div></div><CancellationTerms booking={b}/></section>;
+ const terms=!isDesktop&&<section className="trip-detail-panel trip-detail-terms"><h2>Условия проживания</h2><div className="trip-detail-money"><div><span>Питание</span><strong>{rate&&rateMealLabel(rate)}</strong></div><div><span>Wi-Fi</span><strong>Включён</strong></div></div><CancellationTerms booking={b}/>{travelPlanRate(rate?.id)&&<BookingInclusions draft={b.draft}/>}</section>;
  const wishes=!isDesktop&&wishSummary(b.draft)&&<section className="trip-detail-panel trip-detail-wishes"><h2>Пожелания к проживанию</h2><p>{wishSummary(b.draft)}</p><p>{editorialText("РШ-053", "Отель учтёт пожелания при наличии возможности.", "Пожелания будут учтены по возможности")}</p></section>;
  const changes=!isDesktop&&!!b.changes?.length&&<section className="trip-detail-panel trip-detail-changes"><h2>Изменения брони</h2>{b.changes.map(c=><div key={c.id}><p>{new Date(c.at).toLocaleDateString('ru-RU')}</p><p>{c.paidMinor?`Доплачено ${formatMoney(c.paidMinor)}`:c.refundMinor?`Возврат ${formatMoney(c.refundMinor)}`:'Изменения сохранены'}{c.returnedHotelPoints+c.returnedKeysPoints>0?editorialText(c.paidMinor?"РШ-055":c.refundMinor?"РШ-057":"РШ-059", ` · возвращено ${c.returnedHotelPoints+c.returnedKeysPoints} баллов`, ` · Возвращено ${c.returnedHotelPoints+c.returnedKeysPoints} баллов`):''}</p></div>)}</section>;
  const review=completed&&!cancelled&&(onReview||b.review)&&<section className={`trip-detail-panel trip-detail-review${b.review?' trip-detail-review-saved':''}`}><div><h2>{editorialText("РШ-061", "Ваш отзыв", "Как всё прошло?")}</h2>{b.review?<p className="trip-detail-rating"><Icon name="review" size={18}/>{b.review.rating} из 5</p>:<p>{editorialText("РШ-063", "Поделитесь впечатлениями о проживании.", "Поделитесь впечатлениями о проживании")}</p>}</div>{onReview&&<Button variant="secondary" onClick={onReview}>{b.review?'Посмотреть отзыв':'Оценить проживание'}</Button>}</section>;

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "disclaimer": "Первые пять отелей и фотографии — из пользовательских макетов. Восемь объектов Казани вымышлены для проверки фильтров; их сети, характеристики и фотографии — демонстрационные. Цены, наличие, отзывы и операции — тестовые. Персональные данные вымышлены. Двадцать московских отелей добавлены из пользовательской ссылки Ozon Travel (снимок 27.10.2026): реальные названия, фото, рейтинги, опубликованные удобства и цены. Недостающие поля номеров и правила бронирования — тестовые по согласованию пользователя; точные границы в spec/imported-hotels.json. Цены фиксированы и не обновляются с Ozon. Добавлены 20 объектов Санкт-Петербурга по ссылке Ozon, снимок цен за 5–8 ноября 2026 для двух гостей. Применяется опубликованная округлённая цена за ночь: итог за три ночи может отличаться от исходного на 1 рубль. Недостающие параметры и наличие тестовые; отзывы вымышлены. Шесть отелей Сочи с идентификатором sochi-style-* вымышлены для проверки стиля путешествий и фильтров. Фотографии иллюстративные. Для исследования выдачи также добавлены вымышленные отели Москвы, Санкт-Петербурга, Казани, Калининграда и Алтая. Точки таких объектов на карте выдачи условные, фотографии иллюстративные.",
+  "disclaimer": "Первые пять отелей и фотографии — из пользовательских макетов. Восемь объектов Казани вымышлены для проверки фильтров; их сети, характеристики и фотографии — демонстрационные. Цены, наличие, отзывы и операции — тестовые. Персональные данные вымышлены. Двадцать московских отелей добавлены из пользовательской ссылки Ozon Travel (снимок 27.10.2026): реальные названия, фото, рейтинги, опубликованные удобства и цены. Недостающие поля номеров и правила бронирования — тестовые по согласованию пользователя; точные границы в spec/imported-hotels.json. Цены фиксированы и не обновляются с Ozon. Добавлены 20 объектов Санкт-Петербурга по ссылке Ozon, снимок цен за 5–8 ноября 2026 для двух гостей. Применяется опубликованная округлённая цена за ночь: итог за три ночи может отличаться от исходного на 1 рубль. Недостающие параметры и наличие тестовые; отзывы вымышлены. Шесть отелей Сочи с идентификатором sochi-style-* вымышлены для проверки стиля путешествий и фильтров. Фотографии иллюстративные. Для исследования выдачи также добавлены вымышленные отели Москвы, Санкт-Петербурга, Казани, Калининграда и Алтая. Точки таких объектов на карте выдачи условные, фотографии иллюстративные. 26 отелей Сочи добавлены из выдачи Ozon Travel, снимок 30.11.2026 для 12–13.12.2026. Названия, фотографии, оценки, расстояния, показанные удобства и цены взяты из выдачи. Номера, тарифы и наличие для бронирования демонстрационные.",
   "currency": "RUB",
   "user": {
     "id": "guest-demo",
@@ -742,6 +742,214 @@
         85.956,
         51.754
       ]
+    },
+    {
+      "id": "sochi-ozon-1363419811",
+      "name": "Оздоровительный комплекс «Дивный»",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1672079414",
+      "name": "Астра Джиардини Релакс",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1361914432",
+      "name": "Регул",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102281325",
+      "name": "Моне",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1101761768",
+      "name": "Горная Кадриль",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-666651306",
+      "name": "Сочи Парк Отель",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102282171",
+      "name": "Omega Sirius",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102034460",
+      "name": "Отель 28",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-614072728",
+      "name": "Панорама by Mercure",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-989528806",
+      "name": "Cosmos Stay Le Rond Сочи",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1636724377",
+      "name": "Cosmos Адлер Отель",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102034457",
+      "name": "Ред Вуд by Provence",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-614073585",
+      "name": "Портобелло Сочи",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-615544343",
+      "name": "The Garden велнес-отель Роза Хутор",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1593180923",
+      "name": "Амбассадор",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102034904",
+      "name": "Country Hills Resort",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-613316119",
+      "name": "Сочи Марриотт Красная Поляна",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1101761693",
+      "name": "Stellar Collection Chalet, Krasnaya Polyana",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-615545525",
+      "name": "Малекон by Provence",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1747037401",
+      "name": "MONTCHALET SPA by MONTELARI GROUP",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1626751602",
+      "name": "Novotel Resort & SPA Красная Поляна",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-659773041",
+      "name": "Охотник by Orion Hotels",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1593180869",
+      "name": "Boutique Hotel «Pinskiy»",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1645985505",
+      "name": "Астра де Роза",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102034639",
+      "name": "Икос Поляна Отель",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
+    },
+    {
+      "id": "sochi-ozon-1102034454",
+      "name": "ULTIMA CLUB Hotel&Spa",
+      "city": "Сочи",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00"
     }
   ],
   "rooms": [
@@ -1565,6 +1773,162 @@
       "id": "altai-style-table-room",
       "hotelId": "altai-style-table",
       "title": "Стандарт",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1363419811-room",
+      "hotelId": "sochi-ozon-1363419811",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1672079414-room",
+      "hotelId": "sochi-ozon-1672079414",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1361914432-room",
+      "hotelId": "sochi-ozon-1361914432",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102281325-room",
+      "hotelId": "sochi-ozon-1102281325",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1101761768-room",
+      "hotelId": "sochi-ozon-1101761768",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-666651306-room",
+      "hotelId": "sochi-ozon-666651306",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102282171-room",
+      "hotelId": "sochi-ozon-1102282171",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102034460-room",
+      "hotelId": "sochi-ozon-1102034460",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-614072728-room",
+      "hotelId": "sochi-ozon-614072728",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-989528806-room",
+      "hotelId": "sochi-ozon-989528806",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1636724377-room",
+      "hotelId": "sochi-ozon-1636724377",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102034457-room",
+      "hotelId": "sochi-ozon-1102034457",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-614073585-room",
+      "hotelId": "sochi-ozon-614073585",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-615544343-room",
+      "hotelId": "sochi-ozon-615544343",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1593180923-room",
+      "hotelId": "sochi-ozon-1593180923",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102034904-room",
+      "hotelId": "sochi-ozon-1102034904",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-613316119-room",
+      "hotelId": "sochi-ozon-613316119",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1101761693-room",
+      "hotelId": "sochi-ozon-1101761693",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-615545525-room",
+      "hotelId": "sochi-ozon-615545525",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1747037401-room",
+      "hotelId": "sochi-ozon-1747037401",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1626751602-room",
+      "hotelId": "sochi-ozon-1626751602",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-659773041-room",
+      "hotelId": "sochi-ozon-659773041",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1593180869-room",
+      "hotelId": "sochi-ozon-1593180869",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1645985505-room",
+      "hotelId": "sochi-ozon-1645985505",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102034639-room",
+      "hotelId": "sochi-ozon-1102034639",
+      "title": "Демонстрационный номер",
+      "maxGuests": 2
+    },
+    {
+      "id": "sochi-ozon-1102034454-room",
+      "hotelId": "sochi-ozon-1102034454",
+      "title": "Демонстрационный номер",
       "maxGuests": 2
     }
   ],
@@ -5381,6 +5745,500 @@
       "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
       "mealPlan": "breakfast",
       "baseRateId": "altai-style-table-rate"
+    },
+    {
+      "id": "sochi-ozon-1363419811-rate",
+      "hotelId": "sochi-ozon-1363419811",
+      "roomId": "sochi-ozon-1363419811-room",
+      "kind": "standard",
+      "nightlyMinor": 199900,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1672079414-rate",
+      "hotelId": "sochi-ozon-1672079414",
+      "roomId": "sochi-ozon-1672079414-room",
+      "kind": "standard",
+      "nightlyMinor": 310000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1361914432-rate",
+      "hotelId": "sochi-ozon-1361914432",
+      "roomId": "sochi-ozon-1361914432-room",
+      "kind": "standard",
+      "nightlyMinor": 370200,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102281325-rate",
+      "hotelId": "sochi-ozon-1102281325",
+      "roomId": "sochi-ozon-1102281325-room",
+      "kind": "standard",
+      "nightlyMinor": 374400,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1101761768-rate",
+      "hotelId": "sochi-ozon-1101761768",
+      "roomId": "sochi-ozon-1101761768-room",
+      "kind": "standard",
+      "nightlyMinor": 286000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-666651306-rate",
+      "hotelId": "sochi-ozon-666651306",
+      "roomId": "sochi-ozon-666651306-room",
+      "kind": "standard",
+      "nightlyMinor": 446000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102282171-rate",
+      "hotelId": "sochi-ozon-1102282171",
+      "roomId": "sochi-ozon-1102282171-room",
+      "kind": "standard",
+      "nightlyMinor": 870000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102034460-rate",
+      "hotelId": "sochi-ozon-1102034460",
+      "roomId": "sochi-ozon-1102034460-room",
+      "kind": "standard",
+      "nightlyMinor": 288000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-614072728-rate",
+      "hotelId": "sochi-ozon-614072728",
+      "roomId": "sochi-ozon-614072728-room",
+      "kind": "standard",
+      "nightlyMinor": 780100,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-989528806-rate",
+      "hotelId": "sochi-ozon-989528806",
+      "roomId": "sochi-ozon-989528806-room",
+      "kind": "standard",
+      "nightlyMinor": 430000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1636724377-rate",
+      "hotelId": "sochi-ozon-1636724377",
+      "roomId": "sochi-ozon-1636724377-room",
+      "kind": "standard",
+      "nightlyMinor": 412500,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102034457-rate",
+      "hotelId": "sochi-ozon-1102034457",
+      "roomId": "sochi-ozon-1102034457-room",
+      "kind": "standard",
+      "nightlyMinor": 363000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-614073585-rate",
+      "hotelId": "sochi-ozon-614073585",
+      "roomId": "sochi-ozon-614073585-room",
+      "kind": "standard",
+      "nightlyMinor": 117200,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-615544343-rate",
+      "hotelId": "sochi-ozon-615544343",
+      "roomId": "sochi-ozon-615544343-room",
+      "kind": "standard",
+      "nightlyMinor": 961600,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1593180923-rate",
+      "hotelId": "sochi-ozon-1593180923",
+      "roomId": "sochi-ozon-1593180923-room",
+      "kind": "standard",
+      "nightlyMinor": 167300,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102034904-rate",
+      "hotelId": "sochi-ozon-1102034904",
+      "roomId": "sochi-ozon-1102034904-room",
+      "kind": "standard",
+      "nightlyMinor": 698000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-613316119-rate",
+      "hotelId": "sochi-ozon-613316119",
+      "roomId": "sochi-ozon-613316119-room",
+      "kind": "standard",
+      "nightlyMinor": 1494000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1101761693-rate",
+      "hotelId": "sochi-ozon-1101761693",
+      "roomId": "sochi-ozon-1101761693-room",
+      "kind": "standard",
+      "nightlyMinor": 504300,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-615545525-rate",
+      "hotelId": "sochi-ozon-615545525",
+      "roomId": "sochi-ozon-615545525-room",
+      "kind": "standard",
+      "nightlyMinor": 211900,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1747037401-rate",
+      "hotelId": "sochi-ozon-1747037401",
+      "roomId": "sochi-ozon-1747037401-room",
+      "kind": "standard",
+      "nightlyMinor": 464600,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1626751602-rate",
+      "hotelId": "sochi-ozon-1626751602",
+      "roomId": "sochi-ozon-1626751602-room",
+      "kind": "standard",
+      "nightlyMinor": 970000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-659773041-rate",
+      "hotelId": "sochi-ozon-659773041",
+      "roomId": "sochi-ozon-659773041-room",
+      "kind": "standard",
+      "nightlyMinor": 200000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1593180869-rate",
+      "hotelId": "sochi-ozon-1593180869",
+      "roomId": "sochi-ozon-1593180869-room",
+      "kind": "standard",
+      "nightlyMinor": 1530300,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1645985505-rate",
+      "hotelId": "sochi-ozon-1645985505",
+      "roomId": "sochi-ozon-1645985505-room",
+      "kind": "standard",
+      "nightlyMinor": 224900,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102034639-rate",
+      "hotelId": "sochi-ozon-1102034639",
+      "roomId": "sochi-ozon-1102034639-room",
+      "kind": "standard",
+      "nightlyMinor": 480400,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1102034454-rate",
+      "hotelId": "sochi-ozon-1102034454",
+      "roomId": "sochi-ozon-1102034454-room",
+      "kind": "standard",
+      "nightlyMinor": 1050000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "sochi-ozon-1363419811-rate-friendly",
+      "hotelId": "sochi-ozon-1363419811",
+      "roomId": "sochi-ozon-1363419811-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 129935,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1363419811-rate"
+    },
+    {
+      "id": "sochi-ozon-1672079414-rate-friendly",
+      "hotelId": "sochi-ozon-1672079414",
+      "roomId": "sochi-ozon-1672079414-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 201500,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1672079414-rate"
+    },
+    {
+      "id": "sochi-ozon-1361914432-rate-friendly",
+      "hotelId": "sochi-ozon-1361914432",
+      "roomId": "sochi-ozon-1361914432-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 240630,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1361914432-rate"
+    },
+    {
+      "id": "sochi-ozon-1102281325-rate-friendly",
+      "hotelId": "sochi-ozon-1102281325",
+      "roomId": "sochi-ozon-1102281325-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 243360,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102281325-rate"
+    },
+    {
+      "id": "sochi-ozon-1101761768-rate-friendly",
+      "hotelId": "sochi-ozon-1101761768",
+      "roomId": "sochi-ozon-1101761768-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 185900,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1101761768-rate"
+    },
+    {
+      "id": "sochi-ozon-666651306-rate-friendly",
+      "hotelId": "sochi-ozon-666651306",
+      "roomId": "sochi-ozon-666651306-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 289900,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-666651306-rate"
+    },
+    {
+      "id": "sochi-ozon-1102282171-rate-friendly",
+      "hotelId": "sochi-ozon-1102282171",
+      "roomId": "sochi-ozon-1102282171-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 565500,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102282171-rate"
+    },
+    {
+      "id": "sochi-ozon-1102034460-rate-friendly",
+      "hotelId": "sochi-ozon-1102034460",
+      "roomId": "sochi-ozon-1102034460-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 187200,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102034460-rate"
+    },
+    {
+      "id": "sochi-ozon-614072728-rate-friendly",
+      "hotelId": "sochi-ozon-614072728",
+      "roomId": "sochi-ozon-614072728-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 507065,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-614072728-rate"
+    },
+    {
+      "id": "sochi-ozon-989528806-rate-friendly",
+      "hotelId": "sochi-ozon-989528806",
+      "roomId": "sochi-ozon-989528806-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 279500,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-989528806-rate"
+    },
+    {
+      "id": "sochi-ozon-1636724377-rate-friendly",
+      "hotelId": "sochi-ozon-1636724377",
+      "roomId": "sochi-ozon-1636724377-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 268125,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1636724377-rate"
+    },
+    {
+      "id": "sochi-ozon-1102034457-rate-friendly",
+      "hotelId": "sochi-ozon-1102034457",
+      "roomId": "sochi-ozon-1102034457-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 235950,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102034457-rate"
+    },
+    {
+      "id": "sochi-ozon-614073585-rate-friendly",
+      "hotelId": "sochi-ozon-614073585",
+      "roomId": "sochi-ozon-614073585-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 76180,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-614073585-rate"
+    },
+    {
+      "id": "sochi-ozon-615544343-rate-friendly",
+      "hotelId": "sochi-ozon-615544343",
+      "roomId": "sochi-ozon-615544343-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 625040,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-615544343-rate"
+    },
+    {
+      "id": "sochi-ozon-1593180923-rate-friendly",
+      "hotelId": "sochi-ozon-1593180923",
+      "roomId": "sochi-ozon-1593180923-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 108745,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1593180923-rate"
+    },
+    {
+      "id": "sochi-ozon-1102034904-rate-friendly",
+      "hotelId": "sochi-ozon-1102034904",
+      "roomId": "sochi-ozon-1102034904-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 453700,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102034904-rate"
+    },
+    {
+      "id": "sochi-ozon-613316119-rate-friendly",
+      "hotelId": "sochi-ozon-613316119",
+      "roomId": "sochi-ozon-613316119-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 971100,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-613316119-rate"
+    },
+    {
+      "id": "sochi-ozon-1101761693-rate-friendly",
+      "hotelId": "sochi-ozon-1101761693",
+      "roomId": "sochi-ozon-1101761693-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 327795,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1101761693-rate"
+    },
+    {
+      "id": "sochi-ozon-615545525-rate-friendly",
+      "hotelId": "sochi-ozon-615545525",
+      "roomId": "sochi-ozon-615545525-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 137735,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-615545525-rate"
+    },
+    {
+      "id": "sochi-ozon-1747037401-rate-friendly",
+      "hotelId": "sochi-ozon-1747037401",
+      "roomId": "sochi-ozon-1747037401-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 301990,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1747037401-rate"
+    },
+    {
+      "id": "sochi-ozon-1626751602-rate-friendly",
+      "hotelId": "sochi-ozon-1626751602",
+      "roomId": "sochi-ozon-1626751602-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 630500,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1626751602-rate"
+    },
+    {
+      "id": "sochi-ozon-659773041-rate-friendly",
+      "hotelId": "sochi-ozon-659773041",
+      "roomId": "sochi-ozon-659773041-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 130000,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-659773041-rate"
+    },
+    {
+      "id": "sochi-ozon-1593180869-rate-friendly",
+      "hotelId": "sochi-ozon-1593180869",
+      "roomId": "sochi-ozon-1593180869-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 994695,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1593180869-rate"
+    },
+    {
+      "id": "sochi-ozon-1645985505-rate-friendly",
+      "hotelId": "sochi-ozon-1645985505",
+      "roomId": "sochi-ozon-1645985505-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 146185,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1645985505-rate"
+    },
+    {
+      "id": "sochi-ozon-1102034639-rate-friendly",
+      "hotelId": "sochi-ozon-1102034639",
+      "roomId": "sochi-ozon-1102034639-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 312260,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102034639-rate"
+    },
+    {
+      "id": "sochi-ozon-1102034454-rate-friendly",
+      "hotelId": "sochi-ozon-1102034454",
+      "roomId": "sochi-ozon-1102034454-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 682500,
+      "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "sochi-ozon-1102034454-rate"
     }
   ],
   "availability": [
@@ -6205,6 +7063,188 @@
       "from": "2026-11-12",
       "to": "2026-11-19",
       "remaining": 4
+    },
+    {
+      "roomId": "sochi-ozon-1363419811-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1672079414-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1361914432-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102281325-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1101761768-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-666651306-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102282171-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102034460-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-614072728-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-989528806-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1636724377-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102034457-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-614073585-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-615544343-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1593180923-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102034904-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-613316119-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1101761693-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-615545525-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1747037401-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1626751602-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-659773041-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1593180869-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1645985505-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102034639-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
+    },
+    {
+      "roomId": "sochi-ozon-1102034454-room",
+      "to": "2026-12-13",
+      "remaining": 3,
+      "availableFrom": "2026-11-30",
+      "from": "2026-11-30"
     }
   ],
   "services": [

@@ -72,7 +72,7 @@ function offerFilterReasons(hotelId:string,commerce:Commerce,offer:StyleOffer,mo
   const singleFilter={...commerce,searchFilters:[filter]};
   const matches=group==='Питание'
    ?matchesRate(singleFilter,{...rate,kind:'standard'})
-   :roomGroups.includes(group)?matchesRoom(singleFilter,rate.roomId):matchesHotelFilter(commerce,hotelId,group,value);
+   :roomGroups.includes(group)?matchesRoom(singleFilter,rate.roomId):matchesHotelFilter(commerce,hotelId,group,value,rate.id);
   if(!matches)return [];
   const feature=filterFeatures[value]||value;
   const text=group===roomAreaGroup?`Площадь номера от ${value} м²`

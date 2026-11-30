@@ -20,7 +20,9 @@ test('Выбранные в окне бронирования параметры
 test('До дат и гостей есть ориентир за ночь, но он не подменяет точную цену или отсутствие мест',()=>{const s=fixture(),trip=chat(s).trip;assert.ok(finderStartingPrice('orbit-sea',trip)>0);assert.equal(finderStartingPrice('missing',trip),undefined);assert.equal(finderHotelQuote(s,owner,'orbit-sea',trip),undefined);assert.ok(finderStartingPrice('orbit-sea',{...trip,datesSet:true})>0);assert.equal(finderStartingPrice('orbit-sea',{...trip,datesSet:true,guestsSet:true}),undefined);});
 
 test('Номера в выдаче: ориентир без дат, точная цена и выбранный тариф при оформлении',()=>{
- let s=answered(fixture(),'Сочи');const trip={...chat(s).trip,datesSet:true,guestsSet:true};const hotelId='orbit-sea';assert.ok(chat(s).messages.at(-1).hotelIds.includes(hotelId));
+ let s=answered(fixture(),'Сочи');const hotelId=chat(s).messages.at(-1).hotelIds[0];assert.ok(hotelId);
+ const baseTrip=chat(s).trip;
+ const trip={...baseTrip,datesSet:true,guestsSet:true,search:{...baseTrip.search,checkIn:'2026-12-12',checkOut:'2026-12-14',adults:2}};
  const indicative=finderRoomOffers(s,owner,hotelId,chat(s).trip);assert.ok(indicative.length);assert.ok(indicative.every(o=>!o.quote&&o.nightlyMinor>0&&o.rate.kind==='standard'));
  const offers=finderRoomOffers(s,owner,hotelId,trip);assert.ok(offers.length>1);const selected=offers[1];const next=startFinderBooking(s,owner,'c1',hotelId,trip,'room-booking',selected.rate.id);
  assert.equal(next.draft.roomId,selected.room.id);assert.equal(next.draft.rateId,selected.rate.id);assert.equal(next.draft.step,'guest');assert.equal(next.draft.returnTo,'ai-assistant');assert.equal(quoteDraft(next,owner).lodgingMinor,selected.quote.lodgingMinor);assert.deepEqual(next.search,s.search);
@@ -37,5 +39,5 @@ test('Объяснение опирается на пожелания и не в
  const breakfast=finderRecommendation('orbit-sea',{...trip,interests:['breakfast']});assert.match(breakfast,/зависит от выбранного тарифа/);
 });
 test('Объяснение сохраняет контекст ответа после изменения параметров диалога',()=>{
- const s=answered(fixture(),'Сочи с бассейном и спа');const answer=chat(s).messages.at(-1);assert.ok(answer.hotelReasons['orbit-sea']);const next=updateFinderChat(s,owner,'c1',c=>({...c,trip:{...c.trip,interests:['quiet']}}));assert.deepEqual(chat(next).messages.at(-1).hotelReasons,answer.hotelReasons);
+ const s=answered(fixture(),'Сочи с бассейном и спа');const answer=chat(s).messages.at(-1);assert.ok(answer.hotelIds.length);assert.ok(answer.hotelIds.every(id=>answer.hotelReasons[id]));const next=updateFinderChat(s,owner,'c1',c=>({...c,trip:{...c.trip,interests:['quiet']}}));assert.deepEqual(chat(next).messages.at(-1).hotelReasons,answer.hotelReasons);
 });

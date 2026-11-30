@@ -2165,6 +2165,575 @@
         "Оплата картой",
         "Оплата на месте"
       ]
+    },
+    "sochi-ozon-1363419811": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1672079414": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1361914432": {
+      "type": "Апарт-отель",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102281325": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1101761768": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-666651306": {
+      "type": "Гостиница",
+      "district": "Сириус",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102282171": {
+      "type": "Гостиница",
+      "district": "Сириус",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Спа"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102034460": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-614072728": {
+      "type": "Гостиница",
+      "district": "Красная Поляна",
+      "network": "Mercure",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-989528806": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "Cosmos Hotel Group",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1636724377": {
+      "type": "Гостиница",
+      "district": "Адлер",
+      "network": "Cosmos Hotel Group",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102034457": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-614073585": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-615544343": {
+      "type": "Гостиница",
+      "district": "Роза Хутор",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1593180923": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi"
+      ],
+      "booking": [],
+      "parking": [],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102034904": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-613316119": {
+      "type": "Гостиница",
+      "district": "Красная Поляна",
+      "network": "Marriott",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1101761693": {
+      "type": "Гостиница",
+      "district": "Красная Поляна",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-615545525": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1747037401": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1626751602": {
+      "type": "Гостиница",
+      "district": "Красная Поляна",
+      "network": "Novotel",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-659773041": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1593180869": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1645985505": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102034639": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "sochi-ozon-1102034454": {
+      "type": "Гостиница",
+      "district": "",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "booking": [],
+      "parking": [
+        "Есть парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
     }
   },
   "rooms": {
@@ -4142,6 +4711,427 @@
         "Телевизор"
       ],
       "kitchen": false
+    },
+    "sochi-ozon-1363419811-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-1672079414-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
+    },
+    "sochi-ozon-1361914432-room": {
+      "beds": [
+        "Кровать «Queen size»"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Балкон",
+        "Кофемашина"
+      ],
+      "kitchen": false,
+      "area": 28
+    },
+    "sochi-ozon-1102281325-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Сейф"
+      ],
+      "kitchen": false,
+      "area": 24
+    },
+    "sochi-ozon-1101761768-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-666651306-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
+    },
+    "sochi-ozon-1102282171-room": {
+      "beds": [
+        "Кровать «Queen size»"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Балкон",
+        "Кофемашина"
+      ],
+      "kitchen": false,
+      "area": 28
+    },
+    "sochi-ozon-1102034460-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Сейф"
+      ],
+      "kitchen": false,
+      "area": 24
+    },
+    "sochi-ozon-614072728-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-989528806-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
+    },
+    "sochi-ozon-1636724377-room": {
+      "beds": [
+        "Кровать «Queen size»"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Балкон",
+        "Кофемашина"
+      ],
+      "kitchen": false,
+      "area": 28
+    },
+    "sochi-ozon-1102034457-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Сейф"
+      ],
+      "kitchen": false,
+      "area": 24
+    },
+    "sochi-ozon-614073585-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-615544343-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
+    },
+    "sochi-ozon-1593180923-room": {
+      "beds": [
+        "Кровать «Queen size»"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Балкон",
+        "Кофемашина"
+      ],
+      "kitchen": false,
+      "area": 28
+    },
+    "sochi-ozon-1102034904-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Сейф"
+      ],
+      "kitchen": false,
+      "area": 24
+    },
+    "sochi-ozon-613316119-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-1101761693-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
+    },
+    "sochi-ozon-615545525-room": {
+      "beds": [
+        "Кровать «Queen size»"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Балкон",
+        "Кофемашина"
+      ],
+      "kitchen": false,
+      "area": 28
+    },
+    "sochi-ozon-1747037401-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Сейф"
+      ],
+      "kitchen": false,
+      "area": 24
+    },
+    "sochi-ozon-1626751602-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-659773041-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
+    },
+    "sochi-ozon-1593180869-room": {
+      "beds": [
+        "Кровать «Queen size»"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Балкон",
+        "Кофемашина"
+      ],
+      "kitchen": false,
+      "area": 28
+    },
+    "sochi-ozon-1645985505-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Сейф"
+      ],
+      "kitchen": false,
+      "area": 24
+    },
+    "sochi-ozon-1102034639-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер"
+      ],
+      "kitchen": false,
+      "area": 22
+    },
+    "sochi-ozon-1102034454-room": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 25
     }
   },
   "visuals": {
@@ -5869,6 +6859,815 @@
         "/brand/assets/assets/maidens-premium-king.jpg"
       ],
       "description": "Небольшая гостиница у реки с рестораном и завтраком в тарифе."
+    },
+    "sochi-ozon-1363419811": {
+      "styles": [
+        "Парковка",
+        "Спа",
+        "Бассейн",
+        "У моря"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "13 км до центра",
+      "stars": 3,
+      "rating": 4.5,
+      "reviews": 531,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1363419811.webp"
+      ],
+      "description": "13 км до центра, 900 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-ozdorovitelnyy-kompleks-divnyy-1363419811/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-07/wc600/AZYu_s9qcgeXnrBZ3h9nJA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1672079414": {
+      "styles": [
+        "Парковка",
+        "Бассейн"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "12 км до центра",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 327,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1672079414.webp"
+      ],
+      "description": "12 км до центра.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/astra-giardini-relax-1672079414/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-02/wc600/AZX2ofrmdNWIkt2SEgrPxA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1361914432": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "40 км до центра",
+      "stars": 3,
+      "rating": 4.9,
+      "reviews": 199,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1361914432.webp"
+      ],
+      "description": "40 км до центра.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/apart-otel-regul-1361914432/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-06/wc600/AaEVwCuben2lJ6_1-Ikr8A.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102281325": {
+      "styles": [
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "У моря"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "20 км до центра",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 1408,
+      "amenities": [
+        "Wi-Fi",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102281325.webp"
+      ],
+      "description": "20 км до центра, 300 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-mone-1102281325/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-08/wc600/AZX2oBvGewK9TvqHLYM9xw.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1101761768": {
+      "styles": [
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "40 км до центра",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 635,
+      "amenities": [
+        "Wi-Fi",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1101761768.webp"
+      ],
+      "description": "40 км до центра.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-gornaya-kadril-redens-1101761768/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-00/wc600/AaIcC-GCeZGuybF-HLy0Qw.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-666651306": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "У моря"
+      ],
+      "location": "Сочи · Сириус",
+      "address": "",
+      "distance": "29 км до центра",
+      "stars": 3,
+      "rating": 4.7,
+      "reviews": 3074,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/666651306.webp"
+      ],
+      "description": "29 км до центра, 900 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/sochi-park-otel-666651306/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-09/wc600/AZX4BKbPfte8zjO1XU5jww.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102282171": {
+      "styles": [
+        "Парковка",
+        "Спа"
+      ],
+      "location": "Сочи · Сириус",
+      "address": "",
+      "distance": "27 км до центра",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 505,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Спа"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102282171.webp"
+      ],
+      "description": "27 км до центра, 1,4 км до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-omega-sirius-1102282171/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-04/wc600/AZqb21gDcUuBopmHJ94F0A.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102034460": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "49 км до центра",
+      "stars": 3,
+      "rating": 4.8,
+      "reviews": 445,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102034460.webp"
+      ],
+      "description": "49 км до центра, 500 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-28-1102034460/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-06/wc600/AZqb2He0cU6wfGYZBIPzAg.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-614072728": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи · Красная Поляна",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 1113,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/614072728.webp"
+      ],
+      "description": "45 км до центра, 200 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/panorama-by-mercure-krasnaya-polyana-614072728/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-05/wc600/AZ0d5k5-cHSPE0OY32rBoQ.png",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-989528806": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "9,4 км до центра",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 789,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/989528806.webp"
+      ],
+      "description": "9,4 км до центра, 2 км до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/cosmos-stay-le-rond-sochi-989528806/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-07/wc600/AZc1iFjteFW6GoCDAzOqyg.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1636724377": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "У моря"
+      ],
+      "location": "Сочи · Адлер",
+      "address": "",
+      "distance": "22 км до центра",
+      "stars": 4,
+      "rating": 4.9,
+      "reviews": 354,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1636724377.webp"
+      ],
+      "description": "22 км до центра, 300 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/cosmos-adler-hotel-1636724377/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-04/wc600/AZX23VpXc5GXmjScTVJS4Q.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102034457": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 3,
+      "rating": 4.8,
+      "reviews": 505,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102034457.webp"
+      ],
+      "description": "45 км до центра, 500 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/red-wood-hotel-by-provence-1102034457/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-01/wc600/AaGzekw4etKQvs8TgQUMMA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-614073585": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "У моря"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "20 км до центра",
+      "stars": 3,
+      "rating": 4.8,
+      "reviews": 607,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/614073585.webp"
+      ],
+      "description": "20 км до центра, 200 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-portobello-sochi-614073585/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-07/wc600/AZX2nBbTfSuiSDACQQ0HTw.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-615544343": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи · Роза Хутор",
+      "address": "",
+      "distance": "49 км до центра",
+      "stars": 4,
+      "rating": 4.7,
+      "reviews": 392,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/615544343.webp"
+      ],
+      "description": "49 км до центра, 500 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/green-flow-rosa-khutor-615544343/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-05/wc600/AaETxRajeKm6oDNrSuZUJQ.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1593180923": {
+      "styles": [],
+      "location": "Сочи",
+      "address": "",
+      "distance": "500 м до центра",
+      "stars": 3,
+      "rating": 4.7,
+      "reviews": 776,
+      "amenities": [
+        "Wi-Fi"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1593180923.webp"
+      ],
+      "description": "500 м до центра.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-ambassador-1593180923/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-03/wc600/AZX2obJtcm2-K7CX_1PEhQ.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102034904": {
+      "styles": [
+        "Парковка",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 4,
+      "rating": 4.9,
+      "reviews": 869,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102034904.webp"
+      ],
+      "description": "45 км до центра, 1,2 км до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/country-hills-resort-1102034904/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-03/wc600/AaEUfzDUdjS7yOPRM6XecA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-613316119": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи · Красная Поляна",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 5,
+      "rating": 4.9,
+      "reviews": 732,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/613316119.webp"
+      ],
+      "description": "45 км до центра, 900 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/sochi-marriott-krasnaya-polyana-613316119/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-09/wc600/AaDx92End8WBriu6lkR__g.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1101761693": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи · Красная Поляна",
+      "address": "",
+      "distance": "46 км до центра",
+      "stars": 4,
+      "rating": 4.7,
+      "reviews": 906,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1101761693.webp"
+      ],
+      "description": "46 км до центра, 700 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-stellar-collection-chalet-krasnaya-polyana-1101761693/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-07/wc600/AZX2l8Xkfqu5LVBV1vbcHQ.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-615545525": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "У моря"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "24 км до центра",
+      "stars": 3,
+      "rating": 4.8,
+      "reviews": 516,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/615545525.webp"
+      ],
+      "description": "24 км до центра, 200 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-malekon-3-by-provence-615545525/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-00/wc600/AZz-_Dt6dT-S-VSMLAY1jA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1747037401": {
+      "styles": [
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "44 км до центра",
+      "stars": 4,
+      "rating": 4.7,
+      "reviews": 318,
+      "amenities": [
+        "Wi-Fi",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1747037401.webp"
+      ],
+      "description": "44 км до центра, 1,3 км до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/montchalet-by-stellar-hotels-1747037401/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-00/wc600/AZc1iN5TfX6vcutF9zP_1g.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1626751602": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи · Красная Поляна",
+      "address": "",
+      "distance": "44 км до центра",
+      "stars": 5,
+      "rating": 4.8,
+      "reviews": 307,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1626751602.webp"
+      ],
+      "description": "44 км до центра, 200 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/novotel-resort-spa-krasnaya-polyana-sochi-1626751602/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-04/wc600/AZYp0OrqfNO8hI4a2AYuLw.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-659773041": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "У моря"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "23 км до центра",
+      "stars": -1,
+      "rating": 4.5,
+      "reviews": 746,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/659773041.webp"
+      ],
+      "description": "23 км до центра, 100 м до пляжа.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/spa-otel-ohotnik-659773041/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-05/wc600/AZX3fSRkeMKIguzH7_icXg.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1593180869": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 5,
+      "rating": 4.8,
+      "reviews": 229,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1593180869.webp"
+      ],
+      "description": "45 км до центра, 1 км до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/butik-otel-dovlatov-1593180869/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-06/wc600/AZX3VMbjfY-2WCl7dA8DgQ.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1645985505": {
+      "styles": [
+        "Парковка",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 3,
+      "rating": 4.8,
+      "reviews": 510,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1645985505.webp"
+      ],
+      "description": "45 км до центра, 900 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-astra-de-rosa-1645985505/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-06/wc600/AZiCQ9eJfQ-gvu1fJLt6yA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102034639": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 4,
+      "rating": 5.0,
+      "reviews": 503,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102034639.webp"
+      ],
+      "description": "45 км до центра, 900 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/butik-otel-ikos-polyana-1102034639/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-01/wc600/AZX2nlhKcOmRFI0jBQX7Lg.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
+    },
+    "sochi-ozon-1102034454": {
+      "styles": [
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн",
+        "В горах"
+      ],
+      "location": "Сочи",
+      "address": "",
+      "distance": "45 км до центра",
+      "stars": 5,
+      "rating": 4.9,
+      "reviews": 397,
+      "amenities": [
+        "Wi-Fi",
+        "Парковка",
+        "Трансфер",
+        "Спа",
+        "Бассейн"
+      ],
+      "photos": [
+        "/assets/hotels/sochi-ozon/1102034454.webp"
+      ],
+      "description": "45 км до центра, 700 м до подъёмника.",
+      "searchSource": {
+        "url": "https://www.ozon.ru/travel/hotels/product/otel-ultima-club-hotel-spa-1102034454/",
+        "image": "https://cdn1.ozonusercontent.com/s3/hotels-media-08/wc600/AaEVGbp1fyilJBXSIJMgMA.jpg",
+        "capturedAt": "2026-11-30",
+        "checkIn": "2026-12-12",
+        "checkOut": "2026-12-13"
+      }
     }
   }
 }

@@ -1,10 +1,11 @@
 import {tripEditorialText} from '../../../prototype/domain/tripEditorialText.mjs';
 import snapshot from '../../../spec/nearby-places.json' with {type:'json'};
 import photos from '../../../spec/nearby-photos.json' with {type:'json'};
+import {hotelDetailLocation} from '../maps/locations.ts';
 
 export type NearbyCategory='Всё'|'Музеи'|'Прогулки'|'Культура'|'Пляжи';
 export type NearbyPhoto={url:string;source?:string;credit:string;illustrative?:boolean};
-export type NearbyPlace={details?:string[];photos?:NearbyPhoto[];photo?:NearbyPhoto;id:string;name:string;category:Exclude<NearbyCategory,'Всё'>;categoryLabel:string;icon:string;about:string;coordinates:number[];source:string;radialDistanceMeters:number;walk?:{distanceMeters:number;durationSeconds:number}};
+export type NearbyPlace={details?:string[];photos?:NearbyPhoto[];photo?:NearbyPhoto;id:string;name:string;category:Exclude<NearbyCategory,'Всё'>;categoryLabel:string;icon:string;about:string;coordinates:number[];source?:string;radialDistanceMeters:number;walk?:{distanceMeters:number;durationSeconds:number};demo?:boolean};
 const rawHotels=snapshot.hotels as Record<string,NearbyPlace[]>;
 const tripPlaceDescriptions:Record<string,()=>string>={
  "70030076507742266":()=>tripEditorialText("ПР-106", "Городская достопримечательность, которую можно включить в прогулку от отеля.", "Городская достопримечательность, которую можно включить в прогулку"),
@@ -20,6 +21,25 @@ const hotels:Record<string,NearbyPlace[]>=Object.fromEntries(Object.entries(rawH
 export function nearbyPlaces(hotelId:string):NearbyPlace[]{return hotels[hotelId]||[];}
 export function filterNearbyPlaces(hotelId:string,category:NearbyCategory){return nearbyPlaces(hotelId).filter(p=>category==='Всё'||p.category===category);}
 export function nearbyPlace(hotelId:string,id?:string){return nearbyPlaces(hotelId).find(p=>p.id===id);}
+const nearbyExamples=[
+ {slug:'garden',name:'Сквер «Тихий сад»',category:'Прогулки',categoryLabel:'Сквер',icon:'park',about:'Небольшой сквер с дорожками в тени деревьев и скамейками у центральной аллеи.',east:190,north:230},
+ {slug:'gallery',name:'Галерея «Окна города»',category:'Культура',categoryLabel:'Галерея',icon:'museum',about:'Камерная галерея с выставками местных художников и фотографов.',east:-420,north:200},
+ {slug:'museum',name:'Музей «Истории квартала»',category:'Музеи',categoryLabel:'Музей',icon:'museum',about:'Небольшая коллекция старых фотографий и предметов, посвящённая повседневной жизни района.',east:340,north:-590},
+] as const;
+
+export function hotelNearbyPlaces(hotelId:string):NearbyPlace[]{
+ const places=nearbyPlaces(hotelId);
+ if(places.length)return places;
+ const location=hotelDetailLocation(hotelId);
+ if(!location)return [];
+ const [longitude,latitude]=location.coordinates;
+ const metersPerLongitude=111320*Math.cos(latitude*Math.PI/180);
+ return nearbyExamples.map(({slug,east,north,...place})=>({
+  ...place,id:`${hotelId}-demo-${slug}`,demo:true,
+  coordinates:[longitude+east/metersPerLongitude,latitude+north/111320],
+  radialDistanceMeters:Math.round(Math.hypot(east,north)),
+ }));
+}
 const placesById=new Map(Object.values(hotels).flat().map(p=>[p.id,p]));
 const illustrations={garden:'/assets/nearby/generated/garden.png',park:'/assets/nearby/generated/park.png',museum:'/assets/nearby/generated/museum.png',culture:'/assets/nearby/generated/culture.png',architecture:'/assets/nearby/generated/architecture.png'};
 export function nearbyIllustration(p:NearbyPlace):NearbyPhoto{

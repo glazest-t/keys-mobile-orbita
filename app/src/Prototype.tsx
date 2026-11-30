@@ -98,6 +98,8 @@ import loginArt from './login-art.html?raw';
 import {BookingFlow} from './booking/BookingFlow';
 import {ResultsHeader} from './booking/ResultsHeader';
 import {DiscoveryResults} from './booking/Discovery';
+import {searchPlanThemes} from './booking/offers';
+import {useGuestProfile} from './useGuestProfile';
 import {ExpandedResultsMap} from './booking/ResultsMap';
 import {CancellationPanel} from './booking/Catalog';
 import {DatePicker,GuestPicker} from './booking/SearchControls';
@@ -270,10 +272,11 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  useEffect(()=>{const down=()=>setOffline(!navigator.onLine);window.addEventListener('online',down);window.addEventListener('offline',down);return()=>{window.removeEventListener('online',down);window.removeEventListener('offline',down);};},[]);
  function go(target:string,replace=false,amendmentConfirmed=false){if(!amendmentConfirmed&&deferAmendmentNavigation(()=>go(target,replace,true)))return;keyboard.hide();if(november&&target==='trip-route'&&currentBooking){setRouteHotelId(currentBooking.draft.hotelId);return;}if(target==='trip-breakfast'||target==='trip-breakfast-room'){setBreakfastMode(target==='trip-breakfast-room'?'room':'buffet');target='trip-breakfast';}if(target==='trip-breakfast'){setBreakfastOpen(true);return;}setBreakfastOpen(false);if(dirty&&target!=='edit'){setPendingRoute(target);openSheet('discard');return;}setError('');setRoute(target);history[replace?'replaceState':'pushState'](null,'','#'+target);}
  function selectTab(target:string){if(target===route){appRef.current?.querySelector('.tab-page[data-current=true] .mobile-scroll')?.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}go(target);}
+ const guestProfile=useGuestProfile();
  function runSearch(value:RecentSearch,hotelId?:string,base=commerce){
   try{
    const next=rememberSearch({...base,collection:undefined},value);
-   const prepared=hotelId?startDraft(next,hotelId,crypto.randomUUID(),user?.phone):next;
+   const prepared=hotelId?startDraft(next,hotelId,crypto.randomUUID(),user?.phone,undefined,{themes:searchPlanThemes(next,user?.phone||null)}):next;
    if(hotelId)hotelReturn.current=route==='find'?'find':'results';
    setCommerce(prepared);
    if(sheet)closeSheet();
@@ -318,7 +321,19 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   if(host&&mini){const a=host.getBoundingClientRect(),b=mini.getBoundingClientRect(),scale=a.width/host.clientWidth;setMapOrigin(`inset(${(b.top-a.top)/scale}px ${(a.right-b.right)/scale}px ${(a.bottom-b.bottom)/scale}px ${(b.left-a.left)/scale}px round 24px)`);}
   if(id)setMapHotel(id);go('results-map');
  }
- function openHotel(id:string){hotelReturn.current=route==='wish-search'?'wish-search':route==='preferences'?'preferences':route==='swipe'?'swipe':route==='results-map'?'results-map':'results';try{setCommerce(['preferences','wish-search'].includes(route)&&user?startPreferenceBooking(commerce,user.phone,id,crypto.randomUUID(),route==='wish-search'?'text':undefined):route==='swipe'&&user?startSwipeBooking(commerce,user.phone,id,crypto.randomUUID()):startDraft(commerce,id,crypto.randomUUID(),user?.phone));go('booking-flow');}catch(e){setError((e as Error).message);}}
+ function openHotel(id:string,rateId?:string){
+  hotelReturn.current=route==='wish-search'?'wish-search':route==='preferences'?'preferences':route==='swipe'?'swipe':route==='results-map'?'results-map':'results';
+  const owner=user?.phone||null;
+  const fromSearch=route==='results'||route==='results-map';
+  const options={rateId,fromSearch,themes:fromSearch&&(owner||guestProfile)?searchPlanThemes(commerce,owner):[]};
+  const draftId=crypto.randomUUID();
+  try{
+   const next=['preferences','wish-search'].includes(route)&&user?startPreferenceBooking(commerce,user.phone,id,draftId,route==='wish-search'?'text':undefined):
+    route==='swipe'&&user?startSwipeBooking(commerce,user.phone,id,draftId):startDraft(commerce,id,draftId,owner,undefined,options);
+   setCommerce(next);
+   go('booking-flow');
+  }catch(e){setError((e as Error).message);}
+ }
  useEffect(()=>{const url=new URL(location.href),id=url.searchParams.get('hotel');if(id&&catalog.hotels.some(h=>h.id===id)){url.searchParams.delete('hotel');history.replaceState(history.state,'',url);openHotel(id);}},[]);
  function openChat(target:ChatTarget){if(!user)return;try{if(target.bookingId){if(!commerce.bookings.some(b=>b.id===target.bookingId&&canManageBooking(commerce,user.phone,b)))throw Error('Диалог недоступен');tripReturn.current=[route==='chat-new'?'chat-new':'chats'];setCommerce(s=>({...s,selectedBooking:target.bookingId!}));go('trip-chat');}else{setCommerce({...openHotelConversation(commerce,user.phone,target.hotelId),chatReturnTo:route==='chat-new'?'chat-new':'chats'});go('hotel-chat/'+target.hotelId);}}catch(e){setToast((e as Error).message);}}
  function openTripAction(id:string,action:TripAction){tripReturn.current=[route==='chats'?'chats':'trips'];setCommerce(s=>({...s,selectedBooking:id}));if(november&&action==='route'){setRouteHotelId(commerce.bookings.find(b=>b.id===id)?.draft.hotelId||null);return;}if(action==='early'||action==='late'){setTimeServiceKind(action==='early'?'arrival':'departure');setEarlyOpen(true);}else if(action==='share')setShareOpen(true);else if(action==='key'){if(door.open(id,failKey?'failure':'success'))setFailKey(false);}else if(action==='wifi')setWifiOpen(true);else if(action==='documents'){recordReturn.current='trips';setRecordDocuments(true);setEditBooking(false);go('booking-record');}else if(action==='find-points-hotels'){

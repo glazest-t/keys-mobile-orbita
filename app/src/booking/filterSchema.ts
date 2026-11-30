@@ -38,6 +38,10 @@ export type PriceMode='stay'|'night';
 export type PriceRange={min:number|null;max:number|null};
 export function priceMode(s:Commerce):PriceMode{return s.priceMode||(s.priceRangeMinor||s.maxNightly?'night':'stay');}
 export function priceRange(s:Commerce):PriceRange{return s.priceRangeMinor||{min:null,max:s.maxNightly?s.maxNightly*100:null};}
+export function matchesSearchPrice(s:Commerce,quote:{lodgingMinor:number;nights:number},range=priceRange(s)){
+ const price=priceMode(s)==='night'?Math.round(quote.lodgingMinor/quote.nights/100)*100:quote.lodgingMinor;
+ return price>=(range.min??0)&&(range.max===null||price<=range.max);
+}
 export function priceError(r:PriceRange){return r.min!==null&&r.max!==null&&r.min>r.max?'Цена «До» должна быть не меньше цены «От».':'';}
 export function convertPriceRange(r:PriceRange,to:PriceMode,nights:number):PriceRange{const convert=(v:number|null)=>v===null?null:to==='night'?Math.round(v/100/Math.max(1,nights))*100:v*Math.max(1,nights);return {min:convert(r.min),max:convert(r.max)};}
 export function priceCeiling(r:PriceRange,mode:PriceMode){return Math.ceil(Math.max(mode==='night'?3000000:10000000,r.min||0,r.max||0)/1000000)*1000000;}

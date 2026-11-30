@@ -1,7 +1,8 @@
 import locations from '../../../spec/map-locations.json' with {type:'json'};
 import catalogue from '../../../spec/demo-data.json' with {type:'json'};
+import facets from '../../../spec/search-facets.json' with {type:'json'};
 export type Coordinates = [number, number];
-export type Location = {coordinates:number[];source:string;sourceName:string;address:string;fullAddress?:string;checkedAt:string};
+export type Location = {coordinates:number[];source:string;sourceName:string;address:string;fullAddress?:string;checkedAt:string;demo?:false};
 export const hotelLocation = (id:string) => (locations as Record<string,Location>)[id];
 // Fictional catalogue entries can appear on the search map without becoming routable addresses.
 export function hotelSearchCoordinates(id:string){
@@ -13,6 +14,23 @@ export function hotelAddress(id:string,city:string){
  return location.fullAddress||(city&&location.address.includes(city)?location.address:[city,location.address].filter(Boolean).join(', '));
 }
 export const cityCenter = (city:string):Coordinates => ({'Москва':[37.6178,55.7558],'Санкт-Петербург':[30.3158,59.939],'Сочи':[39.7231,43.5855],'Казань':[49.1064,55.7961],'Калининград':[20.5101,54.7104],'Алтай':[85.8483,51.79]} as Record<string,Coordinates>)[city] || [37.6178,55.7558];
+const demoStreets=['Тенистая аллея','Курортный проезд','Садовая аллея'];
+const visualLocations=facets.visuals as Record<string,{distance:string}>;
+
+// Detail previews use sample points. Route providers and booking documents still use hotelLocation.
+export function hotelDetailLocation(id:string):Location|{coordinates:number[];address:string;demo:true}|undefined{
+ const location=hotelLocation(id);
+ if(location)return location;
+ const hotel=catalogue.hotels.find(entry=>entry.id===id);
+ if(!hotel)return;
+ const seed=[...id].reduce((value,character)=>(Math.imul(31,value)+character.charCodeAt(0))>>>0,0);
+ const distance=Number(visualLocations[id]?.distance.match(/^([\d,]+) км/)?.[1].replace(',','.'));
+ let center=cityCenter(hotel.city);
+ if(hotel.city==='Сочи'&&distance>=18)center=distance>=35?[40.265,43.679]:[39.935,43.441];
+ const coordinates=hotel.demoMapCoordinates??[center[0]+(seed%31-15)*.0009,center[1]+(Math.floor(seed/31)%29-14)*.0006];
+ const address=`${hotel.city}, ${demoStreets[seed%demoStreets.length]}, ${seed%38+1}`;
+ return {coordinates,address,demo:true};
+}
 export function locationBounds(points:number[][]){
  if(!points.length)return null;
  return {southWest:[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],northEast:[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]};

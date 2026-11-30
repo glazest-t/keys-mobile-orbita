@@ -10,6 +10,7 @@ import {Button,Icon,StatusBadge} from '../ui';
 import {catalog,formatMoney,nights,type Commerce} from './model';
 import {isBookingTimeService} from './bookingTimes';
 import {breakfastVenue} from './breakfastVenue';
+import {prioritizeBookingServices} from './bookingServiceOrder';
 
 // Descriptions of the existing demonstration offers; prices come from the shared catalogue.
 const details:Record<string,{title:string;category:'Еда'|'Отдых'|'Транспорт';icon:string;image?:string;description:string;unit:string;caption:string}>={
@@ -22,7 +23,10 @@ const details:Record<string,{title:string;category:'Еда'|'Отдых'|'Тра
 export function DesktopBookingServices({commerce,setCommerce,disabled=false,catalogue=false}:{commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;disabled?:boolean;catalogue?:boolean}){
  const november=useNovember();
  const [opened,setOpened]=useState<string|null>(null),draft=commerce.draft!;
- const services=catalog.services.filter(s=>s.hotelId===draft.hotelId&&!!details[s.id]&&!isBookingTimeService(s.id)&&(s.id!=='sea-breakfast'||catalog.rates.find(r=>r.id===draft.rateId)?.mealPlan!=='breakfast'));
+ const breakfastIncluded=catalog.rates.find(r=>r.id===draft.rateId)?.mealPlan==='breakfast';
+ const available=catalog.services.filter(s=>s.hotelId===draft.hotelId&&!!details[s.id]&&!isBookingTimeService(s.id)&&(s.id!=='sea-breakfast'||!breakfastIncluded));
+ const {preferred,other}=prioritizeBookingServices(available,draft.travelPlanThemes);
+ const services=[...preferred,...other];
  const service=services.find(s=>s.id===opened),selected=!!service&&draft.services.includes(service.id);
  const view=(s:typeof catalog.services[number])=>details[s.id];
  const info=service?view(service):null;
@@ -39,7 +43,7 @@ export function DesktopBookingServices({commerce,setCommerce,disabled=false,cata
  };
  const apply=()=>{if(!service||disabled)return;setAdded(service,!selected);setOpened(null);};
  return <>
-  {catalogue?<BookingServiceCatalogue services={services} selected={draft.services} disabled={disabled} onOpen={setOpened}/>:<div className="desktop-service-list">{services.map(s=>{const item=view(s),added=draft.services.includes(s.id);return <div className="desktop-service-row" key={s.id}>
+  {catalogue?<BookingServiceCatalogue preferred={preferred} other={other} selected={draft.services} disabled={disabled} onOpen={setOpened}/>:<div className="desktop-service-list">{services.map(s=>{const item=view(s),added=draft.services.includes(s.id);return <div className="desktop-service-row" key={s.id}>
    <button type="button" className="desktop-service-details-trigger" disabled={disabled} aria-label={`Подробнее: ${item.title}`} aria-haspopup="dialog" onClick={()=>setOpened(s.id)}/>
    <span className="icon-tile"><Icon outline name={november&&item.category!=='Еда'?'room-service':item.icon} size={22}/></span><span className="desktop-service-copy"><strong>{item.title}</strong><small>{!november||item.category==='Еда'?item.caption+' · ':''}{formatMoney(s.unitPriceMinor)}</small></span>
    {added?<StatusBadge tone="success" icon="check">Добавлено</StatusBadge>:<Button className="desktop-service-add" variant="secondary" disabled={disabled} aria-label={`Добавить: ${item.title}`} onClick={()=>setAdded(s,true)}>Добавить</Button>}
@@ -57,15 +61,24 @@ export function DesktopBookingServices({commerce,setCommerce,disabled=false,cata
 
 
 type BookingService=typeof catalog.services[number];
-function BookingServiceCatalogue({services,selected,disabled,onOpen}:{services:BookingService[];selected:string[];disabled:boolean;onOpen:(id:string)=>void}){
+function BookingServiceCatalogue({preferred,other,selected,disabled,onOpen}:{preferred:BookingService[];other:BookingService[];selected:string[];disabled:boolean;onOpen:(id:string)=>void}){
  const november=useNovember();
  const [category,setCategory]=useState('Все');
+ const services=[...preferred,...other];
  const categories=november?['Все','Общие','Питание']:['Все',...['Еда','Отдых','Транспорт'].filter(c=>services.some(s=>details[s.id].category===c))];
  const categoryOf=(s:BookingService)=>november?(details[s.id].category==='Еда'?'Питание':'Общие'):details[s.id].category;
  const imageOf=(s:BookingService)=>november&&categoryOf(s)==='Общие'?undefined:details[s.id].image;
  const activeCategory=categories.includes(category)?category:'Все';
- const visible=services.filter(s=>activeCategory==='Все'||categoryOf(s)===activeCategory);
- const featured=visible.filter(s=>imageOf(s)),compact=visible.filter(s=>!imageOf(s));
+ const inCategory=(s:BookingService)=>activeCategory==='Все'||categoryOf(s)===activeCategory;
+ const remaining=other.filter(inCategory);
+ // Keep matching services first even when they have compact cards and other services have photos.
+ const visible=[...preferred.filter(inCategory),...remaining.filter(s=>imageOf(s)),...remaining.filter(s=>!imageOf(s))];
+ const groups:{featured:boolean;items:BookingService[]}[]=[];
+ for(const item of visible){
+  const featured=!!imageOf(item),previous=groups.at(-1);
+  if(previous?.featured===featured)previous.items.push(item);
+  else groups.push({featured,items:[item]});
+ }
  const categoryIcons:Record<string,string>={'Общие':'room-service','Питание':'restaurant','Все':'menu','Еда':'restaurant','Отдых':'spa','Транспорт':'transfer'};
  const card=(s:BookingService)=>{const item={...details[s.id],image:imageOf(s)},added=selected.includes(s.id);return <button type="button" key={s.id} className={'hotel-service-row service-catalog-card'+(item.image?' is-featured':'')} disabled={disabled} aria-label={`Подробнее: ${item.title}`} aria-haspopup="dialog" onClick={()=>onOpen(s.id)}>
   {item.image?<span className="service-catalog-photo"><img src={import.meta.env.BASE_URL+item.image} alt=""/>{added&&<span className="service-added-badge"><Icon name="check" size={14} inheritColor/>Добавлено</span>}</span>:<span className="icon-tile"><Icon name={november&&item.category!=='Еда'?'room-service':item.icon} size={22} inheritColor/></span>}
@@ -77,8 +90,13 @@ function BookingServiceCatalogue({services,selected,disabled,onOpen}:{services:B
   <aside className="service-catalog-nav">{isDesktop?filters:<Carousel ariaLabel="Категории услуг">{filters}</Carousel>}</aside>
   <section className="service-catalog-main">
 
-   {!!featured.length&&(isDesktop?<div className="service-catalog-featured">{featured.map(card)}</div>:<Carousel ariaLabel="Услуги для поездки" contentClassName="service-catalog-featured">{featured.map(card)}</Carousel>)}
-   {!!compact.length&&<section className="service-catalog-more">{!!featured.length&&<h3>Ещё для вашей поездки</h3>}<div className="service-catalog-grid">{compact.map(card)}</div></section>}
+   {groups.map(({featured,items},index)=>featured?
+    (isDesktop?<div key={items[0].id} className="service-catalog-featured">{items.map(card)}</div>:
+     <Carousel key={items[0].id} ariaLabel="Услуги для поездки" contentClassName="service-catalog-featured">{items.map(card)}</Carousel>):
+    <section className="service-catalog-more" key={items[0].id}>
+     {index===groups.length-1&&index>0&&!preferred.includes(items[0])&&<h3>Ещё для вашей поездки</h3>}
+     <div className="service-catalog-grid">{items.map(card)}</div>
+    </section>)}
    {!visible.length&&<div className="hotel-service-empty"><Icon outline name="nav-search" size={32}/><h3>{services.length?'Ничего не найдено':'Нет дополнительных услуг'}</h3><p>{services.length?'Выберите другую категорию.':'Для выбранного тарифа сейчас нет доступных услуг.'}</p>{services.length>0&&<Button variant="secondary" onClick={()=>{setCategory('Все');}}>Сбросить фильтры</Button>}</div>}
   </section>
  </div>;

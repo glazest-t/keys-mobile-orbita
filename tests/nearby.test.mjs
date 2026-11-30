@@ -1,7 +1,9 @@
 import {existsSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {nearbyPlaces,filterNearbyPlaces,nearbyPlace,nearbyJourney,nearbyPhoto,nearbyIllustration,nearbyReason} from '../app/src/booking/nearby.ts';
+import {hotelNearbyPlaces,nearbyPlaces,filterNearbyPlaces,nearbyPlace,nearbyJourney,nearbyPhoto,nearbyIllustration,nearbyReason} from '../app/src/booking/nearby.ts';
+import {hotelDetailLocation,hotelLocation,twoGisPlaceUrl} from '../app/src/maps/locations.ts';
+import catalogue from '../spec/demo-data.json' with {type:'json'};
 import snapshot from '../spec/nearby-places.json' with {type:'json'};
 import locations from '../spec/map-locations.json' with {type:'json'};
 import photos from '../spec/nearby-photos.json' with {type:'json'};
@@ -29,6 +31,35 @@ test('Фильтры, карточка и карта используют одн
 test('Нет подмены координат: вымышленные и неизвестные отели не получают чужие места',()=>{
  for(const id of ['orbit-city','pine-sochi','missing'])assert.deepEqual(nearbyPlaces(id),[]);
  assert.equal(nearbyPlace('orbit-city',nearbyPlaces('orbit-sea')[0].id),undefined);
+});
+test('У всех отелей заполнены детали расположения и места рядом',()=>{
+ const ids=new Set();
+ for(const hotel of catalogue.hotels){
+  const location=hotelDetailLocation(hotel.id);
+  assert.ok(location?.address,hotel.id);
+  assert.ok(location.coordinates.every(Number.isFinite),hotel.id);
+  assert.deepEqual(hotelDetailLocation(hotel.id),location);
+  const places=hotelNearbyPlaces(hotel.id);
+  assert.ok(places.length>0,hotel.id);
+  const verified=hotelLocation(hotel.id);
+  if(verified){
+   assert.equal(location,verified);
+  }else{
+   assert.equal(location.demo,true);
+   assert.equal(twoGisPlaceUrl(hotel.id),undefined);
+   if(hotel.demoMapCoordinates)assert.deepEqual(location.coordinates,hotel.demoMapCoordinates);
+  }
+  if(nearbyPlaces(hotel.id).length)assert.deepEqual(places,nearbyPlaces(hotel.id));
+  for(const place of places.filter(place=>place.demo)){
+   assert.ok(!ids.has(place.id),place.id);
+   ids.add(place.id);
+   assert.equal(place.source,undefined);
+   assert.ok(Math.abs(distance(location.coordinates,place.coordinates)-place.radialDistanceMeters)<4);
+   assert.ok(existsSync(new URL('../app/public'+nearbyIllustration(place).url,import.meta.url)));
+  }
+ }
+ assert.equal(hotelDetailLocation('missing'),undefined);
+ assert.deepEqual(hotelNearbyPlaces('missing'),[]);
 });
 test('Минуты показываются только при реальном пешеходном маршруте',()=>{
  const p={...nearbyPlaces('orbit-sea')[0],radialDistanceMeters:200,walk:undefined};

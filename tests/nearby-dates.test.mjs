@@ -31,7 +31,7 @@ test('Прошлые даты пропускаются; нет мест — не
 test('В каждом доступном отеле есть один более дешёвый демопример без расхождения с тарифами',()=>{
  let checked=0;
  for(const hotel of catalog.hotels){
-  const initial=base();initial.search={...initial.search,city:hotel.city};
+  const initial=base();initial.search={...initial.search,city:hotel.city,checkIn:'2026-12-12',checkOut:'2026-12-14'};
   let state;try{state=startDraft(initial,hotel.id,'demo-nearby-'+hotel.id,owner);}catch{continue;}
   const snapshot=JSON.stringify(state),priced=withDemoNearbyDate(state,owner);
   const offers=nearbyDateOffers(priced,owner),cheaper=offers.filter(offer=>offer.cheaper);

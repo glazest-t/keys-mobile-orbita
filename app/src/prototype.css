@@ -43,6 +43,9 @@ html[data-app-theme="dark"] .device-screen{--hotel-status-theme-color:#fff;--hot
    must not scroll the scene container behind the system status bar. */
 .keys-app .flow-stack{overflow:clip}
 
+/* Vertical wheel gestures over a horizontal carousel belong to the page. */
+.keys-app .mobile-carousel{overscroll-behavior-y:auto}
+
 .demo-entry-controls{border-top:1px solid var(--theme-border,#e4e7ef);padding-top:10px}.demo-entry-controls summary{font-weight:500;color:var(--theme-text,#101320);cursor:pointer}.demo-tools .demo-entry-options{display:flex;flex-direction:column;gap:6px;margin:10px 0}.demo-tools .demo-entry-options button{display:flex;flex-direction:column;gap:3px;text-align:left;padding:9px 10px;color:var(--theme-text,#101320)}.demo-tools .demo-entry-options small{font-size:10px;line-height:15px;color:var(--theme-secondary,#5a6072);font-weight:400}
 
 .demo-tools .project-links{display:flex;gap:12px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px solid var(--theme-border,#e4e7ef)}.project-links a{font:500 11px/18px Onest,sans-serif;color:var(--theme-link,#2f5bff);text-decoration:none}.project-links a:hover{color:var(--theme-link-hover,var(--theme-link,#1e44db));text-decoration:none}

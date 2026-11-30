@@ -9,14 +9,15 @@ import {NearbyPreview} from './NearbyPlaces';
 import {FullscreenPhotoGallery} from './FullscreenPhotoGallery';
 import {useNovember} from '../usePrototypeVariant';
 import {isDesktop} from '../desktop/surface';
-import {hotelAddress} from '../maps/locations';
+import {hotelAddress,hotelDetailLocation} from '../maps/locations';
 import {PreferenceIllustration} from './PreferenceIllustration';
 import {preferenceIllustrationFor} from './preferenceIllustrations';
 import {RatingBadge} from './RatingBadge';
 import {ratePrice} from './friendlyRate';
 import {roomOffers} from './roomOffers';
+import {travelPlanRate} from './travelPlanCatalog';
 import {importedHotel} from './importedHotels';
-import {hotelFacets} from './searchFacets';
+import {hotelFacets,hotelSearchSource} from './searchFacets';
 import {swipeThemes,swipeThemeTitle,matchedSwipePreferences} from './swipePreferences';
 import {hotelPreferenceFeatures} from './hotelPreferences';
 import {useState,useEffect,useRef,type Dispatch,type SetStateAction,type ReactNode} from 'react';
@@ -40,7 +41,7 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const featuredStyleHeading=usePrototypeCopy('Мой стиль','Под ваши планы');
  const priceTitle=usePrototypeCopy('Общая скидка',price.discountMinor>0?'Общая скидка':'Общая цена');
  const roomPrices=isDesktop?roomOffers(commerce,owner).flatMap(offer=>offer.rates.map(({quote})=>quote.lodgingMinor)):[];
- const fromPrice=roomPrices.length?Math.min(...roomPrices):q.lodgingMinor;
+ const fromPrice=!travelPlanRate(d.rateId)&&roomPrices.length?Math.min(...roomPrices):q.lodgingMinor;
  const [photoIndex,setPhotoIndex]=useState(0);
  const photoPageCount=v.photos.length;
  const [galleryPhoto,setGalleryPhoto]=useState<number|null>(null);
@@ -67,12 +68,15 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const reviewPraise=hotelReviewPraise(hotel.id);
  const key=watchKey(owner,d);
  const watch=commerce.priceWatches?.[key];
- const imported=!!importedHotel(hotel.id);
+ const searchSource=hotelSearchSource(hotel.id);
+ const imported=!!importedHotel(hotel.id)||!!searchSource;
  const reviews=hotelReviews(hotel.id).filter(r=>november||tag==='Все'||r.tags.includes(tag));
  const reviewCard=(r:typeof reviewExamples[number])=><article className="review-card" key={r.name}><div><span><strong>{r.name}</strong><small>{r.date}</small></span><RatingBadge value={r.score}/></div><ReviewText text={r.text}/><ReviewPhotos photos={r.photos} author={r.name}/>{isDesktop&&r.reply&&<aside className="review-hotel-reply"><strong>Ответ отеля</strong><p>{r.reply}</p></aside>}{!november&&<span className="review-tags">{r.tags.map(t=><span key={t}>{t}</span>)}</span>}</article>;
  const hotelActions=<div><SavedButton hotelId={hotel.id} saved={!!commerce.savedHotels?.[owner||'guest']?.includes(hotel.id)} onClick={()=>setCommerce(s=>toggleSaved(s,owner,hotel.id))}/><IconButton name="share" inheritColor label="Поделиться отелем" onClick={shareHotel}/></div>;
  const hero=<><div ref={heroRef} className="source-hotel-hero" onScrollCapture={event=>{const node=event.target as HTMLElement;if(node.classList.contains('hotel-hero-carousel')&&node.clientWidth)setPhotoIndex(Math.max(0,Math.min(photoPageCount-1,Math.round(node.scrollLeft/node.clientWidth))));}} onKeyDown={event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();changePhoto(event.key==='ArrowRight'?1:-1);}}}><div className={isDesktop?"desktop-hotel-main-photo":undefined} style={isDesktop?undefined:{display:'contents'}}><Carousel className={"hotel-hero-carousel"+(isDesktop?" desktop-hotel-photo-carousel":"")} contentClassName={"hotel-hero-track"+(isDesktop?" desktop-hotel-photo-track":"")} ariaLabel="Фотографии отеля">{v.photos.map((src,index)=><button key={src} className="hero-photo" tabIndex={index===photoIndex?0:-1} onClick={()=>setGalleryPhoto(index)} aria-label={`Открыть фотографии отеля · ${index+1} из ${v.photos.length}`}><img src={src} alt={`${hotel.name} · фото ${index+1}`} draggable={false}/></button>)}</Carousel><div className="hero-actions">{!isDesktop&&<IconButton name="back" inheritColor label={commerce.draft?.returnTo?.startsWith('hotel-chat/')?'Назад в чат':commerce.draft?.returnTo?.startsWith('profile-')?'Назад к истории поездок':commerce.draft?.returnTo?.startsWith('loyalty-program/')?'Назад к программе отеля':commerce.draft?.returnTo==='notifications'?'Назад к уведомлениям':commerce.draft?.returnTo==='price-watches'?'Назад к наблюдениям':'Назад к отелям'} onClick={onBack}/>}{!isDesktop&&hotelActions}</div>{isDesktop&&photoPageCount>1&&<div className="desktop-hotel-photo-controls"><IconButton name="chevron-right" mirrored label="Предыдущее фото отеля" onClick={()=>changePhoto(-1)}/><IconButton name="chevron-right" label="Следующее фото отеля" onClick={()=>changePhoto(1)}/></div>}<button className="hero-caption" onClick={()=>isDesktop?setGalleryPhoto(photoIndex):onDetail('gallery')}>{!november&&<span>{photoIndex>0?'Фото отеля':hotel.id==='orbit-sea'?'Главный корпус у моря':'Пространство для отдыха'}</span>}<span><Icon name="camera" size={16}/>{photoIndex+1} / {v.photos.length}</span></button></div>{isDesktop&&v.photos.length>1&&<div className="desktop-hotel-side-photos">{v.photos.slice(1,3).map((src,index)=><button className="hero-photo" key={src+index} onClick={()=>setGalleryPhoto(index+1)} aria-label={`Открыть фотографии отеля · ${index+2} из ${v.photos.length}`}><img src={src} alt={`${hotel.name} · фото ${index+2}`} draggable={false}/></button>)}</div>}</div></>;
  const starsLabel=hotelStarLabel(v.stars);
+ const detailLocation=hotelDetailLocation(hotel.id);
+ const addressLabel=detailLocation?.demo?`${detailLocation.address} · условный адрес`:hotelAddress(hotel.id,hotel.city)||[v.location,v.address].filter(Boolean).join(', ');
  const locationId='hotel-location';
  const scrollToLocation=()=>{
   const section=document.getElementById(locationId);
@@ -81,7 +85,7 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  };
  const heading=<section className="hotel-heading">
   <h1>{hotel.name}</h1>{isDesktop&&<div className="desktop-hotel-heading-actions">{hotelActions}</div>}
-  <p>{hotelFacets(hotel.id)?.type||'Отель'} {starsLabel&&<b className="hotel-star-badge">{starsLabel}</b>}{isDesktop?<button type="button" className="desktop-hotel-address" onClick={scrollToLocation}><Icon name="pin" size={16} inheritColor/>{hotelAddress(hotel.id,hotel.city)||[v.location,v.address].filter(Boolean).join(', ')}</button>:<span>{v.location}</span>}</p>
+  <p>{hotelFacets(hotel.id)?.type||'Отель'} {starsLabel&&<b className="hotel-star-badge">{starsLabel}</b>}{isDesktop?<button type="button" className="desktop-hotel-address" onClick={scrollToLocation}><Icon name="pin" size={16} inheritColor/>{addressLabel}</button>:<span>{v.location}</span>}</p>
  </section>;
  const preferencesBlock=november?null:<><section className="hotel-preferences">{isDesktop?<header><button type="button" className="desktop-preferences-heading" aria-label="Под ваши предпочтения — изменить" aria-haspopup="dialog" aria-expanded={sheet==='preferences'} onClick={()=>setSheet('preferences')}><span>Под ваши предпочтения</span><span className="desktop-preferences-edit"><Icon name="edit" size={14} inheritColor/>Изменить</span></button></header>:<header><small>Под ваши предпочтения</small><button type="button" className="hotel-preferences-info" aria-label="Как подобраны предпочтения" aria-haspopup="dialog" aria-expanded={sheet==='preferences'} onClick={()=>setSheet('preferences')}><Icon name="info" size={18} inheritColor/></button></header>}<Carousel className="hotel-preferences-carousel" contentClassName="hotel-preferences-track" ariaLabel="Предпочтения и особенности отеля">{displayed.map(text=><span className="hotel-preference-tag" key={text}><PreferenceIllustration label={text}/>{text}</span>)}</Carousel>{themes.length>0&&!matches.length&&<small>У этого отеля пока нет совпадений с вашими предпочтениями</small>}</section></>;
  const hasStyleMatches=styleReasons.length>0;
@@ -104,8 +108,8 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
   {heading}
   {!isDesktop&&<><GuestStyleMatchDetails reasons={styleReasons}/>{preferencesBlock}{ratingBlock}{priceBlock}</>}
  </div>;
- const information=<><p className="hotel-description">{v.description}</p><NearbyPreview key={hotel.id} hotelId={hotel.id} showLocation locationId={isDesktop?locationId:undefined} onRoute={openRoute} onOpen={(initialPlaceId,initialMapOpen)=>onDetail('nearby',{initialPlaceId,initialMapOpen})}/><HotelFacilities key={hotel.id} amenities={amenities} hotelId={hotel.id}/><section className="hotel-section hotel-arrival-section"><h2>Правила проживания</h2><dl className="hotel-arrival-times"><div><Icon name="check-in" size={24} inheritColor/><dt>Заезд</dt><dd>с {hotel.checkInTime}</dd></div><div><Icon name="check-out" size={24} inheritColor/><dt>Выезд</dt><dd>до {hotel.checkOutTime}</dd></div></dl></section>
- <section id={isDesktop?"hotel-reviews":undefined} className="hotel-section"><div className="section-label"><h2>Отзывы гостей</h2>{!isDesktop&&<button onClick={()=>onDetail('reviews')}>Все<Icon name="chevron-right" size={14} inheritColor/></button>}</div>{isDesktop&&<div className="desktop-reviews-overview"><RatingBadge value={v.rating}/><div><strong>{imported?'Оценка гостей':'Очень хорошо'} <span>· {v.reviews} отзывов</span></strong>{reviewPraise&&<p>Гости хвалят {reviewPraise}</p>}</div></div>}<>{!november&&<Carousel ariaLabel="Темы отзывов" contentClassName="discovery-chip-track">{hotelReviewTags(hotel.id).map(t=><button key={t} className={'filter-chip '+(t===tag?'selected':'')} aria-pressed={tag===t} onClick={()=>setTag(t)}>{t}</button>)}</Carousel>}{isDesktop?<div className="desktop-hotel-reviews">{reviews.map(reviewCard)}</div>:<Carousel ariaLabel="Отзывы гостей" contentClassName="reviews-track">{reviews.map(reviewCard)}</Carousel>}</></section></>;
+ const information=<><p className="hotel-description">{v.description}</p><NearbyPreview key={'nearby-'+hotel.id} hotelId={hotel.id} showLocation locationId={isDesktop?locationId:undefined} onRoute={openRoute} onOpen={(initialPlaceId,initialMapOpen)=>onDetail('nearby',{initialPlaceId,initialMapOpen})}/><HotelFacilities key={'facilities-'+hotel.id} amenities={amenities} hotelId={hotel.id}/><section className="hotel-section hotel-arrival-section"><h2>Правила проживания</h2><dl className="hotel-arrival-times"><div><Icon name="check-in" size={24} inheritColor/><dt>Заезд</dt><dd>с {hotel.checkInTime}</dd></div><div><Icon name="check-out" size={24} inheritColor/><dt>Выезд</dt><dd>до {hotel.checkOutTime}</dd></div></dl></section>
+ <section id={isDesktop?"hotel-reviews":undefined} className="hotel-section"><div className="section-label"><h2>Отзывы гостей</h2>{!isDesktop&&<button onClick={()=>onDetail('reviews')}>Все<Icon name="chevron-right" size={14} inheritColor/></button>}</div>{isDesktop&&<div className="desktop-reviews-overview"><RatingBadge value={v.rating}/><div><strong>{imported?'Оценка гостей':'Очень хорошо'} <span>· {v.reviews} отзывов</span></strong>{reviewPraise&&<p>Гости хвалят {reviewPraise}</p>}</div></div>}{searchSource&&<p className="hotel-review-praise">Оценка и число отзывов — из Ozon Travel. Ниже — примеры отзывов для прототипа.</p>}{!november&&<Carousel ariaLabel="Темы отзывов" contentClassName="discovery-chip-track">{hotelReviewTags(hotel.id).map(t=><button key={t} className={'filter-chip '+(t===tag?'selected':'')} aria-pressed={tag===t} onClick={()=>setTag(t)}>{t}</button>)}</Carousel>}{isDesktop?<div className="desktop-hotel-reviews">{reviews.map(reviewCard)}</div>:<Carousel ariaLabel="Отзывы гостей" contentClassName="reviews-track">{reviews.map(reviewCard)}</Carousel>}</section></>;
  return <>{isDesktop?<div className="desktop-hotel-overview">
  <button type="button" className="desktop-hotel-back" onClick={onResults||onBack}><span className="desktop-hotel-back-icon"><Icon name="back" size={20} inheritColor/></span><span>К списку отелей</span></button>
  {overviewSummary}

@@ -111,3 +111,7 @@
 .nearby-location-link-area+.nearby-preview-places{gap:2px}
 
 .nearby-hotel-address>.k-icon{flex-shrink:0}
+.nearby-demo-note{display:block;margin:0;color:var(--k-text-secondary);font:400 13px/18px Onest,sans-serif}
+.nearby-demo-map-note{align-self:center;padding:6px 10px;border-radius:var(--k-radius-sm,12px);background:var(--theme-card);color:var(--k-text-secondary);font:400 13px/18px Onest,sans-serif}
+.nearby-demo-address{position:absolute;z-index:4;top:10px;left:10px;max-width:calc(100% - 20px);margin:0;pointer-events:none}
+.nearby-demo-list-note{padding:8px 0 0}

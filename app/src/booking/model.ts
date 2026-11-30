@@ -15,15 +15,17 @@ import {validateBookingTimes} from './bookingTimes.ts';
 import {serviceCancellation} from './serviceSettlement.ts';
 import {bookingGuests,guestCapacity,WISH_LIMIT} from './bookingParty.ts';
 import {hotelVisual} from './presentation.ts';
-import data from '../../../spec/demo-data.json' with {type:'json'};
+import {bookingCatalog as data,catalogRoomsByHotel,catalogRatesByRoom,catalogRateById,prioritizeFamilyPlan,travelPlanFitsRoom,travelPlanRate,type CatalogRate} from './travelPlanCatalog.ts';
 import {calculateBookingQuote,type BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {createPaymentState,readWallets,confirmPayment,type PaymentState,type Operation} from '../../../prototype/domain/payment.mjs';
 
 export const catalog=data;
+const roomsById=new Map(data.rooms.map(room=>[room.id,room]));
+const availabilityByRoom=new Map(data.availability.map(slot=>[slot.roomId,slot]));
 export const COMMERCE_KEY='keys-orbita-booking-v1';
 export type Search={city:string;checkIn:string;checkOut:string;adults:number;childrenAges:number[];withPet?:boolean;businessTrip?:boolean;byCar?:boolean};
 export type Contact={citizenship?:string;name:string;surname:string;phone:string;email:string};
-export type Draft={marketingConsent?:boolean;roomFilters?:RoomSelectionFilters;pointsToUse?:number;stayTimes?:Partial<Record<'arrival'|'departure',string>>;cardPaymentPlan?:import('./bookingPayment.ts').CardPaymentPlan;returnTo?:'ai-assistant'|`hotel-chat/${string}`|'profile-history'|`profile-trip/${string}`|`loyalty-program/${string}`|'swipe'|'notifications'|'price-watches'|'wish-search'|'preferences'|'favorites'|'favorite-list'|'favorite-map';favoriteListId?:string;preferenceMatches?:string[];id:string;hotelId:string;roomId:string;rateId:string;search:Search;services:string[];usePoints:boolean;method:'online'|'at_hotel';paymentOption?:import('./paymentOptions').OnlinePaymentOption;bookingFor?:'self'|'other';guestTravelerId?:string;contact:Contact;additionalGuest?:{name:string;surname:string};otherGuests?:{name:string;surname:string}[];stayWishes?:{options:string[];note:string};step:string};
+export type Draft={travelPlanThemes?:string[];marketingConsent?:boolean;roomFilters?:RoomSelectionFilters;pointsToUse?:number;stayTimes?:Partial<Record<'arrival'|'departure',string>>;cardPaymentPlan?:import('./bookingPayment.ts').CardPaymentPlan;returnTo?:'ai-assistant'|`hotel-chat/${string}`|'profile-history'|`profile-trip/${string}`|`loyalty-program/${string}`|'swipe'|'notifications'|'price-watches'|'wish-search'|'preferences'|'favorites'|'favorite-list'|'favorite-map';favoriteListId?:string;preferenceMatches?:string[];id:string;hotelId:string;roomId:string;rateId:string;search:Search;services:string[];usePoints:boolean;method:'online'|'at_hotel';paymentOption?:import('./paymentOptions').OnlinePaymentOption;bookingFor?:'self'|'other';guestTravelerId?:string;contact:Contact;additionalGuest?:{name:string;surname:string};otherGuests?:{name:string;surname:string}[];stayWishes?:{options:string[];note:string};step:string};
 export type Booking={cancellationPolicy?:import('./bookingCancellation.ts').CancellationPolicy;balancePayments?:import('./bookingBalance.ts').BalancePayment[];hotelLoyalty?:import('../rewards/loyalty.ts').HotelLoyaltySnapshot;number?:string;timeServiceAvailability?:Partial<Record<'arrival'|'departure',boolean>>;review?:import('./stayReview.ts').StayReview;deposit?:import('./deposit.ts').Deposit;problems?:import('./stayProblems.ts').StayProblem[];stay?:import('./stay.ts').Stay;serviceRequests?:import('./serviceRequests.ts').ServiceRequest[];id:string;owner:string;draft:Draft;quote:BookingQuote;operation:Operation;createdAt:string;revision?:number;changes?:import('./amendment.ts').BookingChange[]};
 export type Commerce={finderLibraries?:Record<string,import('../assistant/model.ts').FinderLibrary>;hotelLoyaltySeeds?:Record<string,Record<string,{year:string;amountMinor:number}>>;hotelLoyaltyAwards?:Record<string,import('../rewards/loyalty.ts').HotelLoyaltyAward[]>;demoPointsHistory?:Record<string,import('../rewards/points.ts').PointEntry[]>;wishSearchReturnTo?:'find'|'chats';hiddenTrips?:Record<string,string[]>;historyReturnTo?:string;historyDemo?:boolean;welcomePoints?:Record<string,{amount:number;at:string}>;hotelConversations?:Record<string,Record<string,import('./chatThreads.ts').HotelConversation>>;chatReads?:Record<string,Record<string,string>>;chatReturnTo?:string;helpReturnTo?:'profile'|'chats';chatBrowse?:Record<string,{list?:string;new?:string}>;historyBrowse?:Record<string,{query:string;filter:string}>;rewardsBrowse?:Record<string,{query:string;filter:string}>;hotelMemberships?:Record<string,Record<string,boolean>>;rewardsReturnTo?:string;hotelierInviters?:Record<string,import('../hotelier/verification.ts').HotelierInvitationData>;hotelierParticipants?:Record<string,boolean>;hotelierBannerDismissed?:Record<string,string>;hotelierEmailDrafts?:Record<string,string>;hotelierVerifications?:Record<string,import('../hotelier/verification.ts').Verification>;appNotices?:import('./notifications.ts').AppNotice[];swipePreferences?:Record<string,import('./swipePreferences.ts').SwipePreferences>;demoTripSession?:import('./demoTripScenarios.ts').DemoTripSession;swipeHistories?:Record<string,import('./swipeDiscovery.ts').SwipeHistory>;notificationsReturnTo?:string;notificationHotelId?:string;notificationChatBookingId?:string;priceEvents?:import('./priceEvents.ts').PriceEvent[];priceNotices?:import('./priceEvents.ts').PriceNotice[];demoOfferPrices?:Record<string,number>;freeTextDrafts?:Record<string,import('./preferences.ts').PreferenceDraft>;favoriteLibraries?:Record<string,import('./favorites.ts').FavoriteLibrary>;preferenceDrafts?:Record<string,import('./preferences.ts').PreferenceDraft>;version:1;chatDrafts?:Record<string,string>;bookingShares?:import('./bookingShare.ts').BookingShare[];bookingManagers?:Record<string,string[]>;tripMessages?:Record<string,import('./trip.ts').TripMessage[]>;priceWatches?:Record<string,import('./priceWatch').PriceWatch>;recentSearches?:import('./filterSchema.ts').RecentSearch[];priceMode?:'stay'|'night';searchDistrict?:{city:string;name:string};viewedHotels?:string[];collection?:string;maxNightly?:number|null;priceRangeMinor?:{min:number|null;max:number|null};minRating?:number;searchFilters?:string[];searchSort?:string;savedHotels?:Record<string,string[]>;search:Search;draft:Draft|null;bookings:Booking[];payment:PaymentState;accounts:Record<string,{hotelierStatus:import('../hotelier/verification.ts').HotelierStatus;loyalty:boolean}>;selectedBooking:string|null};
 function currentSearchDates(search:Search,today=new Date().toLocaleDateString('en-CA')):Search{
@@ -54,20 +56,43 @@ export function searchError(s:Search,today=new Date().toLocaleDateString('en-CA'
 }
 export function available(state:Commerce,roomId:string,s:Search,today?:string){
  if(searchError(s,today))return false;
- const room=data.rooms.find(r=>r.id===roomId),slot=data.availability.find(a=>a.roomId===roomId);
+ const room=roomsById.get(roomId),slot=availabilityByRoom.get(roomId);
  if(!room||!slot||room.maxGuests<s.adults+s.childrenAges.length)return false;
+ if(!travelPlanFitsRoom(roomId,s.adults,s.childrenAges.length))return false;
+ // Snapshot offers extend the demo catalogue from the date the source was captured.
+ if(slot.availableFrom&&s.checkIn<slot.availableFrom)return false;
  // Availability is a local demo allotment; each confirmed overlapping booking occupies a room.
  const used=state.bookings.filter(b=>b.operation.status==='confirmed'&&b.stay?.status!=='checked_out'&&b.draft.roomId===roomId&&b.draft.search.checkIn<s.checkOut&&b.draft.search.checkOut>s.checkIn).length;
  return slot.remaining>used;
 }
-export function searchHotels(state:Commerce,{includeStyleExamples=false}:{includeStyleExamples?:boolean}={}){return data.hotels.filter(h=>(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&(!state.search.childrenAges.length||hotelFacets(h.id)?.booking.includes('Можно с детьми'))&&data.rooms.some(r=>r.hotelId===h.id&&matchesRoom(state,r.id)&&available(state,r.id,state.search)&&data.rates.some(rate=>rate.roomId===r.id&&matchesRate(state,rate))));}
-export function startDraft(state:Commerce,hotelId:string,id:string,owner:string|null=null,today?:string):Commerce{
- const eligible=(r:typeof data.rates[number])=>matchesRate(state,r)&&canBookRate(state,owner||null,r);
- const room=data.rooms.find(r=>r.hotelId===hotelId&&matchesRoom(state,r.id)&&available(state,r.id,state.search,today)&&data.rates.some(rate=>rate.roomId===r.id&&eligible(rate)));
- const regular=data.rates.find(r=>r.roomId===room?.id&&eligible(r));
- const rate=owner&&state.accounts[owner]?.hotelierStatus==='approved'?data.rates.find(r=>r.kind==='friendly_rate'&&r.baseRateId===regular?.id)||regular:regular;
- if(!room||!rate)throw Error('На эти даты нет доступных номеров');
- return {...state,viewedHotels:[hotelId,...(state.viewedHotels||[]).filter(v=>v!==hotelId)].slice(0,8),draft:{id,hotelId,roomFilters:roomFiltersFromSearch(state.searchFilters),roomId:room.id,rateId:rate.id,search:{...state.search,childrenAges:[...state.search.childrenAges]},services:[],usePoints:false,method:'online',paymentOption:'sbp',contact:{name:'',surname:'',phone:'',email:''},step:'hotel'}};
+type DraftRateOptions={themes?:readonly string[];rateId?:string;fromSearch?:boolean};
+export function bookingRateChoices(state:Commerce,hotelId:string,owner:string|null,{themes:selectedThemes=[],fromSearch=false}:DraftRateOptions={},today?:string){
+ const planned:CatalogRate[]=[],regular:CatalogRate[]=[];
+ const themes=prioritizeFamilyPlan(selectedThemes,state.search.childrenAges.length);
+ const allowsChildren=!fromSearch||!state.search.childrenAges.length||hotelFacets(hotelId)?.booking.includes('Можно с детьми');
+ const approved=owner&&state.accounts[owner]?.hotelierStatus==='approved';
+ for(const {id:roomId} of catalogRoomsByHotel.get(hotelId)||[]){
+  const rates=catalogRatesByRoom.get(roomId)||[];
+  const plan=travelPlanRate(rates[0]?.id);
+  if(plan?!themes.includes(plan.categoryId):!allowsChildren)continue;
+  if(!matchesRoom(state,roomId)||!available(state,roomId,state.search,today))continue;
+  for(const rate of rates.filter(entry=>matchesRate(state,entry))){
+   const visible=approved?rates.find(entry=>entry.kind==='friendly_rate'&&entry.baseRateId===rate.id)||rate:rate;
+   (plan?planned:regular).push(visible);
+  }
+ }
+ planned.sort((a,b)=>themes.indexOf(travelPlanRate(a.id)!.categoryId)-themes.indexOf(travelPlanRate(b.id)!.categoryId));
+ return [...planned,...regular];
+}
+export function searchHotels(state:Commerce,{includeStyleExamples=false,themes=[]}:{includeStyleExamples?:boolean;themes?:readonly string[]}={}){
+ return data.hotels.filter(h=>(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&bookingRateChoices(state,h.id,null,{fromSearch:true,themes}).length>0);
+}
+export function startDraft(state:Commerce,hotelId:string,id:string,owner:string|null=null,today?:string,options:DraftRateOptions={}):Commerce{
+ const themes=options.themes??[];
+ const candidates=bookingRateChoices(state,hotelId,owner,options,today);
+ const rate=(options.rateId?candidates.find(entry=>entry.id===options.rateId||entry.baseRateId===options.rateId):undefined)??candidates[0];
+ if(!rate)throw Error('На эти даты нет доступных номеров');
+ return {...state,viewedHotels:[hotelId,...(state.viewedHotels||[]).filter(v=>v!==hotelId)].slice(0,8),draft:{id,hotelId,roomFilters:roomFiltersFromSearch(state.searchFilters),roomId:rate.roomId,rateId:rate.id,search:{...state.search,childrenAges:[...state.search.childrenAges]},travelPlanThemes:[...themes],services:[],usePoints:false,method:'online',paymentOption:'sbp',contact:{name:'',surname:'',phone:'',email:''},step:'hotel'}};
 }
 export function additionalGuestError(d:Draft){
  const guests=bookingGuests(d);
@@ -89,8 +114,8 @@ export function contactErrors(c:Contact){
 }
 export function quoteDraft(state:Commerce,owner:string|null):BookingQuote{
  const d=state.draft;if(!d)throw Error('Выберите номер');
- const hotel=data.hotels.find(h=>h.id===d.hotelId),rate=data.rates.find(r=>r.id===d.rateId&&r.roomId===d.roomId);
- if(!hotel||!rate)throw Error('Тариф недоступен');
+ const hotel=data.hotels.find(h=>h.id===d.hotelId),rate=catalogRateById.get(d.rateId);
+ if(!hotel||!rate||rate.roomId!==d.roomId||rate.hotelId!==d.hotelId)throw Error('Тариф недоступен');
  if(!canBookRate(state,owner,rate))throw Error(rate.kind==='friendly_rate'?'Friendly Rate доступен подтверждённым отельерам':'Закрытый тариф недоступен для вашего уровня');
  validateBookingTimes(d);
  const account=owner?state.accounts[owner]:undefined;

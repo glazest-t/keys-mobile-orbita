@@ -1,16 +1,32 @@
 import {importedRoom} from './importedHotels.ts';
 import data from '../../../spec/search-facets.json' with {type:'json'};
 import {groupValues,counterValue,normalizeQuery,minimumRoomArea,queenBedLabel} from './filterSchema.ts';
+import {demoRoomDetails} from './travelPlanCatalog.ts';
 import type {Commerce} from './model.ts';
 type HotelFacets={type:string;district:string;network:string;bonuses:string[];amenities:string[];booking:string[];parking:string[];payment:string[]};
-type RoomFacets={beds:string[];bedrooms:number;bedCount:number;bathrooms:number;amenities:string[];kitchen:boolean};
+type RoomFacets={beds:string[];bedrooms:number;bedCount:number;bathrooms:number;amenities:string[];kitchen:boolean;area?:number};
+type HotelSearchSource={url:string;image:string;capturedAt:string;checkIn:string;checkOut:string};
 export const hotelFacets=(id:string)=>(data.hotels as Record<string,HotelFacets>)[id];
-export const roomFacets=(id:string)=>(data.rooms as Record<string,RoomFacets>)[id];
+export function roomFacets(id:string):RoomFacets{
+ const demo=demoRoomDetails(id);
+ if(!demo)return (data.rooms as Record<string,RoomFacets>)[id];
+ const equipment=demo.equipment.join(' ').toLowerCase();
+ const beds=[
+  ...(equipment.includes('queen size')?[queenBedLabel]:/двуспальн.*кроват|king size/u.test(equipment)?['Одна двуспальная']:[]),
+  ...(/две односпаль/u.test(equipment)?['Две односпальные']:[]),
+  ...(/диван.*кров/u.test(equipment)?['Диван-кровать']:[]),
+ ];
+ const bedCount=equipment.includes('три двуспальные')?5:equipment.includes(' или ')||equipment.includes(' / ')?1:
+  Math.max(1,(beds.includes('Две односпальные')?2:0)+(beds.includes('Одна двуспальная')||beds.includes(queenBedLabel)?1:0)+(beds.includes('Диван-кровать')?1:0)+(equipment.includes('кресло-кровать')?1:0));
+ return {beds,bedrooms:demo.title.includes('тремя спальнями')?3:demo.title.includes('двумя спальнями')?2:1,bedCount,bathrooms:1,
+  kitchen:/кухн/u.test(equipment),amenities:[...demo.equipment.map(label=>label==='Ванная комната'?'Ванная комната в номере':label==='Мини-холодильник'?'Холодильник':label),...(!equipment.includes('ванная комната')?['Ванная комната в номере']:[])],area:demo.areaSquareMeters};
+}
 export const addedVisuals=data.visuals;
+export const hotelSearchSource=(id:string)=>(addedVisuals as Record<string,{searchSource?:HotelSearchSource}>)[id]?.searchSource;
 export const mealLabels:Record<string,string>={none:'Без питания',breakfast:'Завтрак включён',half_board:'Завтрак и ужин включены',full_board:'Полный пансион',all_inclusive:'Всё включено'};
 export const mealLabel=(meal:string)=>mealLabels[meal]||'Без питания';
 export const mealIncludesBreakfast=(meal:string)=>meal!=='none'&&!!mealLabels[meal];
-export function roomArea(id:string){const imported=importedRoom(id);if(imported)return imported.area;const f=roomFacets(id);if(!f)return 0;return id.startsWith('kazan-')?f.bedrooms*24:id==='sea-suite'?65:id==='forest-family'?48:32;}
+export function roomArea(id:string){const imported=importedRoom(id);if(imported)return imported.area;const f=roomFacets(id);if(!f||!f.bedrooms)return 0;return f.area??(id.startsWith('kazan-')?f.bedrooms*24:id==='sea-suite'?65:id==='forest-family'?48:32);}
 export function matchesBedType(available:readonly string[],selected:string){
  return available.includes(selected)||(selected==='Одна двуспальная'&&available.includes(queenBedLabel));
 }

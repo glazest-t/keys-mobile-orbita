@@ -1,5 +1,13 @@
 .booking-content.rooms-page{padding:10px 16px 32px;gap:12px}
 .rooms-selection{display:flex;flex-direction:column;gap:12px;min-width:0}
+.room-other-offers{min-width:0}
+.room-other-offers>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 14px;border-radius:var(--k-radius-sm,12px);background:var(--theme-tint,var(--k-action-tint));color:var(--theme-link,var(--k-action-primary));font:500 14px/20px var(--k-font-text);list-style:none;cursor:pointer}
+.room-other-offers>summary::-webkit-details-marker{display:none}
+.room-other-offers>summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.room-other-offers>summary>.k-icon{flex:none}
+.room-other-offers:not([open]) .room-other-hide,.room-other-offers[open] .room-other-show{display:none}
+.room-other-offers[open]>summary>.k-icon{transform:rotate(180deg)}
+.room-other-list{margin-top:12px}
 .room-filter-icon{width:36px;padding:0!important;justify-content:center}
 .room-offer{border:1px solid var(--theme-border,#e4e7ef);background:var(--theme-card,#fff);border-radius:24px;overflow:hidden}
 .room-offer-photo{height:180px;position:relative}
@@ -18,7 +26,8 @@
 .room-rate-rules{display:flex;flex-direction:column;gap:6px;list-style:none;margin:0;padding:0;color:inherit}
 .room-rate-rules>li{display:flex;align-items:flex-start;gap:8px;font:400 12px/18px Onest;color:inherit}
 .room-rate-rules>li>.k-icon{flex:none;opacity:.7}
-.room-tariff>.room-link{font-size:12px}
+.room-rate-conditions{display:grid;justify-items:start;gap:4px}
+.room-rate-conditions>.room-link{font-size:12px}
 .room-rate-price{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:auto;border-top:1px solid var(--theme-border,#eef0f4);padding-top:10px}
 .room-rate-price>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .room-rate-price strong{font:500 16px/22px Unbounded;letter-spacing:-.4px;white-space:nowrap}
@@ -112,3 +121,66 @@
 .rooms-fixed-header .booking-search-header{height:60px;min-height:60px}
 .room-filter-rail{height:52px;flex:none}
 .room-filter-rail .discovery-chip-track{padding-top:8px;padding-bottom:12px}
+.keys-app .room-rate-inclusions-trigger{
+ display:grid;
+ grid-template-columns:16px minmax(0,1fr) 12px;
+ align-items:center;
+ gap:8px;
+ min-height:var(--k-target-min,44px);
+ margin-inline:-6px;
+ padding:8px 10px;
+ border:0;
+ border-radius:var(--k-radius-sm);
+ background:var(--k-action-tint);
+ color:var(--theme-link,var(--k-action-primary));
+ font:500 13px/18px var(--k-font-text);
+ text-align:left;
+}
+.room-tariff:is(.friendly,.loyalty)>.room-rate-inclusions-trigger{background:color-mix(in srgb,currentColor 12%,transparent)}
+@media(hover:hover){
+ .room-rate-inclusions-trigger:hover>span:not(.k-icon){text-decoration:underline;text-underline-offset:3px}
+}
+.room-rate-inclusions-trigger:has(+ .room-rate-inclusions-popover:popover-open)>.k-icon:last-child{transform:rotate(180deg)}
+.room-rate-inclusions-popover{
+ position:fixed;
+ box-sizing:border-box;
+ width:min(300px,calc(100vw - 24px));
+ max-height:min(320px,50dvh);
+ padding:0 12px 12px;
+ border:0;
+ border-radius:var(--k-radius-md);
+ overflow:auto;
+ overscroll-behavior-y:contain;
+ background:var(--k-surface-card);
+ color:var(--k-text-primary);
+ box-shadow:0 8px 24px #1013202e;
+ font:400 13px/18px var(--k-font-text);
+}
+html[data-app-theme="dark"] .room-rate-inclusions-popover{background:var(--theme-muted);box-shadow:0 8px 24px #0005}
+.room-rate-inclusions-title{
+ position:sticky;
+ top:0;
+ display:block;
+ padding:12px 0 8px;
+ border-bottom:1px solid var(--k-border-subtle);
+ background:inherit;
+ font:600 14px/20px var(--k-font-text);
+}
+.room-rate-inclusions-popover>ul{display:grid;gap:8px;margin:0;padding:8px 0 0;list-style:none}
+.room-rate-inclusions-popover li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:8px;overflow-wrap:anywhere;color:var(--theme-link,var(--k-action-primary))}
+.room-rate-inclusions-popover li>span:not(.k-icon){color:var(--k-text-primary)}
+.room-rate-inclusions-popover li>.k-icon{margin-top:2px}
+@supports (position-area:block-start){
+ .room-rate-inclusions-popover{
+  inset:auto;
+  margin:6px 8px;
+  position-area:block-start center;
+  position-try-fallbacks:flip-block;
+  position-visibility:anchors-visible;
+ }
+ .keys-app:not(.desktop-app) .room-rate-inclusions-popover{
+  width:min(272px,calc(100vw - 32px));
+  position-area:block-start span-all;
+  justify-self:center;
+ }
+}

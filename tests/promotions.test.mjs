@@ -7,15 +7,19 @@ import {discountPercent} from '../app/src/booking/promotions.ts';
 import {popularCities} from '../app/src/booking/search.ts';
 import {saveSwipePreferences} from '../app/src/booking/swipePreferences.ts';
 const owner='promo-qa';
-function state(city){const s=ensureAccount(initialCommerce(),owner);s.accounts[owner].loyalty=false;s.search={...s.search,city,checkIn:'2026-11-13',checkOut:'2026-11-16',adults:2,childrenAges:[]};return s;}
+function state(city){const s=ensureAccount(initialCommerce(),owner);s.accounts[owner].loyalty=false;s.search={...s.search,city,checkIn:'2026-12-12',checkOut:'2026-12-15',adults:2,childrenAges:[]};return s;}
 test('At least 30% of the catalogue has public 10/20/30 percent demo promotions',()=>{
- const entries=Object.entries(promotions.basisPoints);assert.ok(entries.length>=Math.round(catalog.hotels.length*.3));assert.deepEqual([...new Set(entries.map(([,v])=>v))].sort(),[1000,2000,3000]);
+ const entries=Object.entries(promotions.basisPoints);assert.ok(entries.length>=Math.ceil(catalog.hotels.length*.3));assert.deepEqual([...new Set(entries.map(([,v])=>v))].sort(),[1000,2000,3000]);
  for(const [id,bps] of entries){
   const hotel=catalog.hotels.find(h=>h.id===id);assert.ok(hotel);
   let s=startDraft(state(hotel.city),id,'promo-'+id);const q=quoteDraft(s,owner);
   assert.equal(q.hotelDiscountMinor,Math.round(q.baseLodgingMinor*bps/10000));assert.equal(discountPercent(q),bps/100);
-  const offer=discoveryOffers(saveSwipePreferences(s,owner,['spa'],true),owner,{rankByStyle:true}).find(o=>o.h.id===id);
-  assert.equal(offer?.q.lodgingMinor,q.lodgingMinor,id);
+  const styled=saveSwipePreferences(s,owner,['spa'],true);
+  const offer=discoveryOffers(styled,owner,{rankByStyle:true}).find(o=>o.h.id===id);
+  assert.ok(offer,id);
+  const opened=startDraft(styled,id,'promo-styled-'+id,owner,undefined,{themes:['spa'],rateId:offer.q.rateId,fromSearch:true});
+  assert.equal(quoteDraft(opened,owner).lodgingMinor,offer.q.lodgingMinor,id);
+  assert.equal(discountPercent(offer.q),bps/100,id);
   s.draft.contact={name:'Анна',surname:'Примерова',phone:'+79990000001',email:'qa@example.test'};
   s=commitBooking(s,owner,q,'success');assert.equal(s.bookings.at(-1).operation.paidCashMinor,q.cashDueMinor);
  }

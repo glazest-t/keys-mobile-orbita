@@ -1,6 +1,6 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {readWallets} from '../../../prototype/domain/payment.mjs';
-import data from '../../../spec/demo-data.json' with {type:'json'};
+import {bookingCatalog as data} from '../booking/travelPlanCatalog.ts';
 import type {Commerce} from '../booking/model.ts';
 
 // Legacy accounts retain their existing benefits; explicit membership overrides only one hotel.
