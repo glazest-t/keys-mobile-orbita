@@ -65,7 +65,10 @@ test('Every hotel has three public room categories and every room has three dist
    if(!plan)continue;
    const planState={...state,search:{...state.search,adults:plan.party.minAdults,childrenAges:Array(plan.party.minChildren).fill(6)}};
    const planDraft=startDraft(planState,hotel.id,'themed-room-options',owner,undefined,{themes:[plan.categoryId],rateId:plan.id});
-   const offer=groupedRoomOffers(planDraft,owner).matching.find(item=>item.room.id===room.id);
+   const matching=groupedRoomOffers(planDraft,owner).matching;
+   const themeRooms=matching.filter(item=>travelPlanForRoom(item.room.id)?.categoryId===plan.categoryId);
+   assert.equal(new Set(themeRooms.map(item=>item.room.title)).size,3,`${hotel.id}: ${plan.categoryId}`);
+   const offer=themeRooms.find(item=>item.room.id===room.id);
    assert.ok(offer&&offer.rates.length>=3,room.id);
    assert.equal(new Set(offer.rates.map(({rate})=>rateTitle(rate))).size,offer.rates.length,room.id);
    for(const {rate} of offer.rates){
@@ -86,6 +89,9 @@ test('Family search quotes a room for the whole party and includes the kids room
  assert.equal(first.room.id,draft.draft.roomId);
  assert.equal(first.room.maxGuests,5);
  assert.equal(first.rates[0].quote.lodgingMinor,selected.q.lodgingMinor);
+ const familyRooms=groupedRoomOffers(draft,owner).matching;
+ assert.equal(familyRooms.length,3);
+ assert.ok(familyRooms.every(({room})=>room.maxGuests===5));
  const inclusions=includedRateServices(first.rates[0].rate);
  assert.match(inclusions.find(service=>service.id==='kids-room').detail,/Детская комната без доплаты/);
  assert.match(inclusions.find(service=>service.id==='nanny').detail,/60 минут с няней/);
@@ -139,7 +145,8 @@ test('Room disclosure separates selected styles from other bookable rates',()=>{
  const state=search(['spa']),draft=open(state,mantera(state));
  const rates=offers=>offers.flatMap(offer=>offer.rates.map(({rate})=>rate));
  const {matching,other}=groupedRoomOffers(draft,owner);
- assert.equal(rates(matching).length,3);
+ assert.equal(matching.length,3);
+ assert.equal(rates(matching).length,9);
  assert.equal(rates(matching)[0].id,'plan-orbit-sea-spa-rate');
  assert.ok(rates(matching).every(rate=>travelPlanRate(rate.id)?.categoryId==='spa'));
  assert.ok(rates(other).some(rate=>!travelPlanRate(rate.id)));
@@ -153,7 +160,13 @@ test('Room disclosure separates selected styles from other bookable rates',()=>{
  assert.equal(moved.draft.rateId,alternative.draft.rateId);
 
  const filtered={...draft,draft:{...draft.draft,roomFilters:{...emptyRoomSelectionFilters(),meals:['Завтрак включён'],beds:['Две односпальные']}}};
- const fallback=groupedRoomOffers(filtered,owner);
+ const withTwinBreakfast=groupedRoomOffers(filtered,owner);
+ assert.deepEqual(withTwinBreakfast.matching.map(({room})=>room.id),['plan-orbit-sea-spa-room-comfort']);
+ assert.ok(rates(withTwinBreakfast.matching).every(rate=>rate.mealPlan==='breakfast'&&travelPlanRate(rate.id)?.includedServiceIds.includes('thermal-zone')));
+
+ const breakfastWithoutStyle=discoveryOffers({...state,searchFilters:['Питание: Завтрак включён']},owner).find(({h})=>h.id==='orbit-sea').q;
+ const budget={...state,searchFilters:['Питание: Завтрак включён'],priceMode:'stay',priceRangeMinor:{min:null,max:breakfastWithoutStyle.lodgingMinor}};
+ const fallback=groupedRoomOffers(open(budget,mantera(budget)),owner);
  assert.ok(rates(fallback.matching).length>0);
  assert.ok(rates(fallback.matching).every(rate=>rate.mealPlan==='breakfast'&&!travelPlanRate(rate.id)));
  assert.ok(rates(fallback.other).every(rate=>rate.mealPlan==='breakfast'&&travelPlanRate(rate.id)?.categoryId!=='spa'));

@@ -6,6 +6,7 @@ import {stayCheckoutTime} from './stay.ts';
 import {requestStatus} from './serviceRequests.ts';
 import {canManageBooking,visibleBooking} from './bookingShare.ts';
 import {catalog,type Booking,type Commerce} from './model.ts';
+import {isBookingBreakfast} from './bookingAddOns.ts';
 
 export type ChatAction='hotel'|'breakfast'|'services'|'route'|'guide';
 export type TripMessage={id:string;text:string;at:string;role?:'guest'|'assistant';replyState?:'pending'|'answered';replyTo?:string;action?:ChatAction};
@@ -23,7 +24,7 @@ export function formatTripCardDate(value:string,keepMonthPeriod=false){
 export function tripFacts(b:Booking){
  const rate=catalog.rates.find(r=>r.id===b.draft.rateId);
  const early=b.serviceRequests?.find(r=>r.kind==='early'&&guaranteedTimeService(r)&&!['cancelled','review'].includes(requestStatus(b,r))&&r.date===b.draft.search.checkIn);
- return {checkInTime:early?.time||selectedBookingTime(b.draft,'arrival').time,checkOutTime:stayCheckoutTime(b),breakfastIncluded:mealIncludesBreakfast(rate?.mealPlan||'none'),breakfastAdded:b.draft.services.includes('sea-breakfast'),due:b.operation.dueAtHotelMinor};
+ return {checkInTime:early?.time||selectedBookingTime(b.draft,'arrival').time,checkOutTime:stayCheckoutTime(b),breakfastIncluded:mealIncludesBreakfast(rate?.mealPlan||'none'),breakfastAdded:b.draft.services.some(isBookingBreakfast),due:b.operation.dueAtHotelMinor};
 }
 export function sendTripMessage(state:Commerce,owner:string,bookingId:string,text:string,id:string,at=new Date().toISOString()):Commerce{
  const b=state.bookings.find(b=>b.id===bookingId&&canManageBooking(state,owner,b));

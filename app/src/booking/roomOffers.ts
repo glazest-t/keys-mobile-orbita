@@ -7,6 +7,7 @@ import {trimGuests} from './bookingParty.ts';
 import {available,cancellationDeadline,quoteDraft,type Commerce,type Draft,type Search} from './model.ts';
 import {catalogRoomsByHotel,catalogRatesByRoom,catalogRateById,catalogIncludedServices,prioritizeFamilyPlan,travelPlanRate,travelPlanForRoom,travelPlanServiceText,travelPlanBreakfast,type CatalogRate} from './travelPlanCatalog.ts';
 import {amenityIcon} from './amenityIcons.ts';
+import {bookingServiceIncludedInRate} from './bookingAddOns.ts';
 
 export type RoomFilters={selection?:RoomSelectionFilters;includeOtherPlans?:boolean;bed:'any'|'double'|'twin';breakfast:boolean;freeCancellation:boolean;payment:'any'|'at_hotel'|'online'};
 export const emptyRoomFilters:RoomFilters={bed:'any',breakfast:false,freeCancellation:false,payment:'any'};
@@ -32,23 +33,25 @@ export function includedRoomServices(roomId:string){
  }
  return services;
 }
-export function includedRateServices(rate:CatalogRate){
- const packageServices=catalogIncludedServices(rate).map(service=>({
-  id:service.id,title:service.title,detail:travelPlanServiceText(service),icon:amenityIcon(service.title,'gift'),
- }));
- return [...packageServices,...includedRoomServices(rate.roomId).map(service=>({...service,id:service.icon,detail:undefined}))];
-}
 const includedMeals:Record<string,readonly string[]>={
  breakfast:['Завтрак'],
  half_board:['Завтрак','Ужин'],
  full_board:['Завтрак','Обед','Ужин'],
  all_inclusive:['Питание по программе «Всё включено»'],
 };
-export function includedRateDescriptions(rate:CatalogRate){
+export function includedRateServices(rate:CatalogRate){
+ const meals=travelPlanRate(rate.id)?[]:includedMeals[rate.mealPlan]||[];
+ const packageServices=catalogIncludedServices(rate).map(service=>({
+  id:service.id,title:service.title,detail:travelPlanServiceText(service),icon:amenityIcon(service.title,'gift'),
+ }));
  return [
-  ...(travelPlanRate(rate.id)?[]:includedMeals[rate.mealPlan]||[]),
-  ...includedRateServices(rate).map(service=>service.detail||service.title),
+  ...meals.map(title=>({id:'meal-'+title,title,icon:'cafe',detail:undefined})),
+  ...packageServices,
+  ...includedRoomServices(rate.roomId).map(service=>({...service,id:service.icon,detail:undefined})),
  ];
+}
+export function includedRateDescriptions(rate:CatalogRate){
+ return includedRateServices(rate).map(service=>service.detail||service.title);
 }
 export function roomQuote(state:Commerce,owner:string|null,rateId:string){
  const rate=catalogRateById.get(rateId);
@@ -116,7 +119,7 @@ export function selectRoomRate(state:Commerce,owner:string|null,rateId:string):C
  const rate=catalogRateById.get(rateId),d=state.draft;
  if(!d||!rate||rate.hotelId!==d.hotelId||!available(state,rate.roomId,d.search))throw Error('Предложение недоступно. Проверьте даты и гостей');
  if(!canBookRate(state,owner,rate))throw Error(rate.kind==='friendly_rate'?'Friendly Rate доступен подтверждённым отельерам':'Закрытый тариф недоступен для вашего уровня');
- return {...state,draft:{...d,roomId:rate.roomId,rateId,services:rate.mealPlan==='breakfast'?d.services.filter(id=>id!=='sea-breakfast'):d.services}};
+ return {...state,draft:{...d,roomId:rate.roomId,rateId,services:d.services.filter(id=>!bookingServiceIncludedInRate(id,rateId))}};
 }
 export function updateRoomSearch(state:Commerce,owner:string|null,search:Search):Commerce{
  if(!state.draft)throw Error('Выберите отель');

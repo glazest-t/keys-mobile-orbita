@@ -33,7 +33,6 @@
  outline-offset:2px;
 }
 .booking-summary-inclusions-count{
- color:var(--k-text-secondary);
  font-size:12px;
  font-weight:400;
  white-space:nowrap;

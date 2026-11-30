@@ -8,6 +8,7 @@ import {hotelProgramDiscount} from '../rewards/loyalty.ts';
 import {promotionBasisPoints} from './promotions.ts';
 import {bookingGuests,guestPatch,WISH_LIMIT,type GuestName} from './bookingParty.ts';
 import {trimGuests} from './bookingParty.ts';
+import {bookingServiceItems} from './bookingAddOns.ts';
 
 export type AmendmentInput={search:Search;services:string[];roomId?:string;rateId?:string;contact?:Contact;guests?:GuestName[];wishes?:string};
 export function amendmentInput(b:Booking):AmendmentInput{return {search:structuredClone(b.draft.search),services:[...b.draft.services],roomId:b.draft.roomId,rateId:b.draft.rateId,contact:{...b.draft.contact},guests:bookingGuests(b.draft).map(g=>({...g})),wishes:b.draft.stayWishes?.note||''};}
@@ -38,10 +39,7 @@ export function previewAmendment(state:Commerce,owner:string,id:string,input:Ame
  const services=[...new Set(input.services)];
  if(services.includes('sea-early')&&b.serviceRequests?.some(r=>r.kind==='early'&&(r.operation?.status==='confirmed'||r.settlement==='at_hotel'&&r.status==='confirmed')))throw Error('Ранний заезд уже оплачен отдельным заказом');
  if(services.some(id=>!b.draft.services.includes(id)&&id!=='sea-early')||b.draft.services.some(id=>id!=='sea-early'&&!services.includes(id)))throw Error(novemberEditorialText("Т-0165", 'Эти услуги нельзя изменить здесь', "Нельзя изменить эти услуги здесь"));
- const items=services.filter(id=>id!=='sea-breakfast'||rate.mealPlan!=='breakfast').map(id=>{
-  const s=catalog.services.find(s=>s.id===id&&s.hotelId===b.draft.hotelId);if(!s)throw Error('Услуга недоступна');
-  return {...s,quantity:id==='sea-breakfast'?nights(search)*(search.adults+search.childrenAges.length):1};
- });
+ const items=bookingServiceItems({...b.draft,rateId,search,services},nights(search),true);
  // Keep the booked price snapshot unless a different tariff is explicitly selected. Reuse only previously spent points.
  const quote=calculateBookingQuote({baseLodgingOverrideMinor:sameRate?Math.round(b.quote.baseLodgingMinor*nights(search)/b.quote.nights):undefined,hotelId:b.draft.hotelId,nights:nights(search),rate:{...rate,nightlyMinor:sameRate?Math.round(b.quote.baseLodgingMinor/b.quote.nights):rate.nightlyMinor},hotelierStatus:'approved',hotelDiscountBasisPoints:sameRate?(b.quote.baseLodgingMinor?Math.round(b.quote.hotelDiscountMinor/b.quote.baseLodgingMinor*10000):0):Math.max(promotionBasisPoints(b.draft.hotelId),hotelProgramDiscount(state,owner,b.draft.hotelId)),services:items,wallets:{hotelId:b.draft.hotelId,hotelPoints:b.quote.applied.hotelPoints,keysPoints:b.quote.applied.keysPoints},usePoints:b.draft.usePoints});
  const hotelReturn=b.quote.applied.hotelPoints-quote.applied.hotelPoints,keysReturn=b.quote.applied.keysPoints-quote.applied.keysPoints;

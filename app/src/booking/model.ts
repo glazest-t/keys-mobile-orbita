@@ -18,8 +18,9 @@ import {hotelVisual} from './presentation.ts';
 import {bookingCatalog as data,catalogRoomsByHotel,catalogRatesByRoom,catalogRateById,prioritizeFamilyPlan,travelPlanFitsRoom,travelPlanRate,type CatalogRate} from './travelPlanCatalog.ts';
 import {calculateBookingQuote,type BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {createPaymentState,readWallets,confirmPayment,type PaymentState,type Operation} from '../../../prototype/domain/payment.mjs';
+import {bookingServices,bookingServiceItems} from './bookingAddOns.ts';
 
-export const catalog=data;
+export const catalog={...data,services:bookingServices};
 const roomsById=new Map(data.rooms.map(room=>[room.id,room]));
 const availabilityByRoom=new Map(data.availability.map(slot=>[slot.roomId,slot]));
 export const COMMERCE_KEY='keys-orbita-booking-v1';
@@ -119,7 +120,7 @@ export function quoteDraft(state:Commerce,owner:string|null):BookingQuote{
  if(!canBookRate(state,owner,rate))throw Error(rate.kind==='friendly_rate'?'Friendly Rate доступен подтверждённым отельерам':'Закрытый тариф недоступен для вашего уровня');
  validateBookingTimes(d);
  const account=owner?state.accounts[owner]:undefined;
- const services=d.services.filter(id=>id!=='sea-breakfast'||rate.mealPlan!=='breakfast').map(id=>{const s=data.services.find(v=>v.id===id&&v.hotelId===d.hotelId);if(!s)throw Error('Услуга недоступна');return {...s,quantity:id==='sea-breakfast'?nights(d.search)*(d.search.adults+d.search.childrenAges.length):1};});
+ const services=bookingServiceItems(d,nights(d.search),true);
  const quote=calculateBookingQuote({baseLodgingOverrideMinor:state.demoOfferPrices?.[watchKey(owner,d)],hotelId:d.hotelId,nights:nights(d.search),rate,hotelierStatus:account?.hotelierStatus||'none',hotelDiscountBasisPoints:Math.max(promotionBasisPoints(hotel.id),hotelProgramDiscount(state,owner,hotel.id)),services,wallets:programWallets(state,owner,d.hotelId),usePoints:d.usePoints,pointsLimit:getPrototypeVariant()==='november'?d.pointsToUse:undefined});
  return {...quote,paymentSchedule:bookingPayment(quote,d)};
 }

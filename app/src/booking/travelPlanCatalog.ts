@@ -1,15 +1,23 @@
 import source from '../../../spec/demo-data.json' with {type:'json'};
 import plans from '../../../spec/travel-plan-offers.json' with {type:'json'};
 import {additionalRoomCategories} from './demoRoomCategories.ts';
+import {travelPlanRoomVariants} from './travelPlanRoomVariants.ts';
 
 export type CatalogRate=(typeof source.rates)[number]&{title?:string;includedServiceIds?:string[]};
 type Party={maxGuests:number;minAdults:number;maxAdults:number;minChildren:number;maxChildren:number};
 type TravelPlan=typeof plans.rates[number];
+type DemoRoom=typeof plans.rooms[number]&{bedrooms?:number};
 type IncludedService=typeof plans.services[number];
 const availableFrom=plans.availableFrom;
-const planRooms=new Map(plans.rooms.map(room=>[room.id,room]));
+const approvedRooms=new Map(plans.rooms.map(room=>[room.id,room]));
+const extraPlanOffers=plans.rates.flatMap(plan=>
+ travelPlanRoomVariants(approvedRooms.get(plan.roomId)!,plan.categoryId).map(({key,priceFactor,room})=>({
+  room,priceFactor,plan:{...plan,id:`${plan.id}-${key}`,roomId:room.id},
+ })));
+const thematicOffers=[...plans.rates.map(plan=>({plan,priceFactor:1})),...extraPlanOffers];
+const planRooms=new Map([...plans.rooms,...extraPlanOffers.map(offer=>offer.room)].map(room=>[room.id,room]));
 const planRates=new Map<string,TravelPlan>();
-const plansByRoom=new Map(plans.rates.map(rate=>[rate.roomId,rate]));
+const plansByRoom=new Map(thematicOffers.map(({plan})=>[plan.roomId,plan]));
 const services=new Map<string,IncludedService>(plans.services.map(service=>[service.id,service]));
 services.set('welcome-set',{
  id:'welcome-set',title:'Приветственный набор',location:'room',
@@ -86,7 +94,7 @@ function additionalRates(base:CatalogRate,count:number,hasBreakfast:boolean,plan
 
 const extraRooms=source.hotels.flatMap(hotel=>additionalRoomCategories(hotel.id,standardRoomsByHotel.get(hotel.id)||[]));
 const extraRoomDetails=new Map(extraRooms.map(room=>[room.id,room]));
-export const demoRoomDetails=(id:string)=>planRooms.get(id)??extraRoomDetails.get(id);
+export const demoRoomDetails=(id:string):DemoRoom|undefined=>planRooms.get(id)??extraRoomDetails.get(id);
 const newRoomRates=extraRooms.map((room):CatalogRate=>{
  const anchor=pricesByHotel.get(room.hotelId)![0];
  const originalRoom=standardRooms.get(anchor.roomId)!;
@@ -101,7 +109,7 @@ const supplementalAvailability=extraRooms.map(room=>{
  return {...anchor,roomId:room.id,remaining:3};
 });
 
-const planPrices=plans.rates.flatMap(plan=>{
+const planPrices=thematicOffers.flatMap(({plan,priceFactor})=>{
  const prices=pricesByHotel.get(plan.hotelId)!;
  const room=planRooms.get(plan.roomId)!;
  const suitable=prices.filter(rate=>standardRooms.get(rate.roomId)!.maxGuests>=room.maxGuests);
@@ -109,7 +117,7 @@ const planPrices=plans.rates.flatMap(plan=>{
  const baseCapacity=Math.max(...prices.map(rate=>standardRooms.get(rate.roomId)!.maxGuests));
  const extraGuests=Math.max(0,room.maxGuests-baseCapacity);
  // Sample package price starts with the hotel's existing public rate and accounts for the larger room and inclusions.
- const nightlyMinor=Math.ceil((base*(100+15*extraGuests)+plan.includedServiceIds.length*3500000)/1000000)*10000;
+ const nightlyMinor=Math.ceil((base*(100+15*extraGuests)+plan.includedServiceIds.length*3500000)*priceFactor/1000000)*10000;
  const rate:CatalogRate={
   id:plan.id,hotelId:plan.hotelId,roomId:plan.roomId,kind:'standard',nightlyMinor,
   freeCancellationUntil:prices[0].freeCancellationUntil,mealPlan:plan.includedServiceIds.some(id=>breakfastServices.has(id))?'breakfast':'none',
@@ -124,9 +132,9 @@ const planPrices=plans.rates.flatMap(plan=>{
 
 export const bookingCatalog={
  ...source,
- rooms:[...source.rooms,...extraRooms,...plans.rooms],
+ rooms:[...source.rooms,...extraRooms,...planRooms.values()],
  rates:[...source.rates,...supplementalRates,...planPrices],
- availability:[...source.availability,...supplementalAvailability,...plans.rooms.map(room=>({roomId:room.id,from:availableFrom,to:'2027-12-31',availableFrom,remaining:3}))],
+ availability:[...source.availability,...supplementalAvailability,...Array.from(planRooms.keys(),roomId=>({roomId,from:availableFrom,to:'2027-12-31',availableFrom,remaining:3}))],
 };
 export const catalogRoomsByHotel=indexBy(bookingCatalog.rooms,room=>room.hotelId);
 export const catalogRatesByRoom=indexBy(bookingCatalog.rates,rate=>rate.roomId);

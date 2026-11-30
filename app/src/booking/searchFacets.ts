@@ -18,7 +18,7 @@ export function roomFacets(id:string):RoomFacets{
  ];
  const bedCount=equipment.includes('три двуспальные')?5:equipment.includes(' или ')||equipment.includes(' / ')?1:
   Math.max(1,(beds.includes('Две односпальные')?2:0)+(beds.includes('Одна двуспальная')||beds.includes(queenBedLabel)?1:0)+(beds.includes('Диван-кровать')?1:0)+(equipment.includes('кресло-кровать')?1:0));
- return {beds,bedrooms:demo.title.includes('тремя спальнями')?3:demo.title.includes('двумя спальнями')?2:1,bedCount,bathrooms:1,
+ return {beds,bedrooms:demo.bedrooms??(demo.title.includes('тремя спальнями')?3:demo.title.includes('двумя спальнями')?2:1),bedCount,bathrooms:1,
   kitchen:/кухн/u.test(equipment),amenities:[...demo.equipment.map(label=>label==='Ванная комната'?'Ванная комната в номере':label==='Мини-холодильник'?'Холодильник':label),...(!equipment.includes('ванная комната')?['Ванная комната в номере']:[])],area:demo.areaSquareMeters};
 }
 export const addedVisuals=data.visuals;

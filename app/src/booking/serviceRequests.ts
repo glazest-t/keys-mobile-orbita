@@ -6,6 +6,7 @@ import {addStayTimeService} from './stayTimeServices.ts';
 import {stayNow} from './stay.ts';
 import {timeServiceKind,serviceWasCompleted} from './serviceLifecycle.ts';
 import {catalog,type Booking,type Commerce} from './model.ts';
+import {isBookingBreakfast} from './bookingAddOns.ts';
 
 // Working demo settings; a real hotel integration supplies these capabilities.
 export const serviceSettings:Record<string,{breakfastOrder:boolean;roomBreakfast:boolean;breakfastMinor:number;roomBreakfastMinor:number;earlyRequest:boolean}>={
@@ -18,7 +19,7 @@ export const serviceSettings:Record<string,{breakfastOrder:boolean;roomBreakfast
 export const settingsFor=(b:Booking)=>serviceSettings[b.draft.hotelId]||serviceSettings['pine-sochi'];
 export type BreakfastMode='buffet'|'room';
 export type ServiceRequest={items?:import('./serviceChoices.ts').ServiceLine[];photo?:string;settlement?:'at_hotel';paymentSource?:'deposit';id:string;groupId?:string;kind:'early'|'breakfast'|'catalog';serviceId?:string;title?:string;icon?:string;status:'pending'|'confirmed'|'paid'|'completed'|'declined'|'cancelled';operation?:import('../../../prototype/domain/payment.mjs').Operation;paymentOption?:import('./paymentOptions').OnlinePaymentOption;cancellation?:{freeUntil:string;label:string};confirmedAt?:string;date:string;time:string;persons:number;mode?:BreakfastMode;comment:string;amountMinor:number;createdAt:string};
-export const breakfastIncluded=(b:Booking)=>mealIncludesBreakfast(catalog.rates.find(r=>r.id===b.draft.rateId)?.mealPlan||'none')||b.draft.services.includes('sea-breakfast');
+export const breakfastIncluded=(b:Booking)=>mealIncludesBreakfast(catalog.rates.find(r=>r.id===b.draft.rateId)?.mealPlan||'none')||b.draft.services.some(isBookingBreakfast);
 export function requestStatus(b:Booking,r:ServiceRequest,now=Date.now()){
  if(b.operation.status==='cancelled'||r.status==='cancelled')return 'cancelled';
  const status=r.status==='completed'&&timeServiceKind(r)&&b.stay?.status!=='checked_out'&&!(r.kind==='early'&&b.stay)&&!serviceWasCompleted(r,stayNow(b,now))?(r.operation?.status==='confirmed'?'paid':'confirmed'):r.status;
