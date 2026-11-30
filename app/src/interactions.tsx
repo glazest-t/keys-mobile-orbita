@@ -47,20 +47,29 @@ export function OrbitIllustrationReveal({src,alt,className='',active=true}:{src:
  </div>;
 }
 
+const smoothOrbitExit={duration:interactionMotion.bubbleOrbit,ease:[.4,0,.32,1] as const};
+
 /** Compact choices rise like bubbles, then orbit together before navigation. */
-export function BubbleOrbit({children,departing,onDeparted}:{children:ReactNode;departing:boolean;onDeparted:()=>void}){
+export function BubbleOrbit({children,departing,onDeparted,smoothExit=false}:{children:ReactNode;departing:boolean;onDeparted:()=>void;smoothExit?:boolean}){
  const reduced=useReducedMotion(),finished=useRef(false),callback=useRef(onDeparted);
+ const departureTransition=smoothExit&&!reduced?smoothOrbitExit:{
+  duration:reduced?interactionMotion.tab:interactionMotion.bubbleOrbit,ease:interactionMotion.orbit,times:[0,.2,.7,1],
+ };
+ const departure=reduced?{opacity:0}:smoothExit?{
+  rotate:160,scale:.28,opacity:0,
+  transition:{...smoothOrbitExit,opacity:{delay:.38,duration:.72,ease:'easeInOut' as const}},
+ }:{rotate:[0,0,85,160],scale:[1,.72,.5,.28],opacity:[1,1,1,0]};
  callback.current=onDeparted;
  const finish=()=>{if(finished.current)return;finished.current=true;callback.current();};
  return <motion.div className="swipe-preferences-cloud" role="group" aria-label="Варианты отдыха" inert={departing}
   initial={false} animate={departing?'depart':'ready'}
-  variants={{ready:{rotate:0,scale:1,opacity:1},depart:reduced?{opacity:0}:{rotate:[0,0,85,160],scale:[1,.72,.5,.28],opacity:[1,1,1,0]}}}
-  transition={{duration:reduced?interactionMotion.tab:interactionMotion.bubbleOrbit,ease:interactionMotion.orbit,times:[0,.2,.7,1]}}
+  variants={{ready:{rotate:0,scale:1,opacity:1},depart:departure}}
+  transition={departureTransition}
   onAnimationComplete={phase=>{if(phase==='depart')finish();}}>
   {Children.toArray(children).map((child,index)=><motion.div key={index} className="orbit-bubble-item"
    initial={reduced?{opacity:0}:{opacity:0,scale:.65,y:28}}
-   animate={departing?(reduced?{opacity:0}:{opacity:1,scale:1,y:0,rotate:[0,0,-85,-160]}):{opacity:1,scale:1,y:0,rotate:0}}
-   transition={departing?{duration:reduced?interactionMotion.tab:interactionMotion.bubbleOrbit,ease:interactionMotion.orbit,times:[0,.2,.7,1]}:{duration:reduced?interactionMotion.tab:interactionMotion.bubbleAppear,delay:reduced?0:index*interactionMotion.bubbleStagger,ease:interactionMotion.arrive}}>
+   animate={departing?(reduced?{opacity:0}:{opacity:1,scale:1,y:0,rotate:smoothExit?-160:[0,0,-85,-160]}):{opacity:1,scale:1,y:0,rotate:0}}
+   transition={departing?departureTransition:{duration:reduced?interactionMotion.tab:interactionMotion.bubbleAppear,delay:reduced?0:index*interactionMotion.bubbleStagger,ease:interactionMotion.arrive}}>
     {child}
   </motion.div>)}
  </motion.div>;

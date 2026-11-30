@@ -1,6 +1,7 @@
 import {useState,type CSSProperties} from 'react';
 import {MobileScroll,useKeyboardInsets} from '../mobile';
 import {Button,Icon,IconButton} from '../ui';
+import {isDesktop} from '../desktop/surface';
 import {iconAsset} from '../iconAssets';
 import {usePrototypeIcons} from '../usePrototypeIcons';
 import {usePrototypeText} from '../usePrototypeText';
@@ -29,7 +30,7 @@ export function SwipePreferences({selected,onChange,onContinue,onClose,backLabel
   <MobileScroll className="page-scroll"><div className="swipe-preferences-content" inert={departing}>
    <div className="swipe-preferences-orbit" aria-hidden="true"/>
    {!fixedIntro&&intro}
-   <BubbleOrbit departing={departing} onDeparted={onContinue}>
+   <BubbleOrbit departing={departing} onDeparted={onContinue} smoothExit={searchPlans&&!isDesktop}>
     {swipeThemes.map(theme=>{const checked=selected.includes(theme.id),scene=searchPlans?travelPlanScene(theme.id):undefined;return <WaterRippleButton key={theme.id} type="button" role="checkbox" aria-checked={checked} className="swipe-theme" onClick={()=>onChange(checked?selected.filter(id=>id!==theme.id):[...selected,theme.id])}>
      {scene?<img className="trip-plans-scene" src={scene} width={384} height={384} alt="" draggable={false}/>
       :<span className="swipe-theme-symbol"><img className="swipe-theme-art" src={iconVariant==='new'?iconAsset(styleIcons[theme.id],iconVariant):`/assets/preferences/travel-style/${theme.id}.png?v=1`} width={42} height={42} alt="" draggable={false}/></span>}
@@ -38,6 +39,6 @@ export function SwipePreferences({selected,onChange,onContinue,onClose,backLabel
     </WaterRippleButton>;})}
    </BubbleOrbit>
   </div></MobileScroll>
-  <footer className="swipe-preferences-footer"><Button busy={departing} busyLabel={busyAction} onClick={()=>setDeparting(true)}>{action}{!saveMode&&!standardHeader&&<Icon name="chevron-right" size={18} inheritColor/>}</Button></footer>
+  <footer className="swipe-preferences-footer"><Button busy={departing} busyLabel={busyAction} onClick={searchPlans&&isDesktop?onContinue:()=>setDeparting(true)}>{action}{!saveMode&&!standardHeader&&<Icon name="chevron-right" size={18} inheritColor/>}</Button></footer>
  </section>;
 }
