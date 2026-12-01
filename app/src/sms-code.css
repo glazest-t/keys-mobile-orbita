@@ -58,6 +58,12 @@
 .sms-code-call-option{width:100%;padding-top:16px;border-top:1px solid var(--k-border-subtle)}
 .sms-code-call-option>.k-button.secondary{border:1px solid color-mix(in srgb,var(--theme-link,var(--k-action-primary)) 24%,var(--k-border-subtle))}
 .auth-call-status{gap:16px}
+.keys-app.auth-screen .auth-content.auth-call-status--pending{gap:12px}
+.auth-content.auth-call-status--pending>h1{margin-bottom:0}
+.desktop-app.auth-screen .auth-main:has(>.auth-call-status--pending){padding-bottom:0!important}
+.auth-call-guide{display:grid;gap:4px}
+.auth-call-guide>p{color:var(--k-text-secondary);font:400 14px/20px var(--k-font-text)}
+.auth-call-guide .auth-call-number{padding-block:8px}
 .auth-call-numbers{display:grid;gap:8px}
 .auth-call-number{display:grid;gap:2px;margin:0;padding:12px 16px;border-radius:14px;background:var(--k-action-tint)}
 .auth-call-number dt{color:var(--k-text-secondary);font:500 14px/20px var(--k-font-text)}
@@ -87,10 +93,10 @@
 .bottom-sheet .auth-call-sheet>.k-button.primary{margin-top:16px}
 .bottom-sheet .auth-call-sheet>.k-button.ghost{margin-top:4px}
 
-.auth-call-deadline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-block:1px solid var(--k-border-subtle)}
+.auth-call-deadline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-block:1px solid var(--k-border-subtle)}
 .auth-call-deadline>span{color:var(--k-text-secondary);font:400 14px/20px var(--k-font-text)}
 .auth-call-deadline>strong{color:var(--k-text-primary);font:600 22px/28px var(--k-font-text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.auth-call-actions{display:grid;gap:8px}
+.auth-call-actions{display:grid;gap:4px}
 .auth-call-success-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--theme-success-bg,#bff0de);color:var(--theme-success,#11734d)}
 .sms-code-resend :is(.sms-code-wait,.sms-code-resent){font:400 14px/20px var(--k-font-text);color:var(--k-text-secondary)}
 .keys-app #code-form :is(.sms-code-success,.sms-code-resent){color:var(--theme-success,#11734d)}

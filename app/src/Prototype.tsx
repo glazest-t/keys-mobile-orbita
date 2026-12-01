@@ -481,12 +481,15 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    <p>Продолжаем вход…</p>
   </section>;
  }else if(route==='code'&&pendingCall){
-  body=<section className="auth-content auth-step auth-call-status">
+  body=<section className="auth-content auth-step auth-call-status auth-call-status--pending">
    <h1>{callSeconds?'Ждём звонок':'Время ожидания истекло'}</h1>
-   <LoginCallNumbers caller={pendingCall.phone}/>
-   {callSeconds>0?<><p>Продолжим вход, когда звонок поступит.</p>
+   <div className="auth-call-guide">
+    <LoginCallNumbers caller={pendingCall.phone}/>
+    <p>{callSeconds>0?'Продолжим вход, когда звонок поступит.':'Можно позвонить ещё раз или вернуться к СМС.'}</p>
+   </div>
+   {callSeconds>0&&
     <div className="auth-call-deadline"><span>Осталось времени</span><strong role="timer" aria-label="Осталось времени">{Math.floor(callSeconds/60)}:{String(callSeconds%60).padStart(2,'0')}</strong></div>
-   </>:<p>Можно позвонить ещё раз или вернуться к СМС.</p>}
+   }
    {error&&callSeconds>0&&<p className="field-error" role="alert">{error}</p>}
    <div className="auth-call-actions">
     {callSeconds===0&&<Button onClick={startCall}>Позвонить ещё раз</Button>}
