@@ -1,6 +1,7 @@
 import {searchOptions,normalizeQuery,recentSearchQuery,type RecentSearch} from './filterSchema.ts';
 import {hotelFacets} from './searchFacets.ts';
-import {catalog,searchHotels,searchError,type Commerce,type Search} from './model.ts';
+import {catalog,nights,searchHotels,searchError,type Commerce,type Search} from './model.ts';
+import {specialOffer} from './specialOffers.ts';
 
 const searchDayLabel=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
 
@@ -14,6 +15,7 @@ export function compactDates({checkIn,checkOut}:Pick<Search,'checkIn'|'checkOut'
 }
 
 export const popularCities=['Сочи','Москва','Санкт-Петербург','Казань','Калининград','Алтай'];
+const catalogCities=[...new Set([...popularCities,...catalog.hotels.map(hotel=>hotel.city)])];
 export function rememberSearch(state:Commerce,value:RecentSearch):Commerce{
  const {filtersSnapshot}=value;
  const search=recentSearchQuery(value);
@@ -25,12 +27,24 @@ export function rememberSearch(state:Commerce,value:RecentSearch):Commerce{
 }
 export function destinationSuggestions(query:string,state:Commerce){
  const q=normalizeQuery(query);
- const cities=popularCities.filter(city=>!!q&&city.toLocaleLowerCase('ru-RU').includes(q)).map(city=>({id:city,title:city,city,hotelId:undefined as string|undefined,subtitle:cityCount(city)}));
+ const cities=catalogCities.filter(city=>!!q&&normalizeQuery(city).includes(q)).map(city=>({id:city,title:city,city,hotelId:undefined as string|undefined,subtitle:cityCount(city)}));
  const hotels=q?catalog.hotels.filter(h=>normalizeQuery(h.name+' '+h.city+' '+hotelFacets(h.id)?.district).includes(q)).map(h=>({id:h.id,title:h.name,city:h.city,hotelId:h.id,subtitle:`${hotelFacets(h.id)?.type||'Отель'} · ${h.city}${!state.search.checkIn||!state.search.checkOut||searchHotels({...state,search:{...state.search,city:h.styleExample?h.name:h.city}}).some(v=>v.id===h.id)?'':' · нет мест на эти даты'}`})):[];
  return [...cities,...hotels];
 }
-export function collectionSearch(search:Search,kind:string):Search{
- if(kind==='weekend')return {...search,checkOut:new Date(Date.parse(search.checkIn)+2*86400000).toISOString().slice(0,10)};
+function dateAfter(date:string,days:number){
+ return new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10);
+}
+export function collectionSearch(search:Search,kind:string,today=new Date().toLocaleDateString('en-CA')):Search{
+ const offer=specialOffer(kind);
+ if(offer){
+  const validDates=Number.isFinite(Date.parse(search.checkIn))&&search.checkIn>=today&&nights(search)>=1&&nights(search)<=30;
+  const arrival=validDates?search.checkIn:today;
+  const duration=validDates?nights(search):2;
+  const checkIn=offer.id==='special-near-dates'?today:offer.id==='special-seasonal'?dateAfter(today,14):arrival;
+  const stay=offer.id==='special-near-dates'?2:offer.id==='special-long-stay'?Math.max(7,duration):duration;
+  return {...search,city:'Любой город',checkIn,checkOut:dateAfter(checkIn,stay)};
+ }
+ if(kind==='weekend')return {...search,checkOut:dateAfter(search.checkIn,2)};
  return kind==='anywhere'?{...search,city:'Любой город'}:search;
 }
 export function validDateRange(search:Search){return searchError({...search,city:search.city||'Город'});}

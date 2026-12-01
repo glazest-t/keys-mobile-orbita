@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "disclaimer": "Первые пять отелей и фотографии — из пользовательских макетов. Восемь объектов Казани вымышлены для проверки фильтров; их сети, характеристики и фотографии — демонстрационные. Цены, наличие, отзывы и операции — тестовые. Персональные данные вымышлены. Двадцать московских отелей добавлены из пользовательской ссылки Ozon Travel (снимок 27.10.2026): реальные названия, фото, рейтинги, опубликованные удобства и цены. Недостающие поля номеров и правила бронирования — тестовые по согласованию пользователя; точные границы в spec/imported-hotels.json. Цены фиксированы и не обновляются с Ozon. Добавлены 20 объектов Санкт-Петербурга по ссылке Ozon, снимок цен за 5–8 ноября 2026 для двух гостей. Применяется опубликованная округлённая цена за ночь: итог за три ночи может отличаться от исходного на 1 рубль. Недостающие параметры и наличие тестовые; отзывы вымышлены. Шесть отелей Сочи с идентификатором sochi-style-* вымышлены для проверки стиля путешествий и фильтров. Фотографии иллюстративные. Для исследования выдачи также добавлены вымышленные отели Москвы, Санкт-Петербурга, Казани, Калининграда и Алтая. Точки таких объектов на карте выдачи условные, фотографии иллюстративные. 26 отелей Сочи добавлены из выдачи Ozon Travel, снимок 30.11.2026 для 12–13.12.2026. Названия, фотографии, оценки, расстояния, показанные удобства и цены взяты из выдачи. Номера, тарифы и наличие для бронирования демонстрационные.",
+  "disclaimer": "Первые пять отелей и фотографии — из пользовательских макетов. Восемь объектов Казани вымышлены для проверки фильтров; их сети, характеристики и фотографии — демонстрационные. Цены, наличие, отзывы и операции — тестовые. Персональные данные вымышлены. Двадцать московских отелей добавлены из пользовательской ссылки Ozon Travel (снимок 27.10.2026): реальные названия, фото, рейтинги, опубликованные удобства и цены. Недостающие поля номеров и правила бронирования — тестовые по согласованию пользователя; точные границы в spec/imported-hotels.json. Цены фиксированы и не обновляются с Ozon. Добавлены 20 объектов Санкт-Петербурга по ссылке Ozon, снимок цен за 5–8 ноября 2026 для двух гостей. Применяется опубликованная округлённая цена за ночь: итог за три ночи может отличаться от исходного на 1 рубль. Недостающие параметры и наличие тестовые; отзывы вымышлены. Шесть отелей Сочи с идентификатором sochi-style-* вымышлены для проверки стиля путешествий и фильтров. Фотографии иллюстративные. Для исследования выдачи также добавлены вымышленные отели Москвы, Санкт-Петербурга, Казани, Калининграда и Алтая. Точки таких объектов на карте выдачи условные, фотографии иллюстративные. 26 отелей Сочи добавлены из выдачи Ozon Travel, снимок 30.11.2026 для 12–13.12.2026. Названия, фотографии, оценки, расстояния, показанные удобства и цены взяты из выдачи. Номера, тарифы и наличие для бронирования демонстрационные. Для стартовой выдачи популярных городов добавлены три вымышленные гостиницы с иллюстративными фотографиями и условными точками на карте.",
   "currency": "RUB",
   "user": {
     "id": "guest-demo",
@@ -950,6 +950,42 @@
       "hotelDiscountBasisPoints": 0,
       "checkInTime": "15:00",
       "checkOutTime": "12:00"
+    },
+    {
+      "id": "nizhny-demo-river",
+      "name": "Панорама Оки",
+      "city": "Нижний Новгород",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00",
+      "demoMapCoordinates": [
+        44.0042,
+        56.3245
+      ]
+    },
+    {
+      "id": "yekaterinburg-demo-iset",
+      "name": "Исетский двор",
+      "city": "Екатеринбург",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00",
+      "demoMapCoordinates": [
+        60.6011,
+        56.8329
+      ]
+    },
+    {
+      "id": "vladivostok-demo-bay",
+      "name": "Восточная гавань",
+      "city": "Владивосток",
+      "hotelDiscountBasisPoints": 0,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00",
+      "demoMapCoordinates": [
+        131.8822,
+        43.1202
+      ]
     }
   ],
   "rooms": [
@@ -1930,6 +1966,24 @@
       "hotelId": "sochi-ozon-1102034454",
       "title": "Демонстрационный номер",
       "maxGuests": 2
+    },
+    {
+      "id": "nizhny-demo-river-room",
+      "hotelId": "nizhny-demo-river",
+      "title": "Семейный номер",
+      "maxGuests": 4
+    },
+    {
+      "id": "yekaterinburg-demo-iset-room",
+      "hotelId": "yekaterinburg-demo-iset",
+      "title": "Семейный номер",
+      "maxGuests": 4
+    },
+    {
+      "id": "vladivostok-demo-bay-room",
+      "hotelId": "vladivostok-demo-bay",
+      "title": "Семейный номер",
+      "maxGuests": 4
     }
   ],
   "rates": [
@@ -6239,6 +6293,126 @@
       "freeCancellationUntil": "2026-12-09T15:00:00+03:00",
       "mealPlan": "none",
       "baseRateId": "sochi-ozon-1102034454-rate"
+    },
+    {
+      "id": "nizhny-demo-river-room-rate",
+      "hotelId": "nizhny-demo-river",
+      "roomId": "nizhny-demo-river-room",
+      "kind": "standard",
+      "nightlyMinor": 640000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "nizhny-demo-river-room-rate-friendly",
+      "hotelId": "nizhny-demo-river",
+      "roomId": "nizhny-demo-river-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 416000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "nizhny-demo-river-room-rate",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "nizhny-demo-river-room-breakfast",
+      "hotelId": "nizhny-demo-river",
+      "roomId": "nizhny-demo-river-room",
+      "kind": "standard",
+      "nightlyMinor": 730000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "nizhny-demo-river-room-breakfast-friendly",
+      "hotelId": "nizhny-demo-river",
+      "roomId": "nizhny-demo-river-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 474500,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "nizhny-demo-river-room-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "yekaterinburg-demo-iset-room-rate",
+      "hotelId": "yekaterinburg-demo-iset",
+      "roomId": "yekaterinburg-demo-iset-room",
+      "kind": "standard",
+      "nightlyMinor": 590000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "yekaterinburg-demo-iset-room-rate-friendly",
+      "hotelId": "yekaterinburg-demo-iset",
+      "roomId": "yekaterinburg-demo-iset-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 383500,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "yekaterinburg-demo-iset-room-rate",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "yekaterinburg-demo-iset-room-breakfast",
+      "hotelId": "yekaterinburg-demo-iset",
+      "roomId": "yekaterinburg-demo-iset-room",
+      "kind": "standard",
+      "nightlyMinor": 680000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "yekaterinburg-demo-iset-room-breakfast-friendly",
+      "hotelId": "yekaterinburg-demo-iset",
+      "roomId": "yekaterinburg-demo-iset-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 442000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "yekaterinburg-demo-iset-room-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "vladivostok-demo-bay-room-rate",
+      "hotelId": "vladivostok-demo-bay",
+      "roomId": "vladivostok-demo-bay-room",
+      "kind": "standard",
+      "nightlyMinor": 710000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "vladivostok-demo-bay-room-rate-friendly",
+      "hotelId": "vladivostok-demo-bay",
+      "roomId": "vladivostok-demo-bay-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 461500,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "vladivostok-demo-bay-room-rate",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "vladivostok-demo-bay-room-breakfast",
+      "hotelId": "vladivostok-demo-bay",
+      "roomId": "vladivostok-demo-bay-room",
+      "kind": "standard",
+      "nightlyMinor": 800000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "vladivostok-demo-bay-room-breakfast-friendly",
+      "hotelId": "vladivostok-demo-bay",
+      "roomId": "vladivostok-demo-bay-room",
+      "kind": "friendly_rate",
+      "nightlyMinor": 520000,
+      "freeCancellationUntil": "2027-12-30T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "vladivostok-demo-bay-room-breakfast",
+      "friendlyRateBadgeOnly": true
     }
   ],
   "availability": [
@@ -7245,6 +7419,24 @@
       "remaining": 3,
       "availableFrom": "2026-11-30",
       "from": "2026-11-30"
+    },
+    {
+      "roomId": "nizhny-demo-river-room",
+      "from": "2026-11-12",
+      "to": "2027-12-31",
+      "remaining": 5
+    },
+    {
+      "roomId": "yekaterinburg-demo-iset-room",
+      "from": "2026-11-12",
+      "to": "2027-12-31",
+      "remaining": 5
+    },
+    {
+      "roomId": "vladivostok-demo-bay-room",
+      "from": "2026-11-12",
+      "to": "2027-12-31",
+      "remaining": 5
     }
   ],
   "services": [

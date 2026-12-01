@@ -161,7 +161,7 @@
  color: var(--k-text-primary,var(--theme-text,#101320));
  text-align: left;
 }
-.desktop-app [data-page-route="find"] .find-page { row-gap: 20px; }
+.desktop-app [data-page-route="find"] .find-page { row-gap: 36px; }
 .desktop-app [data-page-route="chats"] .chat-list-page > h1 { margin-bottom: 4px; }
 .desktop-app [data-page-route="trips"] .trip-greeting,
 .desktop-app [data-page-route="trips"] .completed-greeting { padding: 0; display: flex; flex-direction: column; gap: 4px; }

@@ -1,0 +1,123 @@
+.find-offers .find-offer-track{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:16px;
+}
+.find-offer-card{
+ --offer-ink:light-dark(#142448,#f3f6ff);
+ --offer-surface:light-dark(#e2f0ff,#253b60);
+ --offer-caption-ink:color-mix(in srgb,var(--offer-ink) 76%,var(--offer-surface));
+ --offer-arrow:light-dark(#fffC,#fff2);
+ position:relative;
+ isolation:isolate;
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:12px;
+ min-width:0;
+ min-height:212px;
+ padding:18px;
+ overflow:hidden;
+ border:0;
+ border-radius:20px;
+ background-color:var(--offer-surface);
+ color:var(--offer-ink);
+ text-align:left;
+}
+.find-offer-card[data-offer="discount"]{
+ --offer-ink:#fff;
+ --offer-surface:#253ab3;
+ --offer-caption-ink:#dce5ff;
+}
+.find-offer-card[data-offer="long-stay"]{
+ --offer-ink:light-dark(#392638,#fff1db);
+ --offer-surface:light-dark(#fff0d6,#47333b);
+}
+.find-offer-card[data-offer="seasonal"]{
+ --offer-ink:light-dark(#30214f,#f4ebff);
+ --offer-surface:light-dark(#eee5fc,#382d55);
+}
+.find-offer-copy{
+ position:relative;
+ z-index:1;
+ display:grid;
+ gap:6px;
+ width:min(100%,200px);
+}
+.find-offer-copy>strong{
+ font:500 19px/26px var(--k-font-display);
+ letter-spacing:-.5px;
+ text-wrap:balance;
+}
+.find-offer-copy>span{
+ max-width:min(100%,117px);
+ color:var(--offer-caption-ink);
+ font:400 14px/19px var(--k-font-text);
+}
+.find-offer-art{
+ position:absolute;
+ right:-12px;
+ bottom:-14px;
+ width:min(67%,196px);
+ height:auto;
+ pointer-events:none;
+}
+.find-offer-arrow{
+ position:relative;
+ z-index:1;
+ display:grid;
+ place-items:center;
+ width:34px;
+ height:34px;
+ border-radius:50%;
+ background-color:var(--offer-arrow);
+}
+.keys-app .find-offer-card:focus-visible{
+ outline:2px solid currentColor;
+ outline-offset:-4px;
+}
+@media(hover:hover) and (pointer:fine){
+ .find-offer-card{
+  --offer-hover-duration:320ms;
+ }
+ .find-offer-card,
+ .find-offer-arrow{
+  transition:background-color var(--offer-hover-duration) var(--k-ease-orbit);
+ }
+ .find-offer-arrow>.k-icon{
+  transition:color var(--offer-hover-duration) var(--k-ease-orbit);
+ }
+ .find-offer-card:is(:hover,:focus-visible){
+  background-color:color-mix(in srgb,var(--offer-surface),var(--offer-ink) 4%);
+ }
+ .find-offer-card:is(:hover,:focus-visible) .find-offer-arrow{
+  background-color:var(--k-action-primary);
+  --k-interactive-icon-color:var(--k-text-onAccent);
+ }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .find-offer-art{transition:transform var(--offer-hover-duration) var(--k-ease-orbit)}
+ .find-offer-arrow>.k-icon{
+  transition-property:color,transform;
+ }
+ .find-offer-card:hover .find-offer-art{transform:translateY(-6px) scale(1.025)}
+ .find-offer-card:hover .find-offer-arrow>.k-icon{transform:translateX(2px)}
+}
+.keys-app:not(.desktop-app) .find-offers .find-offer-track{
+ grid-template-columns:none;
+ grid-auto-flow:column;
+ grid-auto-columns:min(69vw,248px);
+ gap:12px;
+}
+.keys-app:not(.desktop-app) .find-offer-card{min-height:196px;padding:16px}
+@media(max-width:980px){
+ .desktop-app .find-offers .find-offer-track{
+  grid-template-columns:none;
+  grid-auto-flow:column;
+  grid-auto-columns:min(72vw,222px);
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+ }
+}

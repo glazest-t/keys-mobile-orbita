@@ -13,7 +13,18 @@ export function hotelAddress(id:string,city:string){
  if(!location)return undefined;
  return location.fullAddress||(city&&location.address.includes(city)?location.address:[city,location.address].filter(Boolean).join(', '));
 }
-export const cityCenter = (city:string):Coordinates => ({'Москва':[37.6178,55.7558],'Санкт-Петербург':[30.3158,59.939],'Сочи':[39.7231,43.5855],'Казань':[49.1064,55.7961],'Калининград':[20.5101,54.7104],'Алтай':[85.8483,51.79]} as Record<string,Coordinates>)[city] || [37.6178,55.7558];
+const cityCenters:Record<string,Coordinates> = {
+ 'Москва':[37.6178,55.7558],
+ 'Санкт-Петербург':[30.3158,59.939],
+ 'Сочи':[39.7231,43.5855],
+ 'Казань':[49.1064,55.7961],
+ 'Калининград':[20.5101,54.7104],
+ 'Нижний Новгород':[44.0027,56.3269],
+ 'Екатеринбург':[60.6057,56.8389],
+ 'Владивосток':[131.8855,43.1155],
+ 'Алтай':[85.8483,51.79],
+};
+export const cityCenter = (city:string):Coordinates => cityCenters[city] || cityCenters['Москва'];
 const demoStreets=['Тенистая аллея','Курортный проезд','Садовая аллея'];
 const visualLocations=facets.visuals as Record<string,{distance:string}>;
 

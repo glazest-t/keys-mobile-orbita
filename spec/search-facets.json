@@ -1,5 +1,68 @@
 {
   "hotels": {
+    "nizhny-demo-river": {
+      "type": "Гостиница",
+      "district": "Нижегородский район",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Круглосуточная стойка регистрации",
+        "Камера хранения",
+        "Ресторан"
+      ],
+      "booking": [
+        "Можно с детьми"
+      ],
+      "parking": [],
+      "payment": [
+        "Оплата картой"
+      ]
+    },
+    "yekaterinburg-demo-iset": {
+      "type": "Гостиница",
+      "district": "Ленинский район",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Круглосуточная стойка регистрации",
+        "Камера хранения",
+        "Ресторан"
+      ],
+      "booking": [
+        "Можно с детьми"
+      ],
+      "parking": [],
+      "payment": [
+        "Оплата картой"
+      ]
+    },
+    "vladivostok-demo-bay": {
+      "type": "Гостиница",
+      "district": "Фрунзенский район",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Круглосуточная стойка регистрации",
+        "Камера хранения",
+        "Ресторан"
+      ],
+      "booking": [
+        "Можно с детьми"
+      ],
+      "parking": [],
+      "payment": [
+        "Оплата картой"
+      ]
+    },
     "orbit-sea": {
       "type": "Гостиница",
       "district": "Сириус",
@@ -2737,6 +2800,57 @@
     }
   },
   "rooms": {
+    "nizhny-demo-river-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Диван-кровать"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 32
+    },
+    "yekaterinburg-demo-iset-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Диван-кровать"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 32
+    },
+    "vladivostok-demo-bay-room": {
+      "beds": [
+        "Одна двуспальная",
+        "Диван-кровать"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false,
+      "area": 32
+    },
     "sea-standard": {
       "beds": [
         "Одна двуспальная",
@@ -5135,6 +5249,75 @@
     }
   },
   "visuals": {
+    "nizhny-demo-river": {
+      "styles": [
+        "В центре",
+        "С детьми"
+      ],
+      "location": "Нижний Новгород",
+      "address": "Нижегородский район",
+      "distance": "В центре города",
+      "stars": 3,
+      "rating": 4.7,
+      "reviews": 46,
+      "amenities": [
+        "Wi-Fi",
+        "Завтрак",
+        "Камера хранения",
+        "Ресторан"
+      ],
+      "photos": [
+        "/brand/assets/assets/room-suite-2.jpg",
+        "/brand/assets/assets/maidens-premium-king.jpg"
+      ],
+      "description": "Демонстрационная гостиница рядом с историческим центром и набережной."
+    },
+    "yekaterinburg-demo-iset": {
+      "styles": [
+        "В центре",
+        "С детьми"
+      ],
+      "location": "Екатеринбург",
+      "address": "Ленинский район",
+      "distance": "В центре города",
+      "stars": 3,
+      "rating": 4.7,
+      "reviews": 46,
+      "amenities": [
+        "Wi-Fi",
+        "Завтрак",
+        "Камера хранения",
+        "Ресторан"
+      ],
+      "photos": [
+        "/brand/assets/assets/maidens-premium-king.jpg",
+        "/brand/assets/assets/room-suite-2.jpg"
+      ],
+      "description": "Демонстрационная гостиница для прогулок, деловых поездок и выходных в Екатеринбурге."
+    },
+    "vladivostok-demo-bay": {
+      "styles": [
+        "В центре",
+        "С детьми"
+      ],
+      "location": "Владивосток",
+      "address": "Фрунзенский район",
+      "distance": "В центре города",
+      "stars": 3,
+      "rating": 4.7,
+      "reviews": 46,
+      "amenities": [
+        "Wi-Fi",
+        "Завтрак",
+        "Камера хранения",
+        "Ресторан"
+      ],
+      "photos": [
+        "/brand/assets/assets/maidens-hotel.jpg",
+        "/brand/assets/assets/room-suite-2.jpg"
+      ],
+      "description": "Демонстрационная гостиница недалеко от набережной Владивостока."
+    },
     "kazan-city": {
       "styles": [
         "Дизайн"
