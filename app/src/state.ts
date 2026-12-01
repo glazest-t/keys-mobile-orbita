@@ -4,8 +4,11 @@ import {normalizeContactPhone} from './travelers/contactPhone.ts';
 export type Traveler = {id:string; name:string; surname:string; patronymic:string; birthDate:string; citizenship:string; phone:string; email:string; primary?:boolean};
 export type User = {language?:'ru'|'en';travelStyleIntro?:'pending'|'seen';demoDeviceAccess?:boolean;photo?:string;helpBrowse?:{query:string;category:string};supportRequests?:import('./profile/support').SupportRequest[];supportDraft?:import('./profile/support').SupportDraft;settings?:import('./profile/settings').ProfileSettings;phone:string; name:string; travelers:Traveler[]};
 export type CodeRequest = {phone:string; issuedAt:number; expiresAt:number; resendAt:number};
-export type State = {hotelierEntryVariant?:'pilot';hotelierTourTarget?:'hotelier'|'trips';securityRecoveryPhone?:string;demoRegistrationPhone?:string;hotelierInviter?:{name:string;hotel:string};hotelierOnboarding?:boolean;hotelierReturnTo?:string;version:1; onboarded:boolean; users:Record<string,User>; activePhone:string|null; request:CodeRequest|null; verifiedPhone:string|null; returnTo:string; selectedTravelerId?:string};
+export type DemoLoginCall={phone:string;smsIssuedAt:number;expiresAt:number};
+export type State = {hotelierEntryVariant?:'pilot';hotelierTourTarget?:'hotelier'|'trips';securityRecoveryPhone?:string;demoRegistrationPhone?:string;hotelierInviter?:{name:string;hotel:string};hotelierOnboarding?:boolean;hotelierReturnTo?:string;version:1; onboarded:boolean; users:Record<string,User>; activePhone:string|null; request:CodeRequest|null; pendingLoginCall?:DemoLoginCall; verifiedPhone:string|null; returnTo:string; selectedTravelerId?:string};
 export const STORAGE_KEY='keys-orbita-demo-v1';
+export const codeRetryDelayMs=30_000;
+const verificationLifetimeMs=5*60_000;
 export function initialState():State{return {version:1,onboarded:false,users:{},activePhone:null,request:null,verifiedPhone:null,returnTo:'trips'};}
 export function normalizePhone(raw:string){let digits=raw.replace(/\D/g,'');if(digits.length===11&&['7','8'].includes(digits[0]))digits=digits.slice(1);return /^\d{10}$/.test(digits)?'+7'+digits:null;}
 export function displayPhone(value:string){const n=value.replace(/\D/g,'').slice(-10);return n.length===10?`+7 ${n.slice(0,3)} ${n.slice(3,6)}-${n.slice(6,8)}-${n.slice(8)}`:value;}
@@ -13,15 +16,37 @@ export function validName(value:string){const v=value.trim();return v.length>=2&
 export function requestCode(state:State,raw:string,now=Date.now()):State{
  const phone=normalizePhone(raw);if(!phone)throw Error(entryEditorialText("ДОП-010", "Введите 10 цифр номера после +7", "Должно быть 10 цифр после +7"));
  if(state.request?.phone===phone&&state.request.resendAt>now)throw Error(entryEditorialText("ДОП-011", "Подождите перед повторной отправкой", "Попробуйте ещё раз"));
- return {...state,request:{phone,issuedAt:now,expiresAt:now+300000,resendAt:now+30000},verifiedPhone:null};
+ const next={...state,request:{phone,issuedAt:now,expiresAt:now+verificationLifetimeMs,resendAt:now+codeRetryDelayMs},verifiedPhone:null};
+ delete next.pendingLoginCall;
+ return next;
 }
 export function verifyCode(state:State,code:string,now=Date.now()):State{
  if(!state.request)throw Error('Запросите новый код');
  if(now>=state.request.expiresAt)throw Error(entryEditorialText("ДОП-013", "Срок кода истёк. Запросите новый", "Запросите новый код"));
  if(code!=='123456')throw Error(entryEditorialText("ДОП-012", "Код не подходит. Проверьте шесть цифр", "Неверный код"));
- const phone=state.request.phone;
+ return completePhoneVerification(state,state.request.phone);
+}
+export function pendingDemoLoginCall(state:State){
+ const call=state.pendingLoginCall;
+ return call&&state.request?.phone===call.phone&&state.request.issuedAt===call.smsIssuedAt&&Number.isFinite(call.expiresAt)?call:undefined;
+}
+export function startDemoLoginCall(state:State,now=Date.now()):State{
+ const request=state.request;
+ if(!request)throw Error('Сначала укажите номер телефона');
+ if(now<request.resendAt)throw Error('Дождитесь окончания таймера');
+ const pending=pendingDemoLoginCall(state);
+ if(pending&&now<pending.expiresAt)return state;
+ return {...state,pendingLoginCall:{phone:request.phone,smsIssuedAt:request.issuedAt,expiresAt:now+verificationLifetimeMs}};
+}
+export function verifyDemoLoginCall(state:State,callerPhone:string,now=Date.now()):State{
+ const call=pendingDemoLoginCall(state);
+ if(!call||now>=call.expiresAt)throw Error('Запрос устарел. Попробуйте позвонить ещё раз');
+ if(normalizePhone(callerPhone)!==call.phone)throw Error('Позвоните с номера, который указали при входе');
+ return completePhoneVerification(state,call.phone);
+}
+function completePhoneVerification(state:State,phone:string):State{
  if(state.securityRecoveryPhone===phone&&state.users[phone]){const user=state.users[phone];state={...state,securityRecoveryPhone:undefined,users:{...state.users,[phone]:{...user,settings:user.settings?{...user.settings,pinEnabled:false,pinCredential:undefined,biometric:false,pinFailures:0,pinBlockedUntil:0}:undefined}}};}
- return {...state,securityRecoveryPhone:undefined,request:null,verifiedPhone:state.users[phone]&&!state.hotelierOnboarding?null:phone,activePhone:state.users[phone]&&!state.hotelierOnboarding?phone:null,onboarded:true};
+ return {...state,securityRecoveryPhone:undefined,request:null,pendingLoginCall:undefined,verifiedPhone:state.users[phone]&&!state.hotelierOnboarding?null:phone,activePhone:state.users[phone]&&!state.hotelierOnboarding?phone:null,onboarded:true};
 }
 export function completeName(state:State,name:string):State{
  name=name.trim().replace(/\s+/g,' ');if(!state.verifiedPhone)throw Error('Сначала подтвердите телефон');if(!validName(name))throw Error(entryEditorialText("ДОП-015", "Введите имя: от 2 до 40 букв", "Должно быть от 2 до 40 букв"));
@@ -64,5 +89,8 @@ export function decodeState(raw:string|null):State{
  }
  if(value.activePhone!==null&&!value.users[value.activePhone])throw Error(novemberEditorialText("Т-3643", 'Профиль не найден', "Не нашли профиль"));
  if(value.request&&(!normalizePhone(value.request.phone)||!['issuedAt','expiresAt','resendAt'].every(k=>Number.isFinite(value.request[k]))))throw Error('Повреждён запрос кода');
- return {...initialState(),...value};
+ // A saved request from the earlier incoming-call demo has no usable SMS code.
+ const restored:State={...initialState(),...value,...(value.request?.delivery==='call'?{request:null}:{})};
+ if(restored.pendingLoginCall&&!pendingDemoLoginCall(restored))delete restored.pendingLoginCall;
+ return restored;
 }

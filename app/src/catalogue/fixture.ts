@@ -11,7 +11,7 @@ import {payService,serviceQuote} from '../booking/serviceSettlement';
 /** Isolated publication fixtures. Never read or write a visitor's saved prototype. */
 import scenes from './scenes.json';
 import {collectionSearch} from '../booking/search';
-import {initialState,blankTraveler,requestCode,type State} from '../state';
+import {initialState,blankTraveler,requestCode,codeRetryDelayMs,startDemoLoginCall,type State} from '../state';
 import {initialCommerce,catalog,startDraft,quoteDraft,commitBooking,type Commerce} from '../booking/model';
 import {activateTripScenario,type TripScenario} from '../booking/demoTripScenarios';
 import {prepareDeviceEntry} from '../demoEntry';
@@ -104,7 +104,14 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.hotelNotifications)commerce={...commerce,notificationHotelId:'orbit-sea'};
  if(['welcome','phone','code','name','hotelier-invite','hotelier-pilot'].includes(scene.route)){
   state={...state,activePhone:null,users:{},onboarded:scene.route!=='welcome'};
-  if(scene.route==='code')state=requestCode(state,owner);
+  if(scene.route==='code'){
+   const waiting=scene.id==='call-waiting'||scene.id==='call-timeout';
+   state=requestCode(state,owner,scene.id==='code-no-sms'||waiting?now-codeRetryDelayMs:now);
+   if(waiting){
+    state=startDemoLoginCall(state,now);
+    if(scene.id==='call-timeout'&&state.pendingLoginCall)state.pendingLoginCall.expiresAt=now;
+   }
+  }
   if(scene.route==='name')state={...state,verifiedPhone:owner};
  }
  if(scene.device==='pin'||scene.device==='biometric'){

@@ -54,6 +54,15 @@
  border-color:var(--theme-link,var(--k-action-primary));
 }
 .sms-code-resend{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.sms-code-actions{display:grid;justify-items:start;gap:8px;width:100%}
+.sms-code-call-option{width:100%;padding-top:16px;border-top:1px solid var(--k-border-subtle)}
+.sms-code-call-option>.k-button.secondary{border:1px solid color-mix(in srgb,var(--theme-link,var(--k-action-primary)) 24%,var(--k-border-subtle))}
+.auth-call-status{gap:16px}
+.auth-call-deadline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-block:1px solid var(--k-border-subtle)}
+.auth-call-deadline>span{color:var(--k-text-secondary);font:400 14px/20px var(--k-font-text)}
+.auth-call-deadline>strong{color:var(--k-text-primary);font:600 22px/28px var(--k-font-text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.auth-call-actions{display:grid;gap:8px}
+.auth-call-success-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--theme-success-bg,#bff0de);color:var(--theme-success,#11734d)}
 .sms-code-resend :is(.sms-code-wait,.sms-code-resent){font:400 14px/20px var(--k-font-text);color:var(--k-text-secondary)}
 .keys-app #code-form :is(.sms-code-success,.sms-code-resent){color:var(--theme-success,#11734d)}
 .sms-code-wait strong{font-weight:600;color:var(--k-text-primary);white-space:nowrap}

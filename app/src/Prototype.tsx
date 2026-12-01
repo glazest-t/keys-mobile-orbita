@@ -93,7 +93,7 @@ import {useState,useEffect,useRef,type ReactNode,type CSSProperties} from 'react
 import {createPortal,flushSync} from 'react-dom';
 import {MobileScroll,BottomSheet,useKeyboard,useKeyboardInsets,KeyboardInput} from './mobile';
 import {StatusBadge,Button,Field,Icon,IconButton,Mark,Empty,Row,Switch} from './ui';
-import {initialState,decodeState,STORAGE_KEY,requestCode,verifyCode,completeName,completeRegistrationTour,registrationContinuation,finishHotelierEntry,displayPhone,blankTraveler,validateTraveler,saveTraveler,deleteTraveler,type State,type Traveler} from './state';
+import {initialState,decodeState,STORAGE_KEY,requestCode,verifyCode,pendingDemoLoginCall,startDemoLoginCall,verifyDemoLoginCall,completeName,completeRegistrationTour,registrationContinuation,finishHotelierEntry,displayPhone,blankTraveler,validateTraveler,saveTraveler,deleteTraveler,type State,type Traveler} from './state';
 import loginArt from './login-art.html?raw';
 import {BookingFlow} from './booking/BookingFlow';
 import {ResultsHeader} from './booking/ResultsHeader';
@@ -153,6 +153,8 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const [styleSearch,setStyleSearch]=useState<{owner:string;value:RecentSearch;hotelId?:string}|null>(null);
  const [codeAccepted,setCodeAccepted]=useState(false);
  const [lastResendAt,setLastResendAt]=useState<number|null>(null);
+ const [callSheetOpen,setCallSheetOpen]=useState(false);
+ const [callConfirmed,setCallConfirmed]=useState(false);
  const codeInput=useRef<HTMLInputElement>(null),resendAction=useRef<HTMLButtonElement>(null);
  const [accessLocked,setAccessLocked]=useState(()=>shouldLockOnStartup(seed.data,isDesktop,!!catalogueScene?.pinConfigured));
  const [biometricOutcome,setBiometricOutcome]=useState<BiometricResult>(catalogueScene?.biometric==='failure'?'failure':'success');
@@ -176,6 +178,8 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const novemberHidden=['notifications','profile-style','preferences','help-article/notifications'];
  const desktopReviewOpen=isDesktop&&routeState==='trip-review';
  const route=desktopReviewOpen?reviewReturn.current:surfaceRoute(november&&novemberHidden.includes(routeState)?'profile':november&&(routeState.startsWith('loyalty-program/')||routeState.startsWith('loyalty-connect/'))?'loyalty-programs':routeState,!!user);
+ const pendingCall=pendingDemoLoginCall(state);
+ const callSeconds=pendingCall?Math.max(0,Math.ceil((pendingCall.expiresAt-now)/1000)):0;
  const codeExpired=!!state.request&&now>=state.request.expiresAt;
  useEffect(()=>{
   if(user?.phone!==firstSearchOwner.current)firstSearchOwner.current=null;
@@ -225,7 +229,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const travelerDeleteLink=currentTraveler
   ?<button type="button" className="text-action traveler-delete-link" onClick={()=>openSheet('delete')}>Удалить</button>
   :null;
- useEffect(()=>{document.title=isDesktop?'Ключи — десктопный прототип':'Ключи — мобильный прототип';document.documentElement.lang='ru';const timer=setInterval(()=>setNow(Date.now()),1000);return()=>clearInterval(timer);},[]);
+ useEffect(()=>{document.title=isDesktop?'Ключи — десктопный прототип':'Ключи — мобильный прототип';document.documentElement.lang='ru';const updateTime=()=>setNow(Date.now());const timer=setInterval(updateTime,1000);document.addEventListener('visibilitychange',updateTime);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',updateTime);};},[]);
  useEffect(()=>{setState(s=>({...s,selectedTravelerId:selected}));},[selected]);
  useEffect(()=>{
   if(!keyboard.visible)return;
@@ -248,23 +252,28 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  },[keyboard.visible,keyboard.focusedElement,insets.bottomInset]);
  useEffect(()=>{
   setCodeAccepted(false);
-  if(route!=='code'||!state.request||!/^\d{6}$/.test(code))return;
+  if(route!=='code'||!state.request||pendingCall||!/^\d{6}$/.test(code))return;
   const checkedAt=Date.now();
   if(checkedAt>=state.request.expiresAt){setNow(checkedAt);return;}
   try{
    const next=verifyCode(state,code,checkedAt);
    setError('');setCodeAccepted(true);keyboard.hide();
-   const timer=setTimeout(()=>{setState(next);setCode('');if(next.verifiedPhone)setName(next.users[next.verifiedPhone]?.name||'');go(next.activePhone?state.returnTo:'name',true);},interactionMotion.successHoldMs);
+   const timer=setTimeout(()=>continueAfterPhoneVerification(next),interactionMotion.successHoldMs);
    return()=>clearTimeout(timer);
   }catch(e){setError(entryEditorialText('ДОП-012',(e as Error).message,'Неверный код. Сверьте 6 цифр с последним СМС'));}
  },[code,route,state]);
+ useEffect(()=>{
+  if(route!=='code'||!callConfirmed)return;
+  const timer=setTimeout(()=>continueAfterPhoneVerification(state),interactionMotion.successHoldMs);
+  return()=>clearTimeout(timer);
+ },[callConfirmed,route,state]);
  useEffect(()=>{
   if(route==='code'&&codeExpired&&!codeAccepted&&document.activeElement===codeInput.current){
    keyboard.hide();
    resendAction.current?.focus({preventScroll:true});
   }
  },[route,codeExpired,codeAccepted]);
- useEffect(()=>{if(route==='code'&&!state.request)go('phone',true);if(['edit','traveler','travelers'].includes(route)&&!user)go('profile',true);if(route==='name'&&!state.verifiedPhone)go(user?state.returnTo:'phone',true);},[route,state.activePhone,state.verifiedPhone]);
+ useEffect(()=>{if(route==='code'&&!state.request&&!callConfirmed)go(state.activePhone?state.returnTo:state.verifiedPhone?'name':'phone',true);if(['edit','traveler','travelers'].includes(route)&&!user)go('profile',true);if(route==='name'&&!state.verifiedPhone)go(user?state.returnTo:'phone',true);},[route,state.activePhone,state.verifiedPhone,callConfirmed]);
  useEffect(()=>{routeRef.current=route;},[route]);useEffect(()=>{dirtyRef.current=dirty;},[dirty]);
  useEffect(()=>{if(!catalogueScene&&!memory){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{setMemory(true);}}},[state,memory]);
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>setToast(''),toastAction?.message===toast?6500:2600);return()=>clearTimeout(timer);},[toast,toastAction]);
@@ -377,7 +386,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  function finishWelcome(target='find'){if(user&&state.hotelierTourTarget){const next=state.hotelierTourTarget;setState(completeRegistrationTour);go(next,true);return;}setState(s=>({...s,onboarded:true}));if(user)go(target);else login(target);}
  function send(){
   const requestedAt=Date.now();
-  try{setState(requestCode(state,phone,requestedAt));setNow(requestedAt);setCode('');setError('');go('code');}
+  try{setState(requestCode(state,phone,requestedAt));setNow(requestedAt);setCallSheetOpen(false);setCode('');setError('');go('code');}
   catch(e){setError((e as Error).message);}
  }
  function resendCode(){
@@ -389,6 +398,40 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    codeInput.current?.focus({preventScroll:true});
    codeInput.current?.setSelectionRange(0,0);
   }catch(e){setError((e as Error).message);}
+ }
+ function startCall(){
+  const requestedAt=Date.now();
+  try{
+   setState(startDemoLoginCall(state,requestedAt));
+   setNow(requestedAt);
+   setCode('');
+   setError('');
+   setCallSheetOpen(false);
+  }catch(e){setError((e as Error).message);}
+ }
+ function returnToSms(){
+  setCallSheetOpen(false);
+  setState(current=>({...current,pendingLoginCall:undefined}));
+  setCode('');
+  setError('');
+ }
+ function receiveDemoCall(){
+  if(!pendingCall)return;
+  try{
+   const next=verifyDemoLoginCall(state,pendingCall.phone);
+   setError('');
+   setCallConfirmed(true);
+   setState(next);
+   if(isDesktop)window.dispatchEvent(new Event('keys-demo-tools-close'));
+  }catch(e){setNow(Date.now());setError((e as Error).message);}
+ }
+ function continueAfterPhoneVerification(next:State){
+  setCallConfirmed(false);
+  setCallSheetOpen(false);
+  setState(next);
+  setCode('');
+  if(next.verifiedPhone)setName(next.users[next.verifiedPhone]?.name||'');
+  go(next.activePhone?next.returnTo:'name',true);
  }
 
  function finishName(){
@@ -404,7 +447,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  function save(destination=editorReturn.current||'traveler'){const errors=validateTraveler(draft);setFormErrors(errors);if(Object.keys(errors).length)return;setState(saveTraveler(state,draft));if(!editorReturn.current)setSelected(draft.id);setDirty(false);dirtyRef.current=false;keyboard.hide();setRoute(destination);history.replaceState(null,'','#'+destination);setToast(novemberEditorialText("Т-3292", 'Данные сохранены', "Сохранили данные"));}
  function dismissChanges(){setDirty(false);dirtyRef.current=false;setSheet(null);setRoute(pendingRoute||'profile');history.replaceState(null,'','#'+(pendingRoute||'profile'));setPendingRoute(null);}
  function reset(){setLaunchVisible(true);keyboard.hide();setState(initialState());setMemory(false);setCommerce(initialCommerce());setBookingMemory(false);setFailNext(false);setDirty(false);setSheet(null);replayOnboarding(n=>n+1);setPhone('');setCode('');setName('');setSelected('primary');setRoute('welcome');history.replaceState(null,'','#welcome');}
- function back(){if(route==='ai-assistant'){go('chats');}else if(route==='terms'){go(termsReturn.current);if(termsReturn.current==='profile')setSheet('about');}else if(route==='chat-new'){go('chats');}else if(route.startsWith('hotel-chat/')){go(commerce.chatReturnTo==='chat-new'?'chat-new':'chats');}else if(isHistoryRoute(route)){go(route==='profile-history'?commerce.historyReturnTo||'profile':'profile-history');}else if(isSupportRoute(route)){go(route==='help'?commerce.helpReturnTo||'profile':supportBack(route));}else if(isSettingsRoute(route)){go(settingsBack(route));}else if(isRewardsRoute(route)){go(rewardsBack(route,commerce));}else if(route==='phone'){setState(s=>({...s,request:null,verifiedPhone:null}));go(state.hotelierOnboarding?(state.hotelierEntryVariant==='pilot'?'hotelier-pilot':'hotelier-invite'):'welcome');}else if(route==='code'){setState(s=>({...s,request:null,verifiedPhone:null}));go('phone');}else if(route==='name')go('phone');else if(route==='edit')go(editorReturn.current||editorBack.current);else if(route==='notifications'){if(commerce.notificationsReturnTo?.startsWith('hotel-chat/')){go(commerce.notificationsReturnTo);}else if(commerce.notificationsReturnTo==='trip-chat'){const b=commerce.bookings.find(b=>b.id===commerce.notificationChatBookingId&&user&&canManageBooking(commerce,user.phone,b));if(b){tripReturn.current=[...notificationChatReturn.current];setCommerce(s=>({...s,selectedBooking:b.id}));go('trip-chat');}else go('trips');}else go(['trips','find','chats','rewards','profile','profile-notifications'].includes(commerce.notificationsReturnTo||'')?commerce.notificationsReturnTo!:'trips');}else if(route==='hotelier-share')go(hotelierShareReturn);else if(['hotelier','hotelier-offer'].includes(route))exitHotelier();else if(route==='hotelier-invite'){return;}else if(route==='price-watches')go('profile');else if(route==='traveler')go(travelerBack.current);else if(route==='travelers')go('profile');else go('trips');}
+ function back(){if(route==='ai-assistant'){go('chats');}else if(route==='terms'){go(termsReturn.current);if(termsReturn.current==='profile')setSheet('about');}else if(route==='chat-new'){go('chats');}else if(route.startsWith('hotel-chat/')){go(commerce.chatReturnTo==='chat-new'?'chat-new':'chats');}else if(isHistoryRoute(route)){go(route==='profile-history'?commerce.historyReturnTo||'profile':'profile-history');}else if(isSupportRoute(route)){go(route==='help'?commerce.helpReturnTo||'profile':supportBack(route));}else if(isSettingsRoute(route)){go(settingsBack(route));}else if(isRewardsRoute(route)){go(rewardsBack(route,commerce));}else if(route==='phone'){setState(s=>({...s,request:null,verifiedPhone:null}));go(state.hotelierOnboarding?(state.hotelierEntryVariant==='pilot'?'hotelier-pilot':'hotelier-invite'):'welcome');}else if(route==='code'){if(callConfirmed)continueAfterPhoneVerification(state);else if(pendingCall)returnToSms();else{setState(s=>({...s,request:null,verifiedPhone:null}));go('phone');}}else if(route==='name')go('phone');else if(route==='edit')go(editorReturn.current||editorBack.current);else if(route==='notifications'){if(commerce.notificationsReturnTo?.startsWith('hotel-chat/')){go(commerce.notificationsReturnTo);}else if(commerce.notificationsReturnTo==='trip-chat'){const b=commerce.bookings.find(b=>b.id===commerce.notificationChatBookingId&&user&&canManageBooking(commerce,user.phone,b));if(b){tripReturn.current=[...notificationChatReturn.current];setCommerce(s=>({...s,selectedBooking:b.id}));go('trip-chat');}else go('trips');}else go(['trips','find','chats','rewards','profile','profile-notifications'].includes(commerce.notificationsReturnTo||'')?commerce.notificationsReturnTo!:'trips');}else if(route==='hotelier-share')go(hotelierShareReturn);else if(['hotelier','hotelier-offer'].includes(route))exitHotelier();else if(route==='hotelier-invite'){return;}else if(route==='price-watches')go('profile');else if(route==='traveler')go(travelerBack.current);else if(route==='travelers')go('profile');else go('trips');}
  const isResults=['results','results-map'].includes(route);
  const tabRoute=route==='wish-search'?(commerce.wishSearchReturnTo||'find'):route==='preferences'?'trips':route==='results'?'find':route;
  const isTab=route!=='results'&&tabs.some(t=>t[0]===tabRoute),isAuth=['phone','code','name'].includes(route);
@@ -419,6 +462,24 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  }else if(route==='phone'){
   body=<form className="auth-content auth-step" onSubmit={e=>{e.preventDefault();send();}} id="phone-form"><h1>{state.hotelierOnboarding?editorialText('ОТ-013',<>У каждой поездки<br/>свой характер</>,'Вход в «Ключи»'):<>У каждой поездки<br/>свой характер</>}</h1><div className="login-art-source" role="img" aria-label="Карточка отеля у моря на орбите" dangerouslySetInnerHTML={{__html:loginArt}}/><p className="auth-caption">{state.hotelierOnboarding&&state.returnTo==='hotelier'?editorialText('ОТ-014','Подберём отель под ваши планы','После входа подтвердите статус отельера, чтобы открыть Friendly Rate.'):entryEditorialText("ДОП-008", "Подберём отель под ваши планы", "Подберём, где остановиться")}</p><PhoneField label={entryEditorialText('ДОП-009','Номер телефона','Телефон')} value={phone} onValueChange={value=>{setPhone(value);setError('');}} error={error}/></form>;
   footer=<><Button type="submit" form="phone-form">Получить код</Button><p className="terms">Продолжая, вы принимаете <a href="#terms" onPointerDown={e=>e.preventDefault()} onClick={e=>{e.preventDefault();termsReturn.current='phone';setTermsDocument('agreement');go('terms');}}>условия</a> сервиса</p></>;
+ }else if(route==='code'&&callConfirmed){
+  body=<section className="auth-content auth-step auth-call-status" role="status">
+   <span className="auth-call-success-icon" aria-hidden="true"><Icon name="check" size={28} inheritColor/></span>
+   <h1>Номер подтверждён</h1>
+   <p>Продолжаем вход…</p>
+  </section>;
+ }else if(route==='code'&&pendingCall){
+  body=<section className="auth-content auth-step auth-call-status">
+   <h1>{callSeconds?'Ждём звонок':'Время ожидания истекло'}</h1>
+   {callSeconds>0?<><p>Позвоните с номера <strong>{displayPhone(pendingCall.phone)}</strong>. Продолжим вход, когда звонок поступит.</p>
+    <div className="auth-call-deadline"><span>Осталось времени</span><strong role="timer" aria-label="Осталось времени">{Math.floor(callSeconds/60)}:{String(callSeconds%60).padStart(2,'0')}</strong></div>
+   </>:<p>Можно позвонить ещё раз или вернуться к СМС.</p>}
+   {error&&callSeconds>0&&<p className="field-error" role="alert">{error}</p>}
+   <div className="auth-call-actions">
+    {callSeconds===0&&<Button onClick={startCall}>Позвонить ещё раз</Button>}
+    <Button variant="ghost" onClick={returnToSms}>Вернуться к СМС</Button>
+   </div>
+  </section>;
  }else if(route==='code'){
   const wait=Math.max(0,Math.ceil(((state.request?.resendAt||0)-now)/1000));
   const resent=!codeExpired&&!!state.request&&state.request.issuedAt===lastResendAt;
@@ -433,11 +494,16 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    {!codeAccepted&&<div className="sms-code-resend">
     <div role="status" aria-atomic="true">
      {resent&&<p className="sms-code-resent">Новый код отправлен</p>}
-     {!wait&&!codeExpired&&state.request&&<span className="sms-code-availability">Можно отправить код снова</span>}
+     {!wait&&!codeExpired&&state.request&&<span className="sms-code-availability">Можно запросить СМС снова или войти по звонку</span>}
     </div>
     {wait>0
      ?<p className="sms-code-wait">{edited?'Повторная отправка через':'Отправить код снова через'} <strong>0:{String(wait).padStart(2,'0')}</strong></p>
-     :<button ref={resendAction} type="button" className="text-action" onClick={resendCode}>{codeExpired?'Запросить новый код':'Отправить код снова'}</button>}
+     :<div className="sms-code-actions">
+      <button ref={resendAction} type="button" className="text-action" onClick={resendCode}>{codeExpired?'Запросить новый код':'Отправить код снова'}</button>
+      <div className="sms-code-call-option">
+       <Button type="button" variant="secondary" aria-haspopup="dialog" onClick={()=>{keyboard.hide();setCallSheetOpen(true);}}><Icon name="phone" size={20} inheritColor/>Войти по звонку</Button>
+      </div>
+     </div>}
    </div>}
   </form>;
   footer=null;
@@ -491,6 +557,12 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const pageNotice=(memory||bookingMemory||offline)&&<div className="storage-banner" role="status">{offline?editorialText("РШ-351", "Нет подключения к сети. Сохранённые данные доступны.", "Нет интернета. Сохранённые данные доступны"):editorialText("РШ-352", "Данные хранятся только до закрытия страницы.", "Не храним данные после закрытия экрана")}</div>;
  const screenContent=<MobileScroll key={route==='wish-search'?route+'-'+preference.stage:isResults?'results':route==='trips'?['trips',demoBooking?.id,demoBooking?.stay?.status||'upcoming'].join(':'):route} className={'keys-scroll '+(isResults?'results-scroll':'')}>{pageHeader}{pageNotice}<main data-page-route={route} className={`keys-content ${isAuth?'auth-main':''} ${route==='welcome'?'onboard-main':''} ${isResults?'results-main':''}`} style={{minHeight:route==='hotelier-invite'?`calc(${insets.availableHeight}px - var(--device-safe-area-top,54px))`:(isHotelierEntry||route==='hotelier-share')?`calc(${insets.availableHeight}px - var(--device-safe-area-top,54px) - 58px)`:Math.max(0,insets.availableHeight-112),paddingBottom:route==='preferences'&&preference.stage!=='results'?260:footer?150:isTab?120:'var(--keys-content-bottom-padding, 32px)'}}>{body}{error&&['find','results','preferences','wish-search'].includes(route)&&<p className="field-error" role="alert">{error}</p>}</main></MobileScroll>;
  const sheetTitles:Record<string,string>={'dates':'Даты поездки','guests':'Кто едет','cancel-booking':'Отменить бронь?','key-info':'Ключ от номера',city:'Куда поедем?','search-empty':'Отели для вашей поездки',preferences:'Ваши пожелания',points:'Как работают баллы',friendly:'Friendly Rate',about:'О приложении',logout:'Выйти из профиля?',delete:'Удалить путешественника?',discard:'Сохранить изменения?','reset-services':'Сбросить все услуги?',reset:'Сбросить демонстрацию?',kit:'Пример шторки'};
+ const callCanConnect=!!pendingCall&&callSeconds>0;
+ const demoCallControls=route==='code'&&state.request&&<details className="demo-call-controls" open={callCanConnect}>
+  <summary>Вход по звонку</summary>
+  <small>Демо-номер для звонка: +7 000 000-00-00</small>
+  {callCanConnect&&<button type="button" onClick={receiveDemoCall}>Имитировать дозвон</button>}
+ </details>;
  const demoEntryControls=<>{accessLocked&&user?.demoDeviceAccess&&<button className="demo-return" onClick={()=>{entryRun.current++;setEntryBusy(false);setAccessLocked(false);setLaunchVisible(false);go(isDesktop?'find':'trips',true);}}>Вернуться в прототип</button>}<details className="demo-entry-controls"><summary>Вход и регистрация</summary><div className="demo-entry-options"><button onClick={()=>startEntryDemo('new')}>Новый гость</button><button onClick={()=>startEntryDemo('hotelier')}>Новый отельер</button><button onClick={()=>startEntryDemo('hotelier-pilot')}>Онбординг для отельера (Эд, Юра)</button><button onClick={()=>startEntryDemo('returning')}>Вход отельера</button><button onClick={()=>startEntryDemo('returning-guest')}>Вход гостя</button><button disabled={entryBusy} onClick={()=>void startDeviceEntry('pin')}>По PIN-коду</button><button disabled={entryBusy} onClick={()=>void startDeviceEntry('biometric')}>По биометрии</button></div><small>СМС: 123456 · PIN: 1234</small><BiometricDemoControls value={biometricOutcome} onChange={setBiometricOutcome}/></details></>;
  if(launchVisible&&!(accessLocked&&user&&profileSettings(user).biometric))return <div className="keys-app"><LaunchSplash key={accessRun} preview={catalogueScene?.id==='launch'} onDone={()=>catalogueScene?.id==='launch'?setAccessRun(v=>v+1):setLaunchVisible(false)}/></div>;
  if(accessLocked&&user)return <DeviceUnlock key={user.phone+accessRun} entryControls={demoEntryControls} state={state} setState={setState} user={user} outcome={biometricOutcome} onOutcome={setBiometricOutcome} onRecovery={recoverAccess} onUnlocked={()=>{if(catalogueScene?.device==='biometric')return;setLaunchVisible(false);setAccessLocked(false);}}/>;
@@ -514,6 +586,15 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    backLabel="Пропустить настройку стиля"
   />}
   {isDesktop&&user&&<AddBookingSheet commerce={commerce} setCommerce={setCommerce} owner={user.phone} open={addingBooking} onClose={()=>setAddingBooking(false)} onAdded={()=>{if(route!=='trips')go('trips');setToast('Бронь добавлена');}}/>}
+  <BottomSheet open={route==='code'&&callSheetOpen&&!!state.request&&!codeAccepted} title="Вход по звонку" snap={.54} onOpenChange={setCallSheetOpen}>
+   {state.request&&<div className="sheet-body">
+    <p>Позвоните с номера <strong>{displayPhone(state.request.phone)}</strong>. Вход подтвердится автоматически.</p>
+    <DialogActions>
+     <Button onClick={startCall}><Icon name="phone" size={20} inheritColor/>Позвонить</Button>
+     <Button variant="ghost" onClick={()=>setCallSheetOpen(false)}>Вернуться к СМС</Button>
+    </DialogActions>
+   </div>}
+  </BottomSheet>
   {user&&<HotelierInfoSheet open={hotelierInfo&&commerce.accounts[user.phone]?.hotelierStatus==='approved'} onClose={()=>setHotelierInfo(false)} onHotels={()=>{setHotelierInfo(false);openCollection('friendly');}} inviter={commerce.hotelierInviters?.[user.phone]}/>}
   {currentBooking&&user&&<BookingShareSheet booking={currentBooking} open={shareOpen} onClose={()=>setShareOpen(false)} commerce={commerce} setCommerce={setCommerce} actor={user.phone}/>}
   {currentBooking&&<StayWifiSheet booking={currentBooking} open={wifiOpen} onClose={()=>setWifiOpen(false)}/>}
@@ -530,5 +611,5 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
     {route==='find'&&['city','dates','guests'].includes(sheet||'')?<SearchJourney commerce={commerce} initialStep={sheet as 'city'|'dates'|'guests'} onClose={closeSheet} onApply={submitSearch}/>:sheet==='about'?<AboutApp onDocument={document=>{termsReturn.current='profile';setTermsDocument(document);closeSheet();go('terms');}} onHelp={()=>{closeSheet();setCommerce(s=>({...s,helpReturnTo:'profile'}));go('help');}}/>:sheet==='dates'?<DatePicker value={commerce.search} onSave={search=>{setCommerce(s=>({...s,search}));setError('');if(searchSequence.current){keyboard.hide();setSheet('guests');}else closeSheet();}}/>:sheet==='guests'?<GuestPicker showTripFeatures value={commerce.search} onSave={search=>{const hotelId=searchSequenceHotel.current;const next={...commerce,search};setCommerce(next);setError('');closeSheet();if(hotelId){hotelReturn.current='find';try{setCommerce(startDraft(rememberSearch(next,search),hotelId,crypto.randomUUID(),user?.phone));go('booking-flow');}catch(e){go('results');setError((e as Error).message);}}}}/>:sheet==='cancel-booking'&&currentBooking&&user?<CancellationPanel booking={currentBooking} onClose={closeSheet} onConfirm={()=>{setCommerce(cancelBooking(commerce,currentBooking.owner,currentBooking.id));closeSheet();setToast('Бронь отменена');}}/>:sheet==='city'?<DestinationSearch inSheet commerce={commerce} onSelect={selectDestination} onCancel={closeSheet}/>:sheet==='discard'?<><p>В форме есть несохранённые данные.</p><DialogActions><Button onClick={()=>{setSheet(null);save(pendingRoute||'traveler');setPendingRoute(null);}}>Сохранить</Button><Button variant="secondary" onClick={dismissChanges}>Не сохранять</Button><Button variant="ghost" onClick={closeSheet}>Продолжить редактирование</Button></DialogActions></>:sheet==='logout'?<><p>Данные гостей останутся на этом устройстве.</p><DialogActions><Button onClick={()=>{setState(s=>({...s,activePhone:null,request:null,verifiedPhone:null,returnTo:'trips'}));closeSheet();go('phone',true);}}>Выйти</Button><Button variant="ghost" onClick={closeSheet}>Остаться</Button></DialogActions></>:sheet==='delete'?<><p>Это не изменит существующие брони.</p><DialogActions><Button variant="danger" onClick={()=>{setState(deleteTraveler(state,selected));closeSheet();go(travelerBack.current);}}>Удалить</Button><Button variant="ghost" onClick={closeSheet}>Отмена</Button></DialogActions></>:sheet==='reset-services'?<><p>Удалятся заказы услуг и их история во всех поездках. Брони, проживание и услуги, включённые при бронировании, сохранятся.</p><DialogActions><Button variant="danger" onClick={()=>{setCommerce(resetDemoServices);setServiceOrderId(null);setEarlyOpen(false);setServicePayNow(false);setFailNext(false);closeSheet();if(user)go('trips',true);setToast('Все заказы услуг сброшены');}}>Сбросить услуги</Button><Button variant="secondary" onClick={closeSheet}>Отмена</Button></DialogActions></>:sheet==='reset'?<><p>Будут удалены только локальные демонстрационные профили и настройки этого прототипа.</p><DialogActions><Button variant="danger" onClick={reset}>Сбросить</Button><Button variant="ghost" onClick={closeSheet}>Отмена</Button></DialogActions></>:<><p>{({'key-info':'После фактического заселения отель выдаст доступ к номеру. До заезда цифрового ключа нет.',points:'Баллы отеля и «Ключей» — два отдельных баланса. На оплате можно списать максимум доступных баллов в пределах 100% проживания и услуг или не списывать их.',friendly:'Этот тариф доступен только подтверждённым отельерам. Можно выбрать другой тариф. Программа отеля с Friendly Rate не совмещается, а баллы «Ключей» доступны.',favorites:'Здесь появятся отели, которые вы сохраните.',notifications:'Новых уведомлений пока нет.',preferences:'Пожелания помогут найти подходящий отель: тишина, расположение и привычный отдых.', 'search-empty':`Ваш выбор: ${city}. Список предложений ещё не загружен.`,kit:'Шторка закрывается кнопкой, клавишей Escape или жестом вниз.'} as Record<string,string>)[sheet||'']}</p><Button dismissOnly variant="secondary" onClick={closeSheet}>Понятно</Button></>}
    </div>
   </BottomSheet>
- </div>{createPortal(<DemoTools desktop={isDesktop} primaryControls={<> {demoEntryControls}<TripScenarioControls commerce={commerce} owner={user?.phone||null} onSelect={showTripScenario} onRestore={()=>showTripScenario(null)}/> </>}><HotelierDemoControls commerce={commerce} setCommerce={setCommerce} owner={user?.phone} onOpen={()=>{setState(s=>({...s,hotelierReturnTo:'trips'}));go('hotelier');}} onOffer={()=>{setState(s=>({...s,hotelierReturnTo:'trips'}));go('hotelier');}}/>{!november&&user&&<NotificationDemoControls commerce={commerce} setCommerce={setCommerce} owner={user.phone} onPreview={setPushPreview}/>}<details className="mobile-review-examples"><summary>Примеры бронирования</summary><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'booking-awaiting-payment'})+'#booking-flow'}>Ожидает оплаты · Оформление</a><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'trip-awaiting-payment'})+'#trips'}>Ожидает оплаты · Поездки</a><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'trip-cancelled'})+'#trips'}>Бронь отменена · Поездки</a><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'history-cancelled'})+'#profile-history'}>Бронь отменена · История</a>{isDesktop&&<a href="?catalogue=booking-nearby-cheaper#booking-flow">Соседние даты · дешевле</a>}<a href="?catalogue=booking-hotel-loyalty#booking-flow">Тариф с программой отеля</a>{!november&&<a href="?catalogue=find-first-style#find">Первый поиск · Ваш стиль</a>}<a href="?catalogue=trip-breakfast-paid#trips">Проживание · завтрак оплачен</a></details>{import.meta.env.BASE_URL!=='/'&&<nav className="project-links" aria-label="Материалы проекта"><a href={import.meta.env.BASE_URL+'../'}>Проект</a><a href={import.meta.env.BASE_URL+'../screens.html'}>Все экраны</a><a href={import.meta.env.BASE_URL+'../documentation.html'}>Документы</a></nav>}{route==='price-watches'&&<details><summary>Примеры цен</summary><div>{([['down','Снижение на 5 500 ₽'],['up','Рост на 5 500 ₽'],['compare','Снижение и рост рядом']] as const).map(([mode,label])=><button key={mode} aria-pressed={watchPricePreview===mode} onClick={()=>setWatchPricePreview(mode)}>{label}</button>)}{watchPricePreview&&<button onClick={()=>setWatchPricePreview(null)}>Убрать примеры цен</button>}</div></details>}{user&&['price-watches','notifications','booking-flow'].includes(route)&&<PriceEventControls commerce={commerce} setCommerce={setCommerce} owner={user.phone} onEvent={()=>{setWatchPricePreview(null);setToast('Цена обновлена');}}/>}{demoBooking&&<StayDemoControls booking={demoBooking} commerce={commerce} setCommerce={setCommerce} failNext={failKey} onFailChange={setFailKey}/>} {demoBooking&&<ProblemDemoControls booking={demoBooking} commerce={commerce} setCommerce={setCommerce}/>} {currentBooking&&<ServiceDemoControls booking={currentBooking} commerce={commerce} setCommerce={setCommerce}/>}<details><summary>Тестовые данные</summary><small>Даты: 12–19 ноября 2026.<br/>СМС: 123456 · PIN: 1234<br/>Номер брони: KEYS-2026.{november&&<> Код из ваучера: 1234.</>}<br/>Данные хранятся на устройстве. Оплата, СМС, биометрия и внешние сервисы имитируются.</small></details><details><summary>Управление и сброс</summary><div className="demo-action-grid"><button onClick={()=>go('kit')}>UI kit</button><button onClick={()=>openSheet('reset')}>Сбросить</button><button disabled={!commerce.bookings.some(b=>b.serviceRequests?.length)} onClick={()=>{setServiceOrderId(null);setEarlyOpen(false);if(route==='trip-breakfast')go('trips',true);openSheet('reset-services');}}>Сбросить все услуги</button>{(['booking-flow','booking-record'].includes(route)||route.startsWith('trip-')||!!serviceOrderId)&&<button onClick={()=>setFailNext(v=>!v)}>{failNext?'Следующая оплата: отказ':'Следующая оплата: успех'}</button>}{route==='code'&&<button onClick={()=>setState(s=>({...s,request:s.request?{...s.request,expiresAt:Date.now()-1,resendAt:Date.now()-1}:null}))}>Истечь код</button>}</div></details></DemoTools>,document.body)}<MapAppChooser hotelId={routeHotelId} onClose={()=>setRouteHotelId(null)}/></FavoriteSavingProvider>;
+ </div>{createPortal(<DemoTools desktop={isDesktop} primaryControls={<>{demoEntryControls}{demoCallControls}<TripScenarioControls commerce={commerce} owner={user?.phone||null} onSelect={showTripScenario} onRestore={()=>showTripScenario(null)}/> </>}><HotelierDemoControls commerce={commerce} setCommerce={setCommerce} owner={user?.phone} onOpen={()=>{setState(s=>({...s,hotelierReturnTo:'trips'}));go('hotelier');}} onOffer={()=>{setState(s=>({...s,hotelierReturnTo:'trips'}));go('hotelier');}}/>{!november&&user&&<NotificationDemoControls commerce={commerce} setCommerce={setCommerce} owner={user.phone} onPreview={setPushPreview}/>}<details className="mobile-review-examples"><summary>Примеры бронирования</summary><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'booking-awaiting-payment'})+'#booking-flow'}>Ожидает оплаты · Оформление</a><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'trip-awaiting-payment'})+'#trips'}>Ожидает оплаты · Поездки</a><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'trip-cancelled'})+'#trips'}>Бронь отменена · Поездки</a><a href={'?'+new URLSearchParams({...Object.fromEntries(new URLSearchParams(location.search)),catalogue:'history-cancelled'})+'#profile-history'}>Бронь отменена · История</a>{isDesktop&&<a href="?catalogue=booking-nearby-cheaper#booking-flow">Соседние даты · дешевле</a>}<a href="?catalogue=booking-hotel-loyalty#booking-flow">Тариф с программой отеля</a>{!november&&<a href="?catalogue=find-first-style#find">Первый поиск · Ваш стиль</a>}<a href="?catalogue=trip-breakfast-paid#trips">Проживание · завтрак оплачен</a></details>{import.meta.env.BASE_URL!=='/'&&<nav className="project-links" aria-label="Материалы проекта"><a href={import.meta.env.BASE_URL+'../'}>Проект</a><a href={import.meta.env.BASE_URL+'../screens.html'}>Все экраны</a><a href={import.meta.env.BASE_URL+'../documentation.html'}>Документы</a></nav>}{route==='price-watches'&&<details><summary>Примеры цен</summary><div>{([['down','Снижение на 5 500 ₽'],['up','Рост на 5 500 ₽'],['compare','Снижение и рост рядом']] as const).map(([mode,label])=><button key={mode} aria-pressed={watchPricePreview===mode} onClick={()=>setWatchPricePreview(mode)}>{label}</button>)}{watchPricePreview&&<button onClick={()=>setWatchPricePreview(null)}>Убрать примеры цен</button>}</div></details>}{user&&['price-watches','notifications','booking-flow'].includes(route)&&<PriceEventControls commerce={commerce} setCommerce={setCommerce} owner={user.phone} onEvent={()=>{setWatchPricePreview(null);setToast('Цена обновлена');}}/>}{demoBooking&&<StayDemoControls booking={demoBooking} commerce={commerce} setCommerce={setCommerce} failNext={failKey} onFailChange={setFailKey}/>} {demoBooking&&<ProblemDemoControls booking={demoBooking} commerce={commerce} setCommerce={setCommerce}/>} {currentBooking&&<ServiceDemoControls booking={currentBooking} commerce={commerce} setCommerce={setCommerce}/>}<details><summary>Тестовые данные</summary><small>Даты: 12–19 ноября 2026.<br/>СМС: 123456 · PIN: 1234<br/>Номер брони: KEYS-2026.{november&&<> Код из ваучера: 1234.</>}<br/>Данные хранятся на устройстве. Оплата, СМС, биометрия и внешние сервисы имитируются.</small></details><details><summary>Управление и сброс</summary><div className="demo-action-grid"><button onClick={()=>go('kit')}>UI kit</button><button onClick={()=>openSheet('reset')}>Сбросить</button><button disabled={!commerce.bookings.some(b=>b.serviceRequests?.length)} onClick={()=>{setServiceOrderId(null);setEarlyOpen(false);if(route==='trip-breakfast')go('trips',true);openSheet('reset-services');}}>Сбросить все услуги</button>{(['booking-flow','booking-record'].includes(route)||route.startsWith('trip-')||!!serviceOrderId)&&<button onClick={()=>setFailNext(v=>!v)}>{failNext?'Следующая оплата: отказ':'Следующая оплата: успех'}</button>}{route==='code'&&<button onClick={()=>setState(s=>({...s,request:s.request?{...s.request,expiresAt:Date.now()-1,resendAt:Date.now()-1}:null}))}>Истечь код</button>}</div></details></DemoTools>,document.body)}<MapAppChooser hotelId={routeHotelId} onClose={()=>setRouteHotelId(null)}/></FavoriteSavingProvider>;
 }

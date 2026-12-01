@@ -37,6 +37,7 @@
 /* Entry flows use form-width actions; compact desktop actions apply elsewhere. */
 .desktop-app.auth-screen .app-footer > .k-button,
 .desktop-app.auth-screen .auth-content > .k-button,
+.desktop-app.auth-screen .sms-code-call-option > .k-button,
 .desktop-app .onboarding-footer > .k-button,
 .desktop-app .onboarding-secondary > .k-button,
 .desktop-app .hotelier-actions > .k-button,

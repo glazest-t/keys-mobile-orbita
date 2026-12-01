@@ -1,11 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,normalizePhone,requestCode,verifyCode,completeName,validName,decodeState,blankTraveler,saveTraveler,deleteTraveler,validateTraveler} from '../src/state.ts';
+import {initialState,normalizePhone,requestCode,verifyCode,startDemoLoginCall,pendingDemoLoginCall,verifyDemoLoginCall,completeName,validName,decodeState,blankTraveler,saveTraveler,deleteTraveler,validateTraveler} from '../src/state.ts';
 const phone='9990000000';
 function loggedIn(){return completeName(verifyCode(requestCode(initialState(),phone,1000),'123456',2000),'Анна');}
 test('Российский номер нормализуется из локального, +7 и 8',()=>{for(const raw of [phone,'+7 (999) 000-00-00','8 999 000-00-00'])assert.equal(normalizePhone(raw),'+79990000000');for(const raw of ['','999','+19990000000'])assert.equal(normalizePhone(raw),null);});
 test('Неполный номер не создаёт запрос',()=>assert.throws(()=>requestCode(initialState(),'123'),/10 цифр/));
 test('Повтор ограничен 30 секундами, срок кода — 5 минут',()=>{const s=requestCode(initialState(),phone,1000);assert.throws(()=>requestCode(s,phone,30999),/Подождите/);assert.equal(requestCode(s,phone,31000).request.issuedAt,31000);assert.throws(()=>verifyCode(s,'123456',301000),/истёк/);});
+test('Исходящий звонок подтверждает тот же номер после таймера без ввода кода',()=>{
+ const sms=requestCode({...loggedIn(),activePhone:null,returnTo:'find'},phone,1000);
+ assert.throws(()=>startDemoLoginCall(sms,30999),/Дождитесь/);
+ const waiting=startDemoLoginCall(sms,31000),call=pendingDemoLoginCall(waiting);
+ assert.equal(call.phone,sms.request.phone);
+ assert.equal(call.expiresAt,331000);
+ assert.equal(startDemoLoginCall(waiting,32000),waiting);
+ assert.deepEqual(pendingDemoLoginCall(decodeState(JSON.stringify(waiting))),call);
+ assert.throws(()=>verifyDemoLoginCall(waiting,'9990000001',32000),/Позвоните с номера/);
+ assert.throws(()=>verifyDemoLoginCall(waiting,phone,331000),/устарел/);
+ const signedIn=verifyDemoLoginCall(waiting,phone,32000);
+ assert.equal(signedIn.activePhone,call.phone);
+ assert.equal(signedIn.returnTo,'find');
+ assert.equal(signedIn.request,null);
+ assert.equal(pendingDemoLoginCall(signedIn),undefined);
+ const retry=startDemoLoginCall(waiting,331000);
+ assert.equal(pendingDemoLoginCall(retry).expiresAt,631000);
+ const newSms=requestCode(waiting,phone,32000);
+ assert.throws(()=>verifyDemoLoginCall(newSms,phone,33000),/устарел/);
+ assert.equal(verifyCode(newSms,'123456',33000).activePhone,signedIn.activePhone);
+});
+test('Вход по звонку продолжает регистрацию нового гостя и поддерживает истёкший СМС-код',()=>{
+ const state=requestCode(initialState(),phone,1000);
+ const waiting=startDemoLoginCall(state,301001);
+ const verified=verifyDemoLoginCall(waiting,phone,302000);
+ assert.equal(verified.verifiedPhone,'+79990000000');
+ assert.equal(verified.activePhone,null);
+ assert.equal(completeName(verified,'Анна').activePhone,'+79990000000');
+});
+test('Устаревший запрос входящего демо-звонка сбрасывается, обычный СМС-запрос сохраняется',()=>{
+ const state=requestCode(initialState(),phone,1000);
+ const oldCall={...state,request:{...state.request,delivery:'call'}};
+ assert.equal(decodeState(JSON.stringify(oldCall)).request,null);
+ assert.equal(verifyCode(decodeState(JSON.stringify(state)),'123456',2000).verifiedPhone,'+79990000000');
+});
 test('Неверный код не создаёт сессию и не меняет исходные данные',()=>{const s=requestCode(initialState(),phone,1000);assert.throws(()=>verifyCode(s,'000000',2000),/не подходит/);assert.equal(s.activePhone,null);assert.ok(s.request);});
 test('Смена номера отменяет подтверждение прежнего',()=>{const s=verifyCode(requestCode(initialState(),phone,1000),'123456',2000);const next=requestCode(s,'9990000001',3000);assert.equal(next.verifiedPhone,null);assert.equal(next.request.phone,'+79990000001');});
 test('Новый гость создаётся только после кода и допустимого имени',()=>{assert.throws(()=>completeName(initialState(),'Анна'),/подтвердите/);const s=loggedIn();assert.equal(s.users[s.activePhone].name,'Анна');assert.equal(s.users[s.activePhone].travelers[0].primary,true);assert.equal(s.verifiedPhone,null);assert.equal(s.request,null);});
