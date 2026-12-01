@@ -7,6 +7,8 @@ test('a guest sees the call countdown before confirmation and continues without 
  const call=page.getByRole('dialog',{name:'Вход по звонку',exact:true});
  await fallback.click();
  await expect(call.getByText('Демо-номер для звонка',{exact:false})).toHaveCount(0);
+ await expect(call.getByText('Номер для звонка',{exact:true})).toBeVisible();
+ await expect(call.getByText('+7 000 000-00-00',{exact:true})).toBeVisible();
  await expect(call.getByText(/Позвоните с номера \+7 999 000-00-01/)).toBeVisible();
 
  await call.getByRole('button',{name:'Вернуться к СМС',exact:true}).click();
@@ -20,7 +22,7 @@ test('a guest sees the call countdown before confirmation and continues without 
  await expect(page.getByRole('timer')).toHaveText(/^(5:00|4:[0-5]\d)$/);
  await expect(page.getByRole('textbox')).toHaveCount(0);
  const product=page.locator('.auth-call-status');
- await expect(product.getByText('+7 000 000-00-00',{exact:false})).toHaveCount(0);
+ await expect(product.getByText('+7 000 000-00-00',{exact:true})).toBeVisible();
  await expect(product.getByRole('button',{name:'Имитировать дозвон',exact:true})).toHaveCount(0);
 
  await page.getByRole('button',{name:'Открыть настройки прототипа',exact:true}).click();
@@ -35,6 +37,7 @@ test('a guest sees the call countdown before confirmation and continues without 
 test('the call timeout offers a new five-minute wait or a return to SMS',async({page})=>{
  await page.goto('/?catalogue=call-timeout&variant=november&text=edited#code');
  await expect(page.getByRole('heading',{name:'Время ожидания истекло',exact:true})).toBeVisible();
+ await expect(page.locator('.auth-call-status').getByText('+7 000 000-00-00',{exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Имитировать дозвон',exact:true})).toHaveCount(0);
  await page.getByRole('button',{name:'Позвонить ещё раз',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Ждём звонок',exact:true})).toBeVisible();

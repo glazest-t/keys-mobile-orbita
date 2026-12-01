@@ -115,6 +115,18 @@ import {TabContent,Toast,ExpandingMap,interactionMotion,useAppViewportGuard} fro
 import {Onboarding} from './onboarding/Onboarding';
 import {HotelierPilot} from './onboarding/HotelierPilot';
 import {LaunchSplash} from './onboarding/LaunchSplash';
+const demoLoginCallNumber='+7 000 000-00-00';
+
+function LoginCallNumbers({caller}:{caller:string}){
+ return <div className="auth-call-numbers">
+  <dl className="auth-call-number">
+   <dt>Номер для звонка</dt>
+   <dd>{demoLoginCallNumber}</dd>
+  </dl>
+  <p><span>Позвоните с номера</span>{' '}<strong>{displayPhone(caller)}</strong></p>
+ </div>;
+}
+
 const tabs=[['trips','Поездки','nav-trips'],['find','Найти','nav-search'],['chats','Чаты','nav-chats'],['rewards','Выгоды','nav-rewards']];
 const titles:Record<string,string>={terms:'Условия сервиса','hotelier-share':'Пригласить друзей','hotelier-offer':'Для отельеров','hotelier':'Для отельеров','hotelier-invite':'Для отельеров',trips:'Поездки',get find(){return entryEditorialText('ДОП-016','Куда поедем?','Куда едем')},chats:'Чаты',rewards:'Выгоды',profile:'Профиль','price-watches':isDesktop?'Следим за ценами':'',notifications:'',travelers:'Путешественники',traveler:'Данные гостя',edit:'Данные гостя',kit:'UI kit',results:'Отели', 'booking-flow':'Бронирование','booking-record':'Детали поездки'};
 const validRoutes=['hotelier-pilot','ai-assistant',...Object.keys(settingsTitles),'profile-style','wish-search','favorites','favorite-list','favorite-map','preferences','trip-nearby','trip-review','trip-problem','shared-booking','trip-bill','search-params','trip-breakfast','trip-guide','trip-services','trip-chat','trip-route','results-map','destination','search-dates','swipe','welcome','phone','code','name',...Object.keys(titles)];
@@ -471,7 +483,8 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  }else if(route==='code'&&pendingCall){
   body=<section className="auth-content auth-step auth-call-status">
    <h1>{callSeconds?'Ждём звонок':'Время ожидания истекло'}</h1>
-   {callSeconds>0?<><p>Позвоните с номера <strong>{displayPhone(pendingCall.phone)}</strong>. Продолжим вход, когда звонок поступит.</p>
+   <LoginCallNumbers caller={pendingCall.phone}/>
+   {callSeconds>0?<><p>Продолжим вход, когда звонок поступит.</p>
     <div className="auth-call-deadline"><span>Осталось времени</span><strong role="timer" aria-label="Осталось времени">{Math.floor(callSeconds/60)}:{String(callSeconds%60).padStart(2,'0')}</strong></div>
    </>:<p>Можно позвонить ещё раз или вернуться к СМС.</p>}
    {error&&callSeconds>0&&<p className="field-error" role="alert">{error}</p>}
@@ -560,7 +573,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const callCanConnect=!!pendingCall&&callSeconds>0;
  const demoCallControls=route==='code'&&state.request&&<details className="demo-call-controls" open={callCanConnect}>
   <summary>Вход по звонку</summary>
-  <small>Демо-номер для звонка: +7 000 000-00-00</small>
+  <small>Демо-номер для звонка: {demoLoginCallNumber}</small>
   {callCanConnect&&<button type="button" onClick={receiveDemoCall}>Имитировать дозвон</button>}
  </details>;
  const demoEntryControls=<>{accessLocked&&user?.demoDeviceAccess&&<button className="demo-return" onClick={()=>{entryRun.current++;setEntryBusy(false);setAccessLocked(false);setLaunchVisible(false);go(isDesktop?'find':'trips',true);}}>Вернуться в прототип</button>}<details className="demo-entry-controls"><summary>Вход и регистрация</summary><div className="demo-entry-options"><button onClick={()=>startEntryDemo('new')}>Новый гость</button><button onClick={()=>startEntryDemo('hotelier')}>Новый отельер</button><button onClick={()=>startEntryDemo('hotelier-pilot')}>Онбординг для отельера (Эд, Юра)</button><button onClick={()=>startEntryDemo('returning')}>Вход отельера</button><button onClick={()=>startEntryDemo('returning-guest')}>Вход гостя</button><button disabled={entryBusy} onClick={()=>void startDeviceEntry('pin')}>По PIN-коду</button><button disabled={entryBusy} onClick={()=>void startDeviceEntry('biometric')}>По биометрии</button></div><small>СМС: 123456 · PIN: 1234</small><BiometricDemoControls value={biometricOutcome} onChange={setBiometricOutcome}/></details></>;
@@ -586,9 +599,10 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    backLabel="Пропустить настройку стиля"
   />}
   {isDesktop&&user&&<AddBookingSheet commerce={commerce} setCommerce={setCommerce} owner={user.phone} open={addingBooking} onClose={()=>setAddingBooking(false)} onAdded={()=>{if(route!=='trips')go('trips');setToast('Бронь добавлена');}}/>}
-  <BottomSheet open={route==='code'&&callSheetOpen&&!!state.request&&!codeAccepted} title="Вход по звонку" snap={.54} onOpenChange={setCallSheetOpen}>
-   {state.request&&<div className="sheet-body">
-    <p>Позвоните с номера <strong>{displayPhone(state.request.phone)}</strong>. Вход подтвердится автоматически.</p>
+  <BottomSheet open={route==='code'&&callSheetOpen&&!!state.request&&!codeAccepted} title="Вход по звонку" snap={.62} onOpenChange={setCallSheetOpen}>
+   {state.request&&<div className="sheet-body auth-call-sheet">
+    <LoginCallNumbers caller={state.request.phone}/>
+    <p>Вход подтвердится автоматически.</p>
     <DialogActions>
      <Button onClick={startCall}><Icon name="phone" size={20} inheritColor/>Позвонить</Button>
      <Button variant="ghost" onClick={()=>setCallSheetOpen(false)}>Вернуться к СМС</Button>

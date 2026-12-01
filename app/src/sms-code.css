@@ -58,6 +58,35 @@
 .sms-code-call-option{width:100%;padding-top:16px;border-top:1px solid var(--k-border-subtle)}
 .sms-code-call-option>.k-button.secondary{border:1px solid color-mix(in srgb,var(--theme-link,var(--k-action-primary)) 24%,var(--k-border-subtle))}
 .auth-call-status{gap:16px}
+.auth-call-numbers{display:grid;gap:8px}
+.auth-call-number{display:grid;gap:2px;margin:0;padding:12px 16px;border-radius:14px;background:var(--k-action-tint)}
+.auth-call-number dt{color:var(--k-text-secondary);font:500 14px/20px var(--k-font-text)}
+.auth-call-number dd{margin:0;color:var(--k-text-primary);font:600 24px/32px var(--k-font-text);font-variant-numeric:tabular-nums;white-space:nowrap;user-select:text}
+.auth-call-numbers p{margin:0;color:var(--k-text-secondary);font:400 14px/20px var(--k-font-text)}
+.auth-call-numbers p strong{color:var(--k-text-primary);font-weight:600;white-space:nowrap}
+
+.bottom-sheet:has(.auth-call-sheet) .sheet-header{padding:0 20px 16px}
+.bottom-sheet:has(.auth-call-sheet) .sheet-title{
+ color:var(--k-text-primary);
+ font:500 20px/28px var(--k-font-display);
+}
+.bottom-sheet:has(.auth-call-sheet)>.sheet-content{padding:0 20px 20px}
+.device-screen:is([data-device="iphone"],[data-native-phone]) .bottom-sheet:has(.auth-call-sheet)>.sheet-content{
+ padding-bottom:max(20px,calc(var(--device-safe-area-bottom,0px) + 4px));
+}
+.bottom-sheet .auth-call-sheet{gap:0;padding:0}
+.bottom-sheet .auth-call-sheet .auth-call-numbers{gap:12px}
+.bottom-sheet .auth-call-sheet .auth-call-number{
+ padding:0 0 12px;
+ border-bottom:1px solid var(--k-border-subtle);
+ border-radius:0;
+ background:transparent;
+}
+.bottom-sheet .auth-call-sheet .auth-call-number dd{font-size:26px;line-height:34px}
+.bottom-sheet .auth-call-sheet>p{margin:0}
+.bottom-sheet .auth-call-sheet>.k-button.primary{margin-top:16px}
+.bottom-sheet .auth-call-sheet>.k-button.ghost{margin-top:4px}
+
 .auth-call-deadline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-block:1px solid var(--k-border-subtle)}
 .auth-call-deadline>span{color:var(--k-text-secondary);font:400 14px/20px var(--k-font-text)}
 .auth-call-deadline>strong{color:var(--k-text-primary);font:600 22px/28px var(--k-font-text);font-variant-numeric:tabular-nums;white-space:nowrap}
