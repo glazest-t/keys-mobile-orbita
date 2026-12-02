@@ -4,10 +4,10 @@
  gap:16px;
 }
 .find-offer-card{
- --offer-ink:light-dark(#142448,#f3f6ff);
- --offer-surface:light-dark(#e2f0ff,#253b60);
+ --offer-ink:#142448;
+ --offer-surface:#e2f0ff;
  --offer-caption-ink:color-mix(in srgb,var(--offer-ink) 76%,var(--offer-surface));
- --offer-arrow:light-dark(#fffC,#fff2);
+ --offer-arrow:#fffc;
  position:relative;
  isolation:isolate;
  display:flex;
@@ -25,18 +25,31 @@
  color:var(--offer-ink);
  text-align:left;
 }
+:where(html[data-app-theme="dark"]) .find-offer-card{
+ --offer-ink:#f3f6ff;
+ --offer-surface:#253b60;
+ --offer-arrow:#fff2;
+}
 .find-offer-card[data-offer="discount"]{
  --offer-ink:#fff;
  --offer-surface:#253ab3;
  --offer-caption-ink:#dce5ff;
 }
 .find-offer-card[data-offer="long-stay"]{
- --offer-ink:light-dark(#392638,#fff1db);
- --offer-surface:light-dark(#fff0d6,#47333b);
+ --offer-ink:#392638;
+ --offer-surface:#fff0d6;
+}
+:where(html[data-app-theme="dark"]) .find-offer-card[data-offer="long-stay"]{
+ --offer-ink:#fff1db;
+ --offer-surface:#47333b;
 }
 .find-offer-card[data-offer="seasonal"]{
- --offer-ink:light-dark(#30214f,#f4ebff);
- --offer-surface:light-dark(#eee5fc,#382d55);
+ --offer-ink:#30214f;
+ --offer-surface:#eee5fc;
+}
+:where(html[data-app-theme="dark"]) .find-offer-card[data-offer="seasonal"]{
+ --offer-ink:#f4ebff;
+ --offer-surface:#382d55;
 }
 .find-offer-copy{
  position:relative;
