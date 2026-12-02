@@ -171,27 +171,50 @@
  outline-offset:-2px;
  box-shadow:0 0 0 1px #132750;
 }
-.hotel-special-offer-symbol{
+.hotel-special-offer-glass{
  position:relative;
- display:grid;
- place-items:center;
- width:36px;
- height:34px;
  border-radius:12px;
  background:#2449bf;
  color:#fff;
  box-shadow:0 2px 5px #07143a38;
+}
+.hotel-special-offer-symbol{
  font:600 19px/1 var(--k-font-text);
 }
+.hotel-special-offer-trigger>.hotel-special-offer-symbol{
+ display:grid;
+ place-items:center;
+ width:36px;
+ height:34px;
+}
+.hotel-special-offer-label{
+ --hotel-offer-glass-density:.82;
+ position:absolute;
+ z-index:2;
+ inset-block-start:13px;
+ inset-inline-start:12px;
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr);
+ align-items:start;
+ gap:7px;
+ box-sizing:border-box;
+ width:max-content;
+ max-width:calc(100% - 68px);
+ min-height:34px;
+ padding:8px 10px;
+ font:600 13px/17px var(--k-font-text);
+ pointer-events:none;
+}
+.hotel-special-offer-label>.hotel-special-offer-symbol{font-size:17px}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
- .hotel-special-offer-symbol{
-  background-color:rgb(19 55 185 / .74);
+ .hotel-special-offer-glass{
+  background-color:rgb(19 55 185 / var(--hotel-offer-glass-density,.74));
   -webkit-backdrop-filter:blur(6px) saturate(145%);
   backdrop-filter:blur(6px) saturate(145%);
  }
 }
 @supports (mask-composite:exclude){
- .hotel-special-offer-symbol::before{
+ .hotel-special-offer-glass::before{
   content:"";
   position:absolute;
   inset:0;
@@ -204,11 +227,11 @@
  }
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
- .hotel-special-offer-symbol{transition:transform 160ms ease}
+ .hotel-special-offer-trigger>.hotel-special-offer-symbol{transition:transform 160ms ease}
  .hotel-special-offer-trigger:hover .hotel-special-offer-symbol{transform:translateY(-1px)}
 }
 @media (prefers-reduced-transparency:reduce){
- .hotel-special-offer-symbol{
+ .hotel-special-offer-glass{
   background-color:#2449bf;
   -webkit-backdrop-filter:none;
   backdrop-filter:none;
@@ -229,12 +252,13 @@
  font:500 13px/18px var(--k-font-text);
  overflow-wrap:anywhere;
 }
-.hotel-special-offer-tooltip ul{
+.hotel-special-offer-names{
  display:grid;
  gap:4px;
  margin:0;
  padding:0;
  list-style:none;
+ overflow-wrap:anywhere;
 }
 
 .hotel-photo-city{

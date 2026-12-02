@@ -1,9 +1,23 @@
 import {useEffect,useId,useRef,useState} from 'react';
+import {isDesktop} from '../desktop/surface';
 import type {SpecialOffer} from './specialOffers';
 
 type MarkerState='closed'|'hover'|'focus'|'pinned';
+type OfferProps={offers:readonly SpecialOffer[]};
 
-export function HotelSpecialOfferMarker({offers}:{offers:readonly SpecialOffer[]}){
+function OfferNames({offers}:OfferProps){
+ return <ul className="hotel-special-offer-names">{offers.map(offer=><li key={offer.id}>{offer.badgeLabel}</li>)}</ul>;
+}
+
+export function HotelSpecialOfferMarker({offers}:OfferProps){
+ if(isDesktop)return <DesktopOfferMarker offers={offers}/>;
+ return <div className="hotel-special-offer-glass hotel-special-offer-label">
+  <span className="hotel-special-offer-symbol" aria-hidden="true">%</span>
+  <OfferNames offers={offers}/>
+ </div>;
+}
+
+function DesktopOfferMarker({offers}:OfferProps){
  const [state,setState]=useState<MarkerState>('closed');
  const marker=useRef<HTMLDivElement>(null);
  const tooltipId=useId();
@@ -48,10 +62,10 @@ export function HotelSpecialOfferMarker({offers}:{offers:readonly SpecialOffer[]
    onBlur={()=>setState('closed')}
    onClick={()=>setState(current=>current==='pinned'?'closed':'pinned')}
   >
-   <span className="hotel-special-offer-symbol" aria-hidden="true">%</span>
+   <span className="hotel-special-offer-glass hotel-special-offer-symbol" aria-hidden="true">%</span>
   </button>
   <div id={tooltipId} className="hotel-special-offer-tooltip" role="tooltip" hidden={!open}>
-   <ul>{offers.map(offer=><li key={offer.id}>{offer.badgeLabel}</li>)}</ul>
+   <OfferNames offers={offers}/>
   </div>
  </div>;
 }
