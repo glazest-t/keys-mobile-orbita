@@ -4,10 +4,10 @@ export const minimumEarlyBookingDays=14;
 export const earlyBookingLabel='Раннее бронирование';
 
 export const specialOffers=[
- {id:'special-discount',art:'discount',title:'Скидки до 50%',badgeLabel:'Скидка на проживание',compactBadgeLabel:'Скидка на отель',description:'На подборку отелей',details:'От обычной цены проживания'},
- {id:'special-near-dates',art:'near-dates',title:'На ближайшие даты',badgeLabel:'Скидка на ближайшие даты',compactBadgeLabel:'Ближайшие даты',description:'Скидки на отели',details:`Заезд в ближайшие ${nearOfferDays} дней`},
- {id:'special-long-stay',art:'long-stay',title:'Длительное проживание',badgeLabel:`Скидка за проживание от ${minimumLongStayNights} ночей`,compactBadgeLabel:`От ${minimumLongStayNights} ночей`,description:`Скидки от ${minimumLongStayNights} ночей`,details:`При бронировании от ${minimumLongStayNights} ночей`},
- {id:'special-early-booking',art:'seasonal',title:earlyBookingLabel,badgeLabel:'Скидка за раннее бронирование',compactBadgeLabel:'Ранняя бронь',description:`От ${minimumEarlyBookingDays} дней до заезда`,details:`Заезд через ${minimumEarlyBookingDays} дней или позже`},
+ {id:'special-discount',art:'discount',title:'Скидки до 50%',badgeLabel:'Скидка на проживание',description:'На подборку отелей',details:'От обычной цены проживания'},
+ {id:'special-near-dates',art:'near-dates',title:'На ближайшие даты',badgeLabel:'Скидка на ближайшие даты',description:'Скидки на отели',details:`Заезд в ближайшие ${nearOfferDays} дней`},
+ {id:'special-long-stay',art:'long-stay',title:'Длительное проживание',badgeLabel:`Скидка за проживание от ${minimumLongStayNights} ночей`,description:`Скидки от ${minimumLongStayNights} ночей`,details:`При бронировании от ${minimumLongStayNights} ночей`},
+ {id:'special-early-booking',art:'seasonal',title:earlyBookingLabel,badgeLabel:'Скидка за раннее бронирование',description:`От ${minimumEarlyBookingDays} дней до заезда`,details:`Заезд через ${minimumEarlyBookingDays} дней или позже`},
 ] as const;
 export type SpecialOffer=typeof specialOffers[number];
 
