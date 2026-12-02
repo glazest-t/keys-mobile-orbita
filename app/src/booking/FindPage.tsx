@@ -1,3 +1,4 @@
+import {useMemo,type Dispatch,type ReactNode,type SetStateAction} from 'react';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {entryEditorialText} from '../entryEditorialText.ts';
 import {isDesktop} from '../desktop/surface';
@@ -10,9 +11,13 @@ import {specialOffers} from './specialOffers';
 import './special-offers.css';
 import './popular-cities.css';
 import {Carousel} from '../mobile';
-import {Button,Icon} from '../ui';
-import {catalog,formatMoney,hotelPhoto,type Commerce} from './model';
-import {publicNightlyPricesByCity} from './offers';
+import {Button,Icon,StatusBadge} from '../ui';
+import {catalog,formatMoney,hotelPhoto,initialCommerce,searchError,type Commerce,type Search} from './model';
+import {clearFilters,discoveryOffers,publicNightlyPricesByCity} from './offers';
+import {HotelResultCard} from './HotelResultCard';
+import {similarStayOffers} from './stayRecommendations';
+import {DesktopCarouselNavigation} from './DesktopCarouselNavigation';
+import {hotelVisual} from './presentation';
 import {compactDates,guestCountLabel} from './search';
 import swipeArt from './art/swipe.html?raw';
 export {compactDates} from './search';
@@ -27,17 +32,36 @@ const popularCityCards=[
  ['Владивосток','vladivostok'],
 ] as const;
 const cityPrices=publicNightlyPricesByCity();
+const topHotelRating=4.8;
+const topHotelRatingLabel=topHotelRating.toLocaleString('ru-RU');
+const topHotelRatingCriterion=`Рейтинг выше ${topHotelRatingLabel}`;
 
-export function FindPage({commerce,onEdit,onSearch,onOpen,onSwipe,onCollection}:{commerce:Commerce;onEdit:(s:string)=>void;onSearch:(s?:RecentSearch,hotelId?:string)=>void;onOpen:(id:string)=>void;onSwipe:()=>void;onCollection:(kind:string)=>void}){
+export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSwipe,onCollection,onOpenPlans}:{
+ commerce:Commerce;owner:string|null;setCommerce:Dispatch<SetStateAction<Commerce>>;
+ onEdit:(s:string)=>void;onSearch:(s?:RecentSearch,hotelId?:string)=>void;onOpen:(id:string,rateId?:string,search?:Search)=>void;
+ onSwipe:()=>void;onCollection:(kind:string)=>void;onOpenPlans:()=>void;
+}){
  const november=useNovember();
  const copy=usePrototypeText();
  const recentSeparator=copy==='edited'?' • ':' · ';
  const history=commerce.recentSearches||[];
+ const featuredHotels=useMemo(()=>{
+  const selected={...commerce.search,city:'Любой город'};
+  const search=searchError(selected)?{...initialCommerce().search,city:selected.city}:selected;
+  const preview=clearFilters({...commerce,search,searchSort:'reviews-desc'});
+  const offers=discoveryOffers(preview,owner);
+  const top=offers.filter(({h})=>hotelVisual(h.id).rating>topHotelRating)
+   .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.lodgingMinor-b.q.lodgingMinor)
+   .slice(0,8);
+  const similar=similarStayOffers(commerce,owner,offers,new Set(top.map(({h})=>h.id)));
+  return {search,top,similar};
+ },[commerce,owner]);
  const offerCards=specialOffers.map(offer=><button type="button" className="find-offer-card" key={offer.id} data-offer={offer.art} onClick={()=>onCollection(offer.id)}>
   <span className="find-offer-copy"><strong>{offer.title}</strong><span>{offer.description}</span></span>
   <img className="find-offer-art" src={`/brand/illustrations/special-offers/${offer.art}.png`} alt="" width="560" height="560" loading="lazy" decoding="async" draggable={false}/>
   <span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>
  </button>);
+ const preferencesArrow=<span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>;
  return <div className="find-page"><h1>{entryEditorialText('ДОП-016','Куда поедем?','Куда едем')}</h1><section className="find-search-card"><div className="find-search-heading"><span>{entryEditorialText("ДОП-017", "Лучшие цены напрямую от отелей", "Лучшие цены без комиссий")}</span></div>{isDesktop?<DesktopSearchBar commerce={commerce} onSearch={onSearch}/>:<><div className="find-search-fields"><button onClick={()=>onEdit('city')}><Icon name="nav-search" size={20} inheritColor/><span><small>{entryEditorialText("ДОП-018", "Куда", "Город или направление")}</small><strong>{commerce.search.city||novemberEditorialText("Т-0938", 'город или название отеля', "Город или название места")}</strong></span></button><div><button onClick={()=>onEdit('dates')}><Icon name="calendar" size={20} inheritColor/><span><small>Даты</small><strong>{compactDates(commerce.search)}</strong></span></button><button onClick={()=>onEdit('guests')}><Icon name="guests" size={20} inheritColor/><span><small>Гости</small><strong>{commerce.search.childrenAges.length?guestCountLabel(commerce.search):`${commerce.search.adults} ${commerce.search.adults===1?'взрослый':'взрослых'}`}</strong></span></button></div></div><Button onClick={()=>onSearch()}><Icon name="nav-search" size={20} inheritColor/>Найти</Button></>}</section>
 
  {history.length>0&&<section className="find-section"><h2>Недавние поиски</h2><Carousel ariaLabel="Недавние поиски" contentClassName="recent-search-track">{history.map((s,i)=><button key={i} onClick={()=>onSearch(s)}>
@@ -69,5 +93,56 @@ export function FindPage({commerce,onEdit,onSearch,onOpen,onSwipe,onCollection}:
    })}
   </div>
  </section>
+ <section className={isDesktop?'find-preferences-banner':'find-preferences-banner find-offer-card find-offer-card-wide'} aria-labelledby="find-preferences-title">
+  <div className={isDesktop?'find-preferences-copy':'find-offer-copy'}>
+   <h2 id="find-preferences-title">Что важно в вашем отеле?</h2>
+   <p>Подберём отели под ваши планы.</p>
+   {isDesktop&&preferencesArrow}
+  </div>
+  <div className={isDesktop?'find-preferences-art':'find-preferences-art find-offer-art'} aria-hidden="true">
+   <img src="/brand/illustrations/find-preferences.png" width={1588} height={990} alt="" draggable={false} loading="lazy" decoding="async"/>
+  </div>
+  {!isDesktop&&preferencesArrow}
+  <button type="button" className="find-preferences-action" aria-label="Настроить предпочтения" onClick={onOpenPlans}/>
+ </section>
+ <FindHotelSection id="find-top-hotels" title={selectPrototypeText(copy,'Топ отелей','Топ популярных отелей')}
+  offers={featuredHotels.top} search={featuredHotels.search} {...{commerce,owner,setCommerce,onOpen}}>
+  <ul className="find-top-hotels-tags" aria-label="Критерии подборки" role="list">
+   <li aria-label={isDesktop?undefined:topHotelRatingCriterion}>
+    <StatusBadge tone="info" icon="star">
+     {isDesktop?topHotelRatingCriterion:<span aria-hidden="true">{topHotelRatingLabel}+</span>}
+    </StatusBadge>
+   </li>
+   <li><StatusBadge tone="info" icon="thumbs-up">Хвалят гости</StatusBadge></li>
+   <li><StatusBadge tone="info" icon="discount">Цена и качество</StatusBadge></li>
+  </ul>
+ </FindHotelSection>
+ <FindHotelSection id="find-similar-hotels" title="Похожие на отели из ваших поездок"
+  offers={featuredHotels.similar} search={featuredHotels.search} {...{commerce,owner,setCommerce,onOpen}}/>
  </div>;
+}
+
+function FindHotelSection({id,title,offers,search,commerce,owner,setCommerce,onOpen,children}:{
+ id:string;title:string;offers:ReturnType<typeof discoveryOffers>;search:Search;
+ commerce:Commerce;owner:string|null;setCommerce:Dispatch<SetStateAction<Commerce>>;
+ onOpen:(id:string,rateId?:string,search?:Search)=>void;children?:ReactNode;
+}){
+ if(!offers.length)return null;
+ const content=<>
+  <header className="find-hotel-heading">
+   <h2 id={`${id}-title`}>{title}</h2>
+   {children}
+  </header>
+  <Carousel className="find-hotel-rail" contentClassName="find-hotel-track">
+   {offers.map(({h,q})=><HotelResultCard key={h.id} hotelId={h.id} quote={q} commerce={commerce}
+    owner={owner} setCommerce={setCommerce} photoNavigation cityOnPhoto
+    onOpen={()=>onOpen(h.id,q.rateId,{...search,city:h.city})}/>)}
+  </Carousel>
+ </>;
+ return <section className={'find-section find-feature-section '+id} aria-labelledby={`${id}-title`}>
+  {isDesktop?<DesktopCarouselNavigation className="find-hotel-navigation" previousLabel="Предыдущие отели"
+   nextLabel="Следующие отели" itemCount={offers.length} hideUnavailable>
+   {content}
+  </DesktopCarouselNavigation>:content}
+ </section>;
 }

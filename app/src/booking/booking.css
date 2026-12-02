@@ -149,6 +149,23 @@
 .cancellation-note .cancellation-sentence{display:block}
 .cancellation-note .cancellation-sentence+.cancellation-sentence{margin-top:6px}
 
+.hotel-photo-city{
+ position:absolute;
+ inset-block-start:12px;
+ inset-inline-start:12px;
+ display:flex;
+ align-items:center;
+ gap:6px;
+ max-width:calc(100% - 64px);
+ padding:6px 10px;
+ border-radius:var(--k-radius-sm);
+ background:var(--k-action-primary);
+ color:var(--k-text-onAccent);
+ font:500 13px/18px var(--k-font-text);
+ overflow-wrap:anywhere;
+ pointer-events:none;
+}
+.hotel-photo-city>.k-icon{flex:none}
 .hotel-list-card-info>p>.k-icon{
  flex:none;margin-block-start:calc((1lh - 14px)/2);--k-interactive-icon-color:currentColor;
 }

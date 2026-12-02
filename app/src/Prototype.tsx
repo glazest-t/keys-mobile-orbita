@@ -98,7 +98,7 @@ import loginArt from './login-art.html?raw';
 import {BookingFlow} from './booking/BookingFlow';
 import {ResultsHeader} from './booking/ResultsHeader';
 import {DiscoveryResults} from './booking/Discovery';
-import {searchPlanThemes} from './booking/offers';
+import {clearFilters,searchPlanThemes} from './booking/offers';
 import {useGuestProfile} from './useGuestProfile';
 import {ExpandedResultsMap} from './booking/ResultsMap';
 import {CancellationPanel} from './booking/Catalog';
@@ -110,7 +110,7 @@ import {BenefitsBanner} from './booking/BenefitsBannerComparison';
 import {DestinationSearch,SearchDateFlow} from './booking/SearchScreens';
 import {rememberSearch,collectionSearch} from './booking/search';
 import './booking/search.css';
-import {COMMERCE_KEY,initialCommerce,decodeCommerce,ensureAccount,startDraft,searchError,dateLabel,guestLabel,cancelBooking,catalog,type Commerce} from './booking/model';
+import {COMMERCE_KEY,initialCommerce,decodeCommerce,ensureAccount,startDraft,searchError,dateLabel,guestLabel,cancelBooking,catalog,type Commerce,type Search} from './booking/model';
 import {TabContent,Toast,ExpandingMap,interactionMotion,useAppViewportGuard} from './interactions';
 import {Onboarding} from './onboarding/Onboarding';
 import {HotelierPilot} from './onboarding/HotelierPilot';
@@ -162,7 +162,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const [state,setState]=useState<State>(seed.data),[memory,setMemory]=useState(seed.memory),[routeState,setRoute]=useState(()=>catalogueScene?.route||initialRoute()),[onboardingRun,replayOnboarding]=useState(0);
  // A saved pending flag alone does not make a returning session eligible.
  const firstSearchOwner=useRef(catalogueScene?.firstFind?seed.data.activePhone:null);
- const [styleSearch,setStyleSearch]=useState<{owner:string;value:RecentSearch;hotelId?:string}|null>(null);
+ const [styleSearch,setStyleSearch]=useState<{owner:string;value:RecentSearch;hotelId?:string;fromBanner?:boolean}|null>(null);
  const [codeAccepted,setCodeAccepted]=useState(false);
  const [lastResendAt,setLastResendAt]=useState<number|null>(null);
  const [callSheetOpen,setCallSheetOpen]=useState(false);
@@ -195,7 +195,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const codeExpired=!!state.request&&now>=state.request.expiresAt;
  useEffect(()=>{
   if(user?.phone!==firstSearchOwner.current)firstSearchOwner.current=null;
-  if(styleSearch&&(route!=='find'||user?.phone!==styleSearch.owner))setStyleSearch(null);
+  if(styleSearch&&(route!=='find'||(user?.phone||'guest')!==styleSearch.owner))setStyleSearch(null);
  },[route,user?.phone,styleSearch]);
  useEffect(()=>{if(route!=='price-watches')setWatchEditKey('');},[route]);
  const recoverAccess=()=>{if(!user)return;setAccessLocked(false);setSheet(null);setPhone(user.phone.slice(2));setCode('');setState(s=>({...s,activePhone:null,request:null,verifiedPhone:null,hotelierOnboarding:false,hotelierTourTarget:undefined,securityRecoveryPhone:user.phone,returnTo:'profile-security'}));go('phone',true);};
@@ -317,10 +317,27 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   }else return runSearch(value,hotelId);
  }
  function search(value?:RecentSearch,hotelId?:string){setError(submitSearch(value,hotelId)||'');}
+ function openFindPlans(){
+  if(!user&&!guestProfile){login('find');return;}
+  const search={...commerce.search,city:commerce.search.city||'Любой город'};
+  const {checkIn,checkOut}=initialCommerce().search;
+  const value=searchError(search)?{...search,checkIn,checkOut}:search;
+  keyboard.hide();
+  setError('');
+  setStyleSearch({owner:user?.phone||'guest',value,fromBanner:true});
+ }
  function finishSearchStyle(themes?:string[]){
   if(!styleSearch)return;
-  const {owner,value,hotelId}=styleSearch;
+  const {owner,value,hotelId,fromBanner}=styleSearch;
   setStyleSearch(null);
+  if(fromBanner&&!themes){
+   requestAnimationFrame(()=>appRef.current?.querySelector<HTMLButtonElement>('.find-preferences-action')?.focus({preventScroll:true}));
+   return;
+  }
+  if(fromBanner&&user?.travelStyleIntro==='pending'){
+   firstSearchOwner.current=null;
+   setState(s=>({...s,users:{...s.users,[owner]:{...s.users[owner],travelStyleIntro:'seen'}}}));
+  }
   const next=themes?applySwipePreferences(commerce,owner,themes):commerce;
   const failure=runSearch(value,hotelId,next);
   if(failure&&themes)setCommerce(next);
@@ -342,16 +359,19 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   if(host&&mini){const a=host.getBoundingClientRect(),b=mini.getBoundingClientRect(),scale=a.width/host.clientWidth;setMapOrigin(`inset(${(b.top-a.top)/scale}px ${(a.right-b.right)/scale}px ${(a.bottom-b.bottom)/scale}px ${(b.left-a.left)/scale}px round 24px)`);}
   if(id)setMapHotel(id);go('results-map');
  }
- function openHotel(id:string,rateId?:string){
+ function openHotel(id:string,rateId?:string,featuredSearch?:Search){
   hotelReturn.current=route==='wish-search'?'wish-search':route==='preferences'?'preferences':route==='swipe'?'swipe':route==='results-map'?'results-map':'results';
   const owner=user?.phone||null;
-  const fromSearch=route==='results'||route==='results-map';
-  const options={rateId,fromSearch,themes:fromSearch&&(owner||guestProfile)?searchPlanThemes(commerce,owner):[]};
+  const source=featuredSearch?clearFilters({...commerce,search:featuredSearch}):commerce;
+  const fromSearch=!!featuredSearch||route==='results'||route==='results-map';
+  const options={rateId,fromSearch,themes:fromSearch&&!featuredSearch&&(owner||guestProfile)?searchPlanThemes(commerce,owner):[]};
   const draftId=crypto.randomUUID();
   try{
    const next=['preferences','wish-search'].includes(route)&&user?startPreferenceBooking(commerce,user.phone,id,draftId,route==='wish-search'?'text':undefined):
-    route==='swipe'&&user?startSwipeBooking(commerce,user.phone,id,draftId):startDraft(commerce,id,draftId,owner,undefined,options);
-   setCommerce(next);
+    route==='swipe'&&user?startSwipeBooking(commerce,user.phone,id,draftId):startDraft(source,id,draftId,owner,undefined,options);
+   if(featuredSearch&&next.draft){
+    setCommerce({...commerce,draft:{...next.draft,returnTo:'find'},viewedHotels:next.viewedHotels});
+   }else setCommerce(next);
    go('booking-flow');
   }catch(e){setError((e as Error).message);}
  }
@@ -529,7 +549,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  }else if(route==='trips'){
   body=<>{!hasTrips&&<h1>Поездки</h1>}{user&&<HotelierBanner commerce={commerce} owner={user.phone} onOpen={()=>openHotelier('trips')} onDismiss={()=>setCommerce(s=>({...s,hotelierBannerDismissed:{...s.hotelierBannerDismissed,[user.phone]:bannerStamp(s,user.phone)}}))}/>}{user&&hasTrips?<UpcomingTrip setCommerce={setCommerce} failNext={failNext} onPaymentAttempt={()=>setFailNext(false)} onNearby={(id,placeId,mapOpen=false)=>{setNearbyPlaceId(placeId);setNearbyMapOpen(mapOpen);openTripAction(id,'nearby');}} onReview={openReview} openedDoorId={door.openedId} openingDoorId={door.pendingId} commerce={commerce} owner={user.phone} name={user.name} onSelect={id=>setCommerce(s=>({...s,selectedBooking:id}))} onDetails={openBooking} onAction={openTripAction}/>:<><EmptyTrip commerce={commerce} setCommerce={setCommerce} owner={user?.phone} onSearch={()=>go('find')} onLogin={()=>login('trips')} onAdded={()=>setToast('Бронь добавлена')} onAddBooking={isDesktop?openAddBooking:undefined}/></>}{user&&!hasTrips&&<BenefitsBanner onOpen={()=>go('rewards')}/>}<TripHistoryEntry onOpen={()=>{setCommerce(s=>({...s,historyReturnTo:'trips'}));go('profile-history');}}/></>;
  }else if(route==='find'){
-  body=<FindPage commerce={commerce} onEdit={openSheet} onSearch={search} onOpen={openHotel} onSwipe={()=>go('swipe')} onCollection={openCollection}/>;
+  body=<FindPage commerce={commerce} owner={user?.phone||null} setCommerce={setCommerce} onEdit={openSheet} onSearch={search} onOpen={openHotel} onSwipe={()=>go('swipe')} onCollection={openCollection} onOpenPlans={openFindPlans}/>;
  }else if((route==='chats'||route==='chat-new')&&user){
   body=<ChatList key={user.phone+route} commerce={commerce} setCommerce={setCommerce} owner={user.phone} newChat={route==='chat-new'} onOpen={openChat} onAssistant={()=>go('ai-assistant')}/>;
  }else if(route.startsWith('hotel-chat/')){
@@ -596,10 +616,10 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   {footer&&<footer className="app-footer" style={{bottom:insets.bottomInset}}>{footer}</footer>}
   {isTab&&!sheet&&!hotelierInfo&&!insets.isKeyboardVisible&&<nav className="bottom-navigation" aria-label="Главные разделы" style={{bottom:insets.bottomInset+18,'--active-tab':tabs.findIndex(t=>t[0]===tabRoute)} as CSSProperties}><span className="nav-active-pill" aria-hidden="true"/>{tabs.map(([id,label,icon])=><button key={id} aria-current={tabRoute===id?'page':undefined} className={tabRoute===id?'active':''} onClick={()=>selectTab(id)}><span className="nav-icon" aria-hidden="true" style={{maskImage:`url(${iconAsset(icon)})`}}/><span>{label}</span></button>)}</nav>}
   </div>}
-  {route==='find'&&styleSearch&&user?.phone===styleSearch.owner&&<GuestStyleEditor
+  {route==='find'&&styleSearch&&(user?.phone||'guest')===styleSearch.owner&&<GuestStyleEditor
    themes={commerce.swipePreferences?.[styleSearch.owner]?.themes||[]}
    onSave={finishSearchStyle} onClose={()=>finishSearchStyle()}
-   backLabel="Пропустить настройку стиля"
+   backLabel={styleSearch.fromBanner?'Назад к поиску':'Пропустить настройку стиля'}
   />}
   {isDesktop&&user&&<AddBookingSheet commerce={commerce} setCommerce={setCommerce} owner={user.phone} open={addingBooking} onClose={()=>setAddingBooking(false)} onAdded={()=>{if(route!=='trips')go('trips');setToast('Бронь добавлена');}}/>}
   <BottomSheet open={route==='code'&&callSheetOpen&&!!state.request&&!codeAccepted} title="Вход по звонку" snap={.62} onOpenChange={setCallSheetOpen}>

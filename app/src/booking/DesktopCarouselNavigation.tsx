@@ -56,7 +56,7 @@ export function DesktopCarouselNavigation({
  const move=(direction:number)=>{
   const rail=viewport.current;
   if(!rail)return;
-  const step=scrollStep?.(rail)??rail.clientWidth;
+  const step=scrollStep?.(rail)??carouselPageWidth(rail);
   const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   rail.scrollBy({left:direction*step,behavior:reducedMotion?'auto':'smooth'});
  };
@@ -72,4 +72,13 @@ export function DesktopCarouselNavigation({
    </div>}
   </div>
  </div>;
+}
+
+function carouselPageWidth(viewport:HTMLElement){
+ const track=viewport.firstElementChild;
+ const card=track?.firstElementChild;
+ if(!track||!card)return viewport.clientWidth;
+ const gap=parseFloat(getComputedStyle(track).columnGap)||0;
+ const stride=card.getBoundingClientRect().width+gap;
+ return stride>0?Math.max(1,Math.floor((viewport.clientWidth+gap)/stride))*stride:viewport.clientWidth;
 }

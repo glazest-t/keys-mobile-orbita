@@ -119,7 +119,7 @@ export function HotelFacilities({amenities,hotelId,showPopular=true}:{amenities:
   </section>:facilitiesCard}
   {popular.length>0&&<section className={`hotel-section hotel-popular-facilities${isDesktop?'':' hotel-popular-facilities-mobile'}`}>
    <h2>Популярные удобства</h2>
-   {isDesktop?<DesktopCarouselNavigation className="desktop-popular-facilities-carousel" previousLabel="Предыдущие удобства" nextLabel="Следующие удобства" itemCount={popular.length} hideUnavailable scrollStep={facilityScrollStep}>
+   {isDesktop?<DesktopCarouselNavigation className="desktop-popular-facilities-carousel" previousLabel="Предыдущие удобства" nextLabel="Следующие удобства" itemCount={popular.length} hideUnavailable>
     {popularCarousel}
    </DesktopCarouselNavigation>:popularCarousel}
   </section>}
@@ -128,14 +128,4 @@ export function HotelFacilities({amenities,hotelId,showPopular=true}:{amenities:
    selected={galleryState?.index??null}
    onSelect={index=>setGalleryState(index===null?null:{label:gallery.label,index})}/>}
  </>;
-}
-
-function facilityScrollStep(viewport:HTMLElement){
- const track=viewport.querySelector('.hotel-popular-facilities-track');
- const card=track?.firstElementChild;
- if(!track||!card)return viewport.clientWidth;
- const gap=parseFloat(getComputedStyle(track).columnGap);
- const stride=card.getBoundingClientRect().width+gap;
- const cardsPerPage=Math.max(1,Math.floor((viewport.clientWidth+gap)/stride));
- return cardsPerPage*stride;
 }

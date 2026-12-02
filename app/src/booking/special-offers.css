@@ -45,12 +45,12 @@
  gap:6px;
  width:min(100%,200px);
 }
-.find-offer-copy>strong{
+.keys-app .find-offer-copy>:is(strong,h2){
  font:500 19px/26px var(--k-font-display);
  letter-spacing:-.5px;
  text-wrap:balance;
 }
-.find-offer-copy>span{
+.keys-app .find-offer-copy>:is(span,p){
  max-width:min(100%,117px);
  color:var(--offer-caption-ink);
  font:400 14px/19px var(--k-font-text);
@@ -91,7 +91,8 @@
  .find-offer-card:is(:hover,:focus-visible){
   background-color:color-mix(in srgb,var(--offer-surface),var(--offer-ink) 4%);
  }
- .find-offer-card:is(:hover,:focus-visible) .find-offer-arrow{
+ .find-offer-card:is(:hover,:focus-visible) .find-offer-arrow,
+ .find-preferences-banner:is(:hover,:has(.find-preferences-action:focus-visible)) .find-offer-arrow{
   background-color:var(--k-action-primary);
   --k-interactive-icon-color:var(--k-text-onAccent);
  }
@@ -102,7 +103,7 @@
   transition-property:color,transform;
  }
  .find-offer-card:hover .find-offer-art{transform:translateY(-6px) scale(1.025)}
- .find-offer-card:hover .find-offer-arrow>.k-icon{transform:translateX(2px)}
+ :is(.find-offer-card,.find-preferences-banner):hover .find-offer-arrow>.k-icon{transform:translateX(2px)}
 }
 .keys-app:not(.desktop-app) .find-offers .find-offer-track{
  grid-template-columns:none;
@@ -111,6 +112,11 @@
  gap:12px;
 }
 .keys-app:not(.desktop-app) .find-offer-card{min-height:196px;padding:16px}
+.find-offer-card-wide .find-offer-art{
+ right:8px;
+ bottom:6px;
+ width:min(55%,230px);
+}
 @media(max-width:980px){
  .desktop-app .find-offers .find-offer-track{
   grid-template-columns:none;

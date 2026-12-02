@@ -161,7 +161,8 @@
     "id": "find",
     "title": "Найти",
     "group": "Поиск и подбор",
-    "route": "find"
+    "route": "find",
+    "trip": "completed"
   },
   {
     "id": "destination",

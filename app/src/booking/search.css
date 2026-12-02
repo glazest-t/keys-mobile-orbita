@@ -119,8 +119,239 @@
  min-width:0;
  gap:16px;
 }
-.keys-app .find-section.find-feature-section>h2{
+.keys-app .find-section.find-feature-section>h2,
+.keys-app .find-section .find-hotel-heading>h2{
  padding:0;
  font:500 20px/28px var(--k-font-display);
  letter-spacing:-.5px;
+}
+.find-preferences-banner{
+ grid-column:1/-1;
+ box-sizing:border-box;
+ width:100%;
+}
+.desktop-app .find-preferences-banner{
+ --offer-arrow:light-dark(#fffC,#fff2);
+ --offer-hover-duration:320ms;
+ --find-preferences-orbit:#fff9;
+ --find-preferences-band:#edf7ff80;
+ --find-preferences-glow:#ecf8ff;
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(94px,37%,142px);
+ align-items:center;
+ gap:10px;
+ min-width:0;
+ padding:14px 16px;
+ border-radius:var(--k-card-radius);
+ background:
+  radial-gradient(ellipse at 83% 24%,var(--find-preferences-glow),transparent 56%),
+  linear-gradient(116deg,var(--k-action-tint),#cee5fc 60%,#a5cbf7);
+ color:var(--k-text-primary);
+}
+html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
+ --find-preferences-orbit:#b2d3ff40;
+ --find-preferences-band:#99bfff18;
+ --find-preferences-glow:#406aa469;
+ background:
+  radial-gradient(ellipse at 83% 24%,var(--find-preferences-glow),transparent 56%),
+  linear-gradient(116deg,var(--theme-card),var(--theme-tint) 62%,color-mix(in srgb,var(--theme-tint),var(--k-action-primary) 18%));
+}
+.desktop-app .find-preferences-banner::before{
+ content:"";
+ position:absolute;
+ z-index:-1;
+ pointer-events:none;
+ inset:0;
+ background:
+  radial-gradient(ellipse 81% 190% at 107% -76%,transparent 99%,var(--find-preferences-orbit) 99.5% 100%,transparent 100.3%),
+  radial-gradient(ellipse 85% 202% at 107% -76%,transparent 95%,var(--find-preferences-band) 96% 99.3%,var(--find-preferences-orbit) 99.7% 100%,transparent 100.3%);
+}
+.find-preferences-copy{
+ position:relative;
+ inset-block-start:6px;
+ display:grid;
+ gap:4px;
+ min-width:0;
+}
+.keys-app .find-preferences-copy>h2{
+ font:500 18px/23px var(--k-font-display);
+ letter-spacing:-.45px;
+}
+.find-preferences-copy>p{
+ font:400 14px/19px var(--k-font-text);
+}
+.find-preferences-copy>.find-offer-arrow{margin-block-start:4px}
+.find-preferences-banner .find-offer-arrow{
+ color:var(--k-interactive-icon-color,var(--theme-link,var(--k-action-primary)));
+}
+.find-preferences-art{
+ min-width:0;
+}
+.find-preferences-art>img{
+ display:block;
+ width:100%;
+ height:auto;
+}
+.keys-app .find-preferences-action{
+ position:absolute;
+ inset:0;
+ z-index:2;
+ padding:0;
+ border:0;
+ border-radius:inherit;
+ background:none;
+}
+.keys-app .find-preferences-action:focus-visible{
+ outline:2px solid var(--theme-link,var(--k-action-primary));
+ outline-offset:-4px;
+}
+@media(hover:hover) and (pointer:fine){
+ .desktop-app .find-preferences-banner::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:var(--k-action-primary);
+  opacity:0;
+  transition:opacity var(--offer-hover-duration) var(--k-ease-orbit);
+ }
+ .desktop-app .find-preferences-banner:hover::after{opacity:.04}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .desktop-app .find-preferences-art{transition:transform var(--offer-hover-duration) var(--k-ease-orbit)}
+ .desktop-app .find-preferences-banner:hover .find-preferences-art{transform:translateY(-4px) scale(1.02)}
+}
+@media(min-width:761px){
+ .desktop-app .find-preferences-banner{
+  grid-template-columns:minmax(0,1fr) clamp(210px,32%,324px);
+  min-height:176px;
+  gap:24px;
+  padding:12px 28px;
+ }
+ .desktop-app .find-preferences-copy>h2{
+  font-size:clamp(20px,1.8vw,24px);
+  line-height:1.28;
+ }
+ .desktop-app .find-preferences-copy>p{font-size:15px;line-height:21px}
+ .desktop-app .find-preferences-art{
+  position:relative;
+  align-self:stretch;
+ }
+ .desktop-app .find-preferences-art>img{
+  position:absolute;
+  inset-block-start:50%;
+  transform:translateY(-50%);
+ }
+}
+.find-hotel-heading{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:8px 16px;
+}
+.find-top-hotels-tags{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:0;
+ padding:0;
+ list-style:none;
+}
+.keys-app .find-top-hotels-tags .k-status{
+ gap:6px;
+ padding:6px 10px;
+ background:var(--k-action-tint);
+ color:var(--theme-link,var(--k-action-pressed));
+ font-size:13px;
+ line-height:18px;
+}
+.keys-app:not(.desktop-app) .find-top-hotels .find-hotel-heading{
+ flex-direction:column;
+ align-items:flex-start;
+}
+.keys-app:not(.desktop-app) .find-top-hotels-tags{
+ flex-wrap:nowrap;
+ max-width:100%;
+ gap:4px;
+ overflow-x:auto;
+ scrollbar-width:none;
+}
+.keys-app:not(.desktop-app) .find-top-hotels-tags .k-status{
+ gap:4px;
+ padding:5px 4px;
+ font-size:12px;
+ line-height:16px;
+}
+@media(min-width:360px){
+ .keys-app:not(.desktop-app) .find-top-hotels-tags .k-status{padding-inline:7px}
+}
+.find-hotel-rail>.find-hotel-track{
+ width:100%;
+ gap:12px;
+}
+.find-hotel-track>.hotel-list-card{
+ display:flex;
+ flex:0 0 min(100%,clamp(308px,86%,320px));
+ flex-direction:column;
+ min-width:0;
+}
+.keys-app .find-hotel-track .hotel-list-card-info{
+ display:flex;
+ flex:1;
+ flex-flow:row wrap;
+ align-items:flex-end;
+ align-content:space-between;
+ gap:8px 12px;
+ padding:12px 14px 14px;
+}
+.keys-app .find-hotel-track .discovery-rating{
+ flex:none;
+ flex-wrap:nowrap;
+ white-space:nowrap;
+ order:1;
+}
+.keys-app .find-hotel-track .discovery-price{
+ flex:none;
+ margin:0;
+ margin-inline-start:auto;
+ order:2;
+}
+.find-hotel-track .hotel-list-card-info h2{
+ flex:0 0 100%;
+ align-self:flex-start;
+ margin:0;
+}
+.find-hotel-track .hotel-list-card-info:focus-visible,
+.find-hotel-track .photo-open:focus-visible{
+ outline:2px solid var(--k-action-primary);
+ outline-offset:-3px;
+}
+.keys-app .find-section>.find-hotel-navigation:first-child{
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ gap:16px;
+ min-width:0;
+ padding:0;
+}
+.find-hotel-navigation .find-hotel-heading{
+ min-height:44px;
+ padding-inline-end:96px;
+}
+.find-hotel-navigation>.desktop-carousel-controls{
+ inset:0 0 auto auto;
+ gap:8px;
+}
+.find-hotel-navigation .desktop-carousel-edge{
+ width:auto;
+ padding:0;
+ background:none;
+}
+@media(min-width:1100px){
+ .desktop-app .find-hotel-rail>.find-hotel-track{gap:16px}
+ .desktop-app .find-hotel-track>.hotel-list-card{flex-basis:max(308px,calc((100% - 48px)/4))}
 }
