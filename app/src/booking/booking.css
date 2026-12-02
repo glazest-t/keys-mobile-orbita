@@ -149,6 +149,60 @@
 .cancellation-note .cancellation-sentence{display:block}
 .cancellation-note .cancellation-sentence+.cancellation-sentence{margin-top:6px}
 
+.discovery-photo:has(>.hotel-special-offer-badges){container:hotel-result-photo / inline-size}
+.hotel-special-offer-badges{
+ position:absolute;
+ z-index:1;
+ inset-block-start:12px;
+ inset-inline:12px 56px;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:flex-start;
+ gap:4px;
+ pointer-events:none;
+}
+.keys-app .hotel-special-offer-badges .k-status{
+ padding:4px 9px 4px 4px;
+ border:1px solid #dfe6f3;
+ border-radius:10px;
+ background:#fff;
+ color:#142448;
+ box-shadow:0 2px 6px #10132033;
+ font-weight:600;
+ line-height:16px;
+}
+.keys-app .hotel-special-offer-badges .k-status-label{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ min-width:0;
+ flex:0 1 auto;
+ white-space:normal;
+}
+.hotel-special-offer-icon{
+ display:grid;
+ place-items:center;
+ width:22px;
+ height:22px;
+ flex:none;
+ border-radius:6px;
+ background:#eaf2ff;
+ color:#1e44db;
+}
+.hotel-special-offer-compact-label{display:none}
+@container hotel-result-photo (max-width:250px){
+ .hotel-special-offer-badges{
+  inset-block: auto 42px;
+  inset-inline:8px;
+  flex-direction:column;
+ }
+ .keys-app .hotel-special-offer-badges .k-status{align-self:flex-start;padding:3px 4px 3px 2px;line-height:15px}
+ .keys-app .hotel-special-offer-badges .k-status-label{gap:3px}
+ .hotel-special-offer-icon{width:16px;height:16px;border-radius:4px}
+ .hotel-special-offer-badges:has(>.k-status:nth-child(2)) .hotel-special-offer-full-label{display:none}
+ .hotel-special-offer-badges:has(>.k-status:nth-child(2)) .hotel-special-offer-compact-label{display:inline}
+}
+
 .hotel-photo-city{
  position:absolute;
  inset-block-start:12px;

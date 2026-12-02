@@ -9,7 +9,7 @@ import {normalizeContactPhone} from '../travelers/contactPhone.ts';
 import {hotelProgramDiscount,hotelLoyaltySnapshot,programWallets} from '../rewards/loyalty.ts';
 import {promotionBasisPoints} from './promotions.ts';
 import {matchesRoom,matchesRate,matchesDestination,hotelFacets} from './searchFacets.ts';
-import {normalizeQuery} from './filterSchema.ts';
+import {normalizeQuery,normalizeSpecialOfferCollection} from './filterSchema.ts';
 import {watchKey} from './priceWatch.ts';
 import {validateBookingTimes} from './bookingTimes.ts';
 import {serviceCancellation} from './serviceSettlement.ts';
@@ -40,7 +40,7 @@ export const initialCommerce=():Commerce=>({version:1,search:currentSearchDates(
 export function decodeCommerce(raw:string|null):Commerce{
  if(!raw)return initialCommerce();const value=JSON.parse(raw) as Commerce;
  if(value.version!==1||!value.search||!Array.isArray(value.bookings)||!value.payment?.balances||!value.payment.operations||!value.accounts)throw Error('Не удалось прочитать сохранённые брони');
- return {...value,search:currentSearchDates(value.search)};
+ return normalizeSpecialOfferCollection({...value,search:currentSearchDates(value.search)});
 }
 export function ensureAccount(state:Commerce,owner:string):Commerce{
  if(state.accounts[owner])return state;

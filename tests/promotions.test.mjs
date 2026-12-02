@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import promotions from '../spec/hotel-promotions.json' with {type:'json'};
-import {catalog,initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,nights} from '../app/src/booking/model.ts';
-import {discoveryOffers} from '../app/src/booking/offers.ts';
+import {catalog,initialCommerce,decodeCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,nights} from '../app/src/booking/model.ts';
+import {appliedSpecialOffers,discoveryOffers,filterCount} from '../app/src/booking/offers.ts';
+import {bonusFilterGroup,filterGroups,normalizeFilters,token,updateSearchOptions} from '../app/src/booking/filterSchema.ts';
 import {discountPercent} from '../app/src/booking/promotions.ts';
-import {collectionSearch,popularCities} from '../app/src/booking/search.ts';
-import {specialOffers} from '../app/src/booking/specialOffers.ts';
+import {collectionSearch,popularCities,rememberSearch} from '../app/src/booking/search.ts';
+import {earlyBookingLabel,minimumEarlyBookingDays,nearOfferDays,specialOffers} from '../app/src/booking/specialOffers.ts';
 import {saveSwipePreferences} from '../app/src/booking/swipePreferences.ts';
 const owner='promo-qa';
 function state(city){const s=ensureAccount(initialCommerce(),owner);s.accounts[owner].loyalty=false;s.search={...s.search,city,checkIn:'2026-12-12',checkOut:'2026-12-15',adults:2,childrenAges:[]};return s;}
@@ -26,7 +27,7 @@ test('At least 30% of the catalogue has public demo promotions with discounts up
  }
 });
 test('Each special offer opens discounted stays with dates appropriate for its banner',()=>{
- const s=state('Сочи'), today='2026-12-01';
+ const s=state('Сочи'), today=new Date().toLocaleDateString('en-CA');
  for(const {id} of specialOffers){
   const search=collectionSearch(s.search,id,today);
   const results=discoveryOffers({...s,search,collection:id},owner);
@@ -36,8 +37,72 @@ test('Each special offer opens discounted stays with dates appropriate for its b
   if(id==='special-discount')assert.equal(discountPercent(results[0].q),50);
   if(id==='special-near-dates')assert.equal(search.checkIn,today);
   if(id==='special-long-stay')assert.ok(nights(search)>=7);
-  if(id==='special-seasonal')assert.equal(search.checkIn,'2026-12-15');
+  if(id==='special-early-booking')assert.equal((Date.parse(search.checkIn)-Date.parse(today))/86400000,minimumEarlyBookingDays);
  }
+});
+test('Special offer banners select an editable bonus filter and restore it from recent searches',()=>{
+ const s=state('Сочи'), today=new Date().toLocaleDateString('en-CA');
+ const group=filterGroups.find(group=>group.name===bonusFilterGroup);
+ for(const {id,title} of specialOffers){
+  const filter=token(bonusFilterGroup,title);
+  const search=collectionSearch(s.search,id,today);
+  const entry=rememberSearch({...s,collection:id},search);
+  assert.ok(group.values.includes(title),id);
+  assert.deepEqual(entry.searchFilters,[filter],id);
+  assert.equal(entry.collection,undefined,id);
+  assert.equal(filterCount(entry),1,id);
+  const restored=rememberSearch(s,entry.recentSearches[0]);
+  assert.deepEqual(restored.searchFilters,[filter],id);
+  assert.deepEqual(rememberSearch(s,{...search,filtersSnapshot:{collection:id}}).searchFilters,[filter],id);
+  assert.deepEqual(decodeCommerce(JSON.stringify({...s,search,collection:id})).searchFilters,[filter],id);
+  const offerCount=discoveryOffers(restored,owner).length;
+  assert.ok(offerCount>0,id);
+  const cleared=updateSearchOptions(restored,{searchFilters:[]});
+  assert.ok(discoveryOffers(cleared,owner).length>offerCount,id);
+ }
+ const shortStay={...s,searchFilters:[token(bonusFilterGroup,'Длительное проживание')]};
+ assert.equal(discoveryOffers(shortStay,owner).length,0);
+});
+test('The nearby-dates promotion covers seven calendar days starting today',()=>{
+ const s=state('Сочи'),today=new Date().toLocaleDateString('en-CA');
+ const dateAfter=days=>new Date(Date.parse(today)+days*86400000).toISOString().slice(0,10);
+ const searchFilters=[token(bonusFilterGroup,'На ближайшие даты')];
+ const results=days=>discoveryOffers({...s,searchFilters,search:{...s.search,checkIn:dateAfter(days),checkOut:dateAfter(days+2)}},owner);
+ assert.ok(results(0).length>0);
+ assert.ok(results(nearOfferDays-1).length>0);
+ assert.equal(results(nearOfferDays).length,0);
+});
+test('Early booking requires at least fourteen days and replaces saved seasonal offer filters',()=>{
+ const s=state('Сочи'),today=new Date().toLocaleDateString('en-CA');
+ const dateAfter=days=>new Date(Date.parse(today)+days*86400000).toISOString().slice(0,10);
+ const filter=token(bonusFilterGroup,earlyBookingLabel);
+ const results=days=>discoveryOffers({...s,searchFilters:[filter],search:{...s.search,checkIn:dateAfter(days),checkOut:dateAfter(days+2)}},owner);
+ assert.equal(results(minimumEarlyBookingDays-1).length,0);
+ assert.ok(results(minimumEarlyBookingDays).length>0);
+ assert.ok(results(minimumEarlyBookingDays+1).length>0);
+ assert.deepEqual(normalizeFilters(['Сезонные скидки',token(bonusFilterGroup,'Сезонные скидки')]),[filter]);
+ const legacySearch=collectionSearch(s.search,'special-seasonal',today);
+ assert.deepEqual(rememberSearch({...s,collection:'special-seasonal'},legacySearch).searchFilters,[filter]);
+});
+test('Cards identify only the active special offers that match the hotel and quote',()=>{
+ const s=state('Сочи'),today=new Date().toLocaleDateString('en-CA');
+ for(const offer of specialOffers){
+  const entry=rememberSearch({...s,collection:offer.id},collectionSearch(s.search,offer.id,today));
+  const results=discoveryOffers(entry,owner);
+  assert.ok(results.length>0,offer.id);
+  for(const {h,q} of results)assert.deepEqual(appliedSpecialOffers(entry,h.id,q),[offer]);
+ }
+ const nearOffer=specialOffers.find(offer=>offer.id==='special-near-dates');
+ const earlyOffer=specialOffers.find(offer=>offer.id==='special-early-booking');
+ const search=collectionSearch(s.search,earlyOffer.id,today);
+ const searchFilters=[nearOffer,earlyOffer].map(offer=>token(bonusFilterGroup,offer.title));
+ const combined={...s,search,searchFilters};
+ const {h,q}=discoveryOffers(combined,owner)[0];
+ assert.deepEqual(appliedSpecialOffers(combined,h.id,q),[earlyOffer]);
+ assert.deepEqual(appliedSpecialOffers(combined,h.id,{...q,hotelDiscountMinor:0}),[]);
+ assert.deepEqual(appliedSpecialOffers({...combined,searchFilters:[]},h.id,q),[]);
+ const otherHotel=catalog.hotels.find(hotel=>!promotions.basisPoints[hotel.id]);
+ assert.deepEqual(appliedSpecialOffers(combined,otherHotel.id,q),[]);
 });
 test('Hot-deal banner and bonus filter select the same hotels with or without travel style',()=>{
  for(const city of popularCities){

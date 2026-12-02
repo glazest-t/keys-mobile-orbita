@@ -140,3 +140,37 @@
   scrollbar-width:none;
  }
 }
+
+.collection-banner.special-offer-banner{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(52px,20%,84px);
+ column-gap:12px;
+ padding:10px clamp(12px,4vw,16px) 0;
+ background:var(--k-action-tint);
+}
+.special-offer-banner-copy{
+ display:grid;
+ justify-items:start;
+ min-width:0;
+}
+.special-offer-banner-copy>strong{
+ color:var(--k-text-primary);
+ font:600 16px/19px var(--k-font-text);
+}
+.keys-app .special-offer-banner-copy>p{
+ margin:3px 0 0;
+ color:var(--k-text-secondary);
+ font:400 13px/16px var(--k-font-text);
+}
+.collection-banner.special-offer-banner button{
+ min-height:44px;
+ padding:0 0 8px;
+ font:500 14px/19px var(--k-font-text);
+}
+.special-offer-banner>img{
+ display:block;
+ width:100%;
+ height:auto;
+ transform:translateY(-2px) scale(1.12);
+ transform-origin:right center;
+}

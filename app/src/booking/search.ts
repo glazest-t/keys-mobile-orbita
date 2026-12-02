@@ -1,7 +1,7 @@
-import {searchOptions,normalizeQuery,recentSearchQuery,type RecentSearch} from './filterSchema.ts';
+import {searchOptions,normalizeQuery,normalizeSpecialOfferCollection,recentSearchQuery,type RecentSearch} from './filterSchema.ts';
 import {hotelFacets} from './searchFacets.ts';
 import {catalog,nights,searchHotels,searchError,type Commerce,type Search} from './model.ts';
-import {specialOffer} from './specialOffers.ts';
+import {minimumEarlyBookingDays,minimumLongStayNights,specialOffer} from './specialOffers.ts';
 
 const searchDayLabel=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
 
@@ -19,7 +19,7 @@ const catalogCities=[...new Set([...popularCities,...catalog.hotels.map(hotel=>h
 export function rememberSearch(state:Commerce,value:RecentSearch):Commerce{
  const {filtersSnapshot}=value;
  const search=recentSearchQuery(value);
- const restored=filtersSnapshot?{...state,...structuredClone(filtersSnapshot)}:state;
+ const restored=normalizeSpecialOfferCollection(filtersSnapshot?{...state,...structuredClone(filtersSnapshot)}:state);
  const next={...restored,search:structuredClone(search),searchDistrict:restored.searchDistrict?.city===search.city?restored.searchDistrict:undefined};
  const entry={...structuredClone(search),filtersSnapshot:searchOptions(next)};
  const key=JSON.stringify(search);
@@ -40,8 +40,8 @@ export function collectionSearch(search:Search,kind:string,today=new Date().toLo
   const validDates=Number.isFinite(Date.parse(search.checkIn))&&search.checkIn>=today&&nights(search)>=1&&nights(search)<=30;
   const arrival=validDates?search.checkIn:today;
   const duration=validDates?nights(search):2;
-  const checkIn=offer.id==='special-near-dates'?today:offer.id==='special-seasonal'?dateAfter(today,14):arrival;
-  const stay=offer.id==='special-near-dates'?2:offer.id==='special-long-stay'?Math.max(7,duration):duration;
+  const checkIn=offer.id==='special-near-dates'?today:offer.id==='special-early-booking'?dateAfter(today,minimumEarlyBookingDays):arrival;
+  const stay=offer.id==='special-near-dates'?2:offer.id==='special-long-stay'?Math.max(minimumLongStayNights,duration):duration;
   return {...search,city:'Любой город',checkIn,checkOut:dateAfter(checkIn,stay)};
  }
  if(kind==='weekend')return {...search,checkOut:dateAfter(search.checkIn,2)};

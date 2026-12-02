@@ -1,8 +1,10 @@
 import type {Commerce,Search} from './model.ts';
+import {earlyBookingLabel,specialOffer,specialOffers} from './specialOffers.ts';
+export const bonusFilterGroup='Бонусы и скидки';
 export const queenBedLabel='Кровать «Queen size»';
 export const filterGroups = [
  {name:'Тип размещения',mode:'or',values:['Гостиница','Квартира','Апарт-отель','Гостевой дом','Хостел','Загородный дом','База отдыха','Санаторий']},
- {name:'Бонусы и скидки',mode:'or',values:['Горячие скидки','Программа лояльности отеля','Программа лояльности «Ключи»']},
+ {name:bonusFilterGroup,mode:'or',values:['Горячие скидки',...specialOffers.map(offer=>offer.title),'Программа лояльности отеля','Программа лояльности «Ключи»']},
  {name:'Звездность отеля',mode:'or',values:['Без звёзд','1 звезда','2 звезды','3 звезды','4 звезды','5 звёзд']},
  {name:'Сеть отеля',mode:'or',values:['ibis','Cosmos Hotel Group','Hyatt','Novotel','Mercure','AZIMUT Hotels','Грейс','Alean Collection','Marriott','Rixos','Mövenpick','Pullman','Swissôtel','Mantera'].sort((a,b)=>a.localeCompare(b,'ru',{sensitivity:'base'}))},
  {name:'Питание',mode:'or',values:['Завтрак включён','Собственная кухня','Завтрак и ужин включены','Полный пансион','Всё включено','Без питания']},
@@ -24,11 +26,21 @@ const aliases:Record<string,string[]>={
  'С завтраком':['Питание: Завтрак включён'],'С бассейном':['Общие удобства: Бассейн'],'Со спа':['Общие удобства: Спа'],
  'С питомцем':['Возможности бронирования: Можно с питомцем'],'С детьми':['Возможности бронирования: Можно с детьми'],
  'Спецпредложения':['Бонусы и скидки: Горячие скидки'],
+ 'Сезонные скидки':[token(bonusFilterGroup,earlyBookingLabel)],
+ [token(bonusFilterGroup,'Сезонные скидки')]:[token(bonusFilterGroup,earlyBookingLabel)],
 };
 // Ignore the retired option in saved searches and persisted prototype state.
 const retiredFilters=new Set(['Круглосуточная стойка регистрации','Общие удобства: Круглосуточная стойка регистрации',...['Только в Ключах','Эксклюзивно только в Ключах'].flatMap(value=>[value,token('Бонусы и скидки',value)])]);
 export function normalizeFilters(values:string[]=[]):string[]{return [...new Set(values.filter(value=>!retiredFilters.has(value)).flatMap(value=>aliases[value]||[filterGroups.flatMap(g=>g.values.includes(value as never)?[token(g.name,value)]:[])[0]||value]))];}
 export function groupValues(filters:string[],name:string){return normalizeFilters(filters).filter(v=>v.startsWith(name+': ')).map(v=>v.slice(name.length+2));}
+export function selectedSpecialOffers(filters:string[]){
+ const bonuses=groupValues(filters,bonusFilterGroup);
+ return specialOffers.filter(offer=>bonuses.includes(offer.title));
+}
+export function featuredSpecialOffer(filters:string[]){
+ const bonuses=groupValues(filters,bonusFilterGroup);
+ return bonuses.length===1?specialOffers.find(offer=>offer.title===bonuses[0]):undefined;
+}
 export function counterValue(filters:string[],name:string){return Math.min(10,Math.max(0,Number(groupValues(filters,name)[0])||0));}
 export const normalizeQuery=(s:string)=>s.trim().toLocaleLowerCase('ru-RU').replaceAll('ё','е');
 export const sortOptions=[['recommended','По вашим предпочтениям'],['stars-desc','Звездность отеля (от 5 до 0)'],['stars-asc','Звездность отеля (от 0 до 5)'],['reviews-desc','Лучшие по отзывам вначале'],['price','Цена (сначала низкая)'],['price-desc','Цена (сначала высокая)']] as const;
@@ -46,6 +58,13 @@ export function priceError(r:PriceRange){return r.min!==null&&r.max!==null&&r.mi
 export function convertPriceRange(r:PriceRange,to:PriceMode,nights:number):PriceRange{const convert=(v:number|null)=>v===null?null:to==='night'?Math.round(v/100/Math.max(1,nights))*100:v*Math.max(1,nights);return {min:convert(r.min),max:convert(r.max)};}
 export function priceCeiling(r:PriceRange,mode:PriceMode){return Math.ceil(Math.max(mode==='night'?3000000:10000000,r.min||0,r.max||0)/1000000)*1000000;}
 export type SearchOptions=Pick<Commerce,'searchFilters'|'searchSort'|'priceRangeMinor'|'priceMode'|'searchDistrict'|'maxNightly'|'minRating'|'collection'>;
+// Older searches kept the banner in a separate collection field.
+export function normalizeSpecialOfferCollection<T extends SearchOptions>(options:T):T{
+ const offer=specialOffer(options.collection);
+ if(!offer)return options;
+ const searchFilters=normalizeFilters([...(options.searchFilters||[]),token(bonusFilterGroup,offer.title)]);
+ return {...options,searchFilters,collection:undefined};
+}
 export type RecentSearch=Search&{filtersSnapshot?:SearchOptions};
 // Earlier prototype sessions may still have styleThemes in saved history.
 export function recentSearchQuery({filtersSnapshot:_,styleThemes:__,...query}:RecentSearch&{styleThemes?:string[]}):Search{return query;}

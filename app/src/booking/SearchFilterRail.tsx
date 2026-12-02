@@ -11,15 +11,18 @@ import {Icon} from '../ui';
 import type {Commerce} from './model';
 import {FiltersSheet,filterCount} from './Filters';
 import {districtsFor} from './offers';
-import {normalizeFilters,quickFilters,toggleQuick,sortKey,sortOptions,updateSearchOptions,priceRange,priceMode} from './filterSchema';
-export function SearchFilterRail({commerce,setCommerce,owner,map=false,getResultCount,hideAllFilters=false}:{hideAllFilters?:boolean;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;owner:string|null;map?:boolean;getResultCount?:(s:Commerce)=>number}){
+import {normalizeFilters,quickFilters,toggleQuick,sortKey,sortOptions,updateSearchOptions,priceRange,priceMode,featuredSpecialOffer,bonusFilterGroup,token} from './filterSchema';
+export function SearchFilterRail({commerce,setCommerce,owner,map=false,getResultCount,hideAllFilters=false,showSpecialOfferBanner=false}:{hideAllFilters?:boolean;showSpecialOfferBanner?:boolean;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;owner:string|null;map?:boolean;getResultCount?:(s:Commerce)=>number}){
  const november=useNovember(),hasGuestProfile=useGuestProfile();
  const styleLabel=usePrototypeCopy('Мой стиль','Под мои планы');
  const [editingStyle,setEditingStyle]=useState(false);
  const styleOwner=owner||'guest',styleThemes=commerce.swipePreferences?.[styleOwner]?.themes||[];
  const canEditStyle=!!owner||hasGuestProfile;
  const [sheet,setSheet]=useState<'filters'|'sort'|'district'|null>(null),filters=normalizeFilters(commerce.searchFilters).filter(f=>!november||!f.startsWith('Сеть отеля: ')),sort=sortKey(commerce.searchSort),count=filterCount(commerce),districts=districtsFor(commerce,owner),district=commerce.searchDistrict?.city===commerce.search.city?commerce.searchDistrict.name:undefined;
- const selectedQuick=quickFilters.filter(q=>q.values.every(v=>filters.includes(v))),extra=filters.filter(v=>!selectedQuick.some(q=>q.values.includes(v)));
+ const featuredOffer=showSpecialOfferBanner?featuredSpecialOffer(filters):undefined;
+ const bannerFilter=featuredOffer?token(bonusFilterGroup,featuredOffer.title):undefined;
+ const selectedQuick=quickFilters.filter(q=>q.values.every(v=>filters.includes(v)));
+ const extra=filters.filter(v=>v!==bannerFilter&&!selectedQuick.some(q=>q.values.includes(v)));
  const range=priceRange(commerce),hasRange=range.min!==null||range.max!==null;const money=(v:number)=>Math.round(v/100).toLocaleString('ru');
  const rangeLabel=[range.min!==null?`от ${money(range.min)}`:'',range.max!==null?`до ${money(range.max)}`:''].filter(Boolean).join(' ')+` ₽ ${priceMode(commerce)==='night'?'за ночь':'за проживание'}`;
  const sortLabel=sortOptions.find(([key])=>key===sort)![1];

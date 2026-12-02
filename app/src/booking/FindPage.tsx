@@ -7,7 +7,7 @@ import {usePrototypeText} from '../usePrototypeText';
 import {selectPrototypeText} from '../prototypeText';
 import type {RecentSearch} from './filterSchema';
 import {useNovember} from '../usePrototypeVariant';
-import {specialOffers} from './specialOffers';
+import {specialOfferArtwork,specialOffers} from './specialOffers';
 import './special-offers.css';
 import './popular-cities.css';
 import {Carousel} from '../mobile';
@@ -58,7 +58,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
  },[commerce,owner]);
  const offerCards=specialOffers.map(offer=><button type="button" className="find-offer-card" key={offer.id} data-offer={offer.art} onClick={()=>onCollection(offer.id)}>
   <span className="find-offer-copy"><strong>{offer.title}</strong><span>{offer.description}</span></span>
-  <img className="find-offer-art" src={`/brand/illustrations/special-offers/${offer.art}.png`} alt="" width="560" height="560" loading="lazy" decoding="async" draggable={false}/>
+  <img className="find-offer-art" src={specialOfferArtwork(offer.art)} alt="" width="560" height="560" loading="lazy" decoding="async" draggable={false}/>
   <span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>
  </button>);
  const preferencesArrow=<span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>;
