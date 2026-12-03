@@ -1,5 +1,24 @@
 .booking-wishes-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guest-editor{display:flex;flex-direction:column;gap:16px}
+.booking-save-guest{display:flex;align-items:center;gap:8px;min-height:44px;font:500 14px/20px Onest,sans-serif;cursor:pointer}
+.guest-form-card>.booking-save-guest{grid-column:1/-1}
+.booking-save-guest-control{display:grid;place-items:center;flex:none;color:var(--k-text-onAccent)}
+.booking-save-guest-control>*{grid-area:1/1}
+.booking-save-guest .booking-save-guest-control input{
+ appearance:none;
+ width:22px;
+ height:22px;
+ margin:0;
+ padding:0;
+ border:1px solid var(--theme-control-border,var(--k-border-subtle));
+ border-radius:6px;
+ background:var(--theme-field,var(--theme-card-a217,#ffffffd9));
+ cursor:inherit;
+}
+.booking-save-guest-control>.k-icon{visibility:hidden;pointer-events:none}
+.booking-save-guest .booking-save-guest-control input:checked{border-color:var(--k-action-primary);background:var(--k-action-primary)}
+.booking-save-guest-control input:checked+.k-icon{visibility:visible}
+.booking-save-guest-control input:focus-visible{outline:2px solid var(--theme-link,var(--k-action-primary));outline-offset:2px}
 .guest-editor .room-detail-caption{margin:0}
 .stay-wish-options{display:flex;flex-direction:column}
 .stay-wish-options>button{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border:0;background:none;color:var(--theme-text,#101320);text-align:left;font:400 15px/21px Onest}

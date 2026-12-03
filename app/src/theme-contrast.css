@@ -186,9 +186,6 @@ html[data-app-theme="dark"] .keys-app :is(.detail-scroll.nearby .detail-header,.
   color:var(--theme-icon)!important;
 }
 html[data-app-theme="dark"] .keys-app .k-list-row.danger-text>.icon-tile { color:var(--theme-error); }
-html[data-app-theme="dark"] .keys-app .hotel-loyalty-note>.icon-tile {
-  background:#44391f;color:#ffda8c;
-}
 html[data-app-theme="dark"] .keys-app .points-label .icon-tile { background:#263b60;color:var(--theme-icon); }
 html[data-app-theme="dark"] .keys-app .nearby-category-tile.museum {
   background:var(--k-icon-surface);color:var(--theme-icon);

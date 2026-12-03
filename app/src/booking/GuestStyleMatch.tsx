@@ -13,7 +13,7 @@ import {travelPlanHeart,travelPlanReasonIcon} from './travelPlansArtwork';
 import {hotelReviewPraise} from './presentation';
 import './guest-style.css';
 
-type GuestStyleMatchProps={hotelId:string;commerce:Commerce;owner:string|null;offer?:BookingQuote};
+type GuestStyleMatchProps={hotelId:string;commerce:Commerce;owner:string|null;offer?:BookingQuote;hidePromotions?:boolean};
 
 const styleHeart=<img className="guest-style-heart" src={travelPlanHeart} width={22} height={22} alt="" aria-hidden="true" draggable={false}/>;
 
@@ -35,13 +35,13 @@ export function GuestStyleReasonIcon({feature,size}:{feature:string;size:number}
  return preferenceIllustrationFor(feature)?<PreferenceIllustration label={feature} size={size} contrast/>:<Icon name="check" size={size} inheritColor/>;
 }
 
-export function useGuestStyleMatch({hotelId,commerce,owner,offer}:GuestStyleMatchProps){
+export function useGuestStyleMatch({hotelId,commerce,owner,offer,hidePromotions}:GuestStyleMatchProps){
  const enabled=useGuestProfile(),mode=usePrototypeText();
  if(!enabled)return null;
  const themes=commerce.swipePreferences?.[owner||'guest']?.themes||[];
  const {percent}=travelStyleMatch(hotelId,themes);
  if(percent===null)return null;
- const reasons=travelStyleReasonItems(hotelId,themes,hotelReviewPraise(hotelId),offer?{commerce,offer}:undefined,mode);
+ const reasons=travelStyleReasonItems(hotelId,themes,hotelReviewPraise(hotelId),offer?{commerce,offer,hidePromotions}:undefined,mode);
  return {percent,reasons};
 }
 

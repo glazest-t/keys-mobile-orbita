@@ -1,7 +1,8 @@
 import {travelStyleMatch} from './swipePreferences.ts';
 import {catalog,type Commerce} from './model.ts';
-import {counterValue,priceMode,priceRange,roomAreaGroup} from './filterSchema.ts';
+import {bonusFilterGroup,counterValue,priceMode,priceRange,roomAreaGroup} from './filterSchema.ts';
 import {appliedOfferFilters,matchesHotelFilter} from './offers.ts';
+import {specialOffers} from './specialOffers.ts';
 import {hotelFacets,matchesRate,matchesRoom,mealIncludesBreakfast} from './searchFacets.ts';
 import {hotelVisual} from './presentation.ts';
 import type {PrototypeText} from '../prototypeText.ts';
@@ -10,6 +11,7 @@ import type {BookingQuote} from '../../../prototype/domain/booking.mjs';
 
 type StyleOffer=Pick<BookingQuote,'rateId'|'lodgingMinor'|'nights'>;
 type StyleReason={feature:string;text:string};
+type StyleSearch={commerce:Commerce;offer:StyleOffer;hidePromotions?:boolean};
 
 const descriptions:Record<string,string>={
  'С детьми':'Можно отдохнуть всей семьёй',
@@ -62,13 +64,14 @@ const filterDescriptions:Record<string,string>={
  'Бесплатная парковка':'Есть бесплатная парковка','Можно с питомцем':'Можно приехать с питомцем',
 };
 
-function offerFilterReasons(hotelId:string,commerce:Commerce,offer:StyleOffer,mode:PrototypeText):StyleReason[]{
+function offerFilterReasons(hotelId:string,{commerce,offer,hidePromotions}:StyleSearch,mode:PrototypeText):StyleReason[]{
  const rate=catalog.rates.find(rate=>rate.id===offer.rateId&&rate.hotelId===hotelId);
  if(!rate)return [];
  const reasons=appliedOfferFilters(commerce).flatMap(filter=>{
   const separator=filter.indexOf(': ');
   const group=separator<0?'':filter.slice(0,separator);
   const value=separator<0?filter:filter.slice(separator+2);
+  if(hidePromotions&&group===bonusFilterGroup&&(value==='Горячие скидки'||specialOffers.some(promotion=>promotion.title===value)))return [];
   const singleFilter={...commerce,searchFilters:[filter]};
   const matches=group==='Питание'
    ?matchesRate(singleFilter,{...rate,kind:'standard'})
@@ -90,7 +93,7 @@ function offerFilterReasons(hotelId:string,commerce:Commerce,offer:StyleOffer,mo
 }
 
 /** The score stays about travel style; reasons can also explain the current search offer. */
-export function travelStyleReasonItems(hotelId:string,themeIds:string[],reviewPraise='',search?:{commerce:Commerce;offer:StyleOffer},mode:PrototypeText='standard'){
+export function travelStyleReasonItems(hotelId:string,themeIds:string[],reviewPraise='',search?:StyleSearch,mode:PrototypeText='standard'){
  const {matched}=travelStyleMatch(hotelId,themeIds);
  const rate=search&&catalog.rates.find(rate=>rate.id===search.offer.rateId&&rate.hotelId===hotelId);
  const breakfastIncluded=!!rate&&mealIncludesBreakfast(rate.mealPlan);
@@ -103,7 +106,7 @@ export function travelStyleReasonItems(hotelId:string,themeIds:string[],reviewPr
  });
  if(!search||!themeIds.length)return styleReasons.slice(0,3);
  const unique=(reasons:StyleReason[])=>reasons.filter((item,index)=>reasons.findIndex(reason=>reason.feature===item.feature)===index);
- const filters=unique(offerFilterReasons(hotelId,search.commerce,search.offer,mode));
+ const filters=unique(offerFilterReasons(hotelId,search,mode));
  return unique([...filters.slice(0,styleReasons.length?2:3),...styleReasons,...filters]).slice(0,3);
 }
 export function travelStyleReasons(hotelId:string,themeIds:string[],reviewPraise=''){

@@ -8,6 +8,8 @@ import {discountPercent} from '../app/src/booking/promotions.ts';
 import {collectionSearch,popularCities,rememberSearch} from '../app/src/booking/search.ts';
 import {earlyBookingLabel,minimumEarlyBookingDays,nearOfferDays,specialOffers} from '../app/src/booking/specialOffers.ts';
 import {saveSwipePreferences} from '../app/src/booking/swipePreferences.ts';
+import {travelStyleReasonItems} from '../app/src/booking/travelStyleReasons.ts';
+import {lowestHotelOffer,roomOffers} from '../app/src/booking/roomOffers.ts';
 const owner='promo-qa';
 function state(city){const s=ensureAccount(initialCommerce(),owner);s.accounts[owner].loyalty=false;s.search={...s.search,city,checkIn:'2026-12-12',checkOut:'2026-12-15',adults:2,childrenAges:[]};return s;}
 test('At least 30% of the catalogue has public demo promotions with discounts up to 50%',()=>{
@@ -115,4 +117,50 @@ test('Hot-deal banner and bonus filter select the same hotels with or without tr
    assert.deepEqual(fromBanner,expected,city);assert.deepEqual(fromFilter,expected,city);
   }
  }
+});
+
+test('Hotel details omit promotional matches and keep the other travel style reasons',()=>{
+ const themes=['spa'];
+ const s=saveSwipePreferences(state('Сочи'),owner,themes,true);
+ const search={...collectionSearch(s.search,'special-long-stay'),city:'Сочи'};
+ const searchFilters=['Длительное проживание','Горячие скидки'].map(title=>token(bonusFilterGroup,title));
+ const commerce={...s,search,searchFilters,minRating:4.7};
+ const result=discoveryOffers(commerce,owner,{rankByStyle:true}).find(({h})=>h.id==='pine-sochi');
+ assert.ok(result);
+ const context={commerce,offer:result.q};
+ const reasons=travelStyleReasonItems(result.h.id,themes,'',context);
+ assert.deepEqual(reasons.map(({feature})=>feature),['Длительное проживание','Горячие скидки','Тихое место']);
+ const details=travelStyleReasonItems(result.h.id,themes,'',{...context,hidePromotions:true});
+ assert.deepEqual(details.map(({feature})=>feature),['Оценка гостей','Тихое место']);
+});
+
+test('The hotel overview previews the lowest cash price without selecting a rate or spending points',()=>{
+ const commerce=startDraft(state('Сочи'),'orbit-sea','best-price',owner,undefined,{rateId:'sea-standard-breakfast'});
+ const best=lowestHotelOffer(commerce,owner);
+ const available=roomOffers(commerce,owner).flatMap(({rates})=>rates);
+ assert.equal(best.quote.lodgingMinor,Math.min(...available.map(({quote})=>quote.lodgingMinor)));
+ assert.ok(best.quote.lodgingMinor<quoteDraft(commerce,owner).lodgingMinor);
+ assert.equal(best.quote.applied.pointsMinor,0);
+ assert.equal(best.withPoints.cashDueMinor,best.quote.lodgingMinor-486000);
+ assert.equal(commerce.payment.balances[`keys:${owner}`],4860);
+ assert.equal(commerce.draft.usePoints,false);
+ assert.equal(commerce.draft.rateId,'sea-standard-breakfast');
+});
+
+test('Hotel points can make a standard rate cheaper to pay than Friendly Rate',()=>{
+ const s=state('Сочи');
+ s.accounts[owner]={hotelierStatus:'approved',loyalty:true};
+ s.payment.balances[`hotel:orbit-sea:${owner}`]=20000;
+ const commerce=startDraft(s,'orbit-sea','best-with-points',owner);
+ const best=lowestHotelOffer(commerce,owner);
+ assert.equal(commerce.draft.rateId,'sea-friendly-rate');
+ assert.equal(best.rate.id,'sea-standard-rate');
+ assert.ok(best.quote.lodgingMinor>quoteDraft(commerce,owner).lodgingMinor);
+ assert.deepEqual(best.withPoints.applied,{hotelPoints:20000,keysPoints:4860,pointsMinor:2486000});
+ assert.equal(best.withPoints.cashDueMinor,best.quote.lodgingMinor-2486000);
+ s.payment.balances[`hotel:orbit-sea:${owner}`]=0;
+ assert.equal(lowestHotelOffer(commerce,owner).rate.id,'sea-friendly-rate');
+ s.payment.balances[`keys:${owner}`]=0;
+ const withoutPoints=lowestHotelOffer(commerce,owner);
+ assert.equal(withoutPoints.withPoints.cashDueMinor,withoutPoints.quote.lodgingMinor);
 });

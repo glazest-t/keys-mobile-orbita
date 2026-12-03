@@ -1,7 +1,7 @@
 import {novemberEditorialText} from '../../prototype/domain/novemberEditorialText.mjs';
 import {entryEditorialText} from './entryEditorialText.ts';
 import {normalizeContactPhone} from './travelers/contactPhone.ts';
-export type Traveler = {id:string; name:string; surname:string; patronymic:string; birthDate:string; citizenship:string; phone:string; email:string; primary?:boolean};
+export type Traveler = {id:string; name:string; surname:string; patronymic:string; birthDate:string; citizenship:string; phone:string; email:string; primary?:boolean; phoneOptional?:true};
 export type User = {language?:'ru'|'en';travelStyleIntro?:'pending'|'seen';demoDeviceAccess?:boolean;photo?:string;helpBrowse?:{query:string;category:string};supportRequests?:import('./profile/support').SupportRequest[];supportDraft?:import('./profile/support').SupportDraft;settings?:import('./profile/settings').ProfileSettings;phone:string; name:string; travelers:Traveler[]};
 export type CodeRequest = {phone:string; issuedAt:number; expiresAt:number; resendAt:number};
 export type DemoLoginCall={phone:string;smsIssuedAt:number;expiresAt:number};
@@ -65,14 +65,17 @@ export function validateTraveler(t:Traveler,today=new Date().toISOString().slice
  if(!validName(t.surname))errors.surname='Укажите фамилию: от 2 до 40 букв';
  if(t.patronymic&&!validName(t.patronymic))errors.patronymic='Проверьте отчество';
  if(t.birthDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(t.birthDate)||!Number.isFinite(Date.parse(t.birthDate))||new Date(t.birthDate).toISOString().slice(0,10)!==t.birthDate||t.birthDate<'1900-01-01'||t.birthDate>today))errors.birthDate='Дата должна быть между 1900 годом и сегодня';
- if(!t.phone.trim())errors.phone='Укажите номер телефона';else if(!normalizeContactPhone(t.phone))errors.phone='Проверьте номер телефона';
+ if(!t.phone.trim()){if(t.primary||!t.phoneOptional)errors.phone='Укажите номер телефона';}
+ else if(!normalizeContactPhone(t.phone))errors.phone='Проверьте номер телефона';
  if(t.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t.email))errors.email='Проверьте адрес почты';
  return errors;
 }
 export function saveTraveler(state:State,traveler:Traveler):State{
  const user=state.activePhone&&state.users[state.activePhone];if(!user)throw Error('Войдите в профиль');
- if(Object.keys(validateTraveler(traveler)).length)throw Error('Проверьте данные путешественника');
- const old=user.travelers.find(t=>t.id===traveler.id);const saved={...traveler,name:traveler.name.trim(),surname:traveler.surname.trim(),phone:normalizeContactPhone(traveler.phone)!,primary:!!old?.primary};
+ const old=user.travelers.find(t=>t.id===traveler.id);
+ const saved={...traveler,name:traveler.name.trim(),surname:traveler.surname.trim(),primary:!!old?.primary};
+ if(Object.keys(validateTraveler(saved)).length)throw Error('Проверьте данные путешественника');
+ saved.phone=normalizeContactPhone(saved.phone)||'';
  const travelers=old?user.travelers.map(t=>t.id===saved.id?saved:t):[...user.travelers,saved];
  return {...state,users:{...state.users,[user.phone]:{...user,name:saved.primary?saved.name:user.name,travelers}}};
 }

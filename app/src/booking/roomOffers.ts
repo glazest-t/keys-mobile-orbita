@@ -8,6 +8,8 @@ import {available,cancellationDeadline,quoteDraft,type Commerce,type Draft,type 
 import {catalogRoomsByHotel,catalogRatesByRoom,catalogRateById,catalogIncludedServices,prioritizeFamilyPlan,travelPlanRate,travelPlanForRoom,travelPlanServiceText,travelPlanBreakfast,type CatalogRate} from './travelPlanCatalog.ts';
 import {amenityIcon} from './amenityIcons.ts';
 import {bookingServiceIncludedInRate} from './bookingAddOns.ts';
+import {calculatePayment,type Quote} from '../../../prototype/domain/payment.mjs';
+import {programWallets} from '../rewards/loyalty.ts';
 
 export type RoomFilters={selection?:RoomSelectionFilters;includeOtherPlans?:boolean;bed:'any'|'double'|'twin';breakfast:boolean;freeCancellation:boolean;payment:'any'|'at_hotel'|'online'};
 export const emptyRoomFilters:RoomFilters={bed:'any',breakfast:false,freeCancellation:false,payment:'any'};
@@ -114,6 +116,24 @@ export function groupedRoomOffers(state:Commerce,owner:string|null){
   if(packages.length)unmatched.push({room,rates:packages});
  }
  return {matching:regular,other:unmatched};
+}
+export function lowestHotelOffer(state:Commerce,owner:string|null){
+ const draft=state.draft;
+ if(!draft)return;
+ const offers=roomOffers(state,owner,{...emptyRoomFilters,selection:activeRoomFilters(state),includeOtherPlans:true});
+ const wallets=programWallets(state,owner,draft.hotelId);
+ let best:({room:typeof offers[number]['room'];withPoints:Quote}&typeof offers[number]['rates'][number])|undefined;
+ for(const {room,rates} of offers)for(const {rate,quote} of rates){
+  const withPoints=calculatePayment({
+   hotelId:draft.hotelId,lodgingMinor:quote.lodgingMinor,wallets,
+   usePoints:true,hotelBenefitsAllowed:quote.hotelBenefitsAllowed,
+  });
+  if(!best||withPoints.cashDueMinor<best.withPoints.cashDueMinor||
+     withPoints.cashDueMinor===best.withPoints.cashDueMinor&&quote.lodgingMinor<best.quote.lodgingMinor){
+   best={room,rate,quote,withPoints};
+  }
+ }
+ return best;
 }
 export function selectRoomRate(state:Commerce,owner:string|null,rateId:string):Commerce{
  const rate=catalogRateById.get(rateId),d=state.draft;

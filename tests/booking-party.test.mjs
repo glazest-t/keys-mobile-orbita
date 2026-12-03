@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,decodeCommerce,additionalGuestError} from '../app/src/booking/model.ts';
 import {bookingGuests,updateGuest,prefillAdditionalGuest,wishSummary} from '../app/src/booking/bookingParty.ts';
+import {saveBookingCompanion} from '../app/src/booking/bookingGuestSelection.ts';
 import {updateRoomSearch} from '../app/src/booking/roomOffers.ts';
+import {blankTraveler,decodeState,initialState,saveTraveler} from '../app/src/state.ts';
 const owner='+79001234567',now='2026-10-22T12:00:00Z';
 function base(){let s=ensureAccount(initialCommerce(),owner);s.search={...s.search,checkIn:'2026-11-13',checkOut:'2026-11-15',adults:4};s=startDraft(s,'orbit-sea','party-test');s.draft.contact={name:'Анна',surname:'Примерова',phone:owner,email:'anna@example.test'};return s;}
 test('Старые черновики со вторым гостем читаются без миграции',()=>{const s=base();s.draft.additionalGuest={name:'Иван',surname:'Примеров'};assert.deepEqual(bookingGuests(decodeCommerce(JSON.stringify(s)).draft),[s.draft.additionalGuest]);});
@@ -49,7 +51,6 @@ test('Ошибка оплаты сохраняет гостей и пожела�
 
 test('Бронь для другого: выбор путешественника и владелец независимы; дубль гостя убирается',async()=>{
  const {selectBookingPerson,changeBookingFor,availableBookingTravelers}=await import('../app/src/booking/bookingGuestSelection.ts');
- const {blankTraveler}=await import('../app/src/state.ts');
  const s=base(),user={phone:owner,name:'Анна',travelers:[{...blankTraveler('self'),...s.draft.contact,primary:true},{...blankTraveler('friend'),name:'Иван',surname:'Орлов',phone:'+447700900123',email:'ivan@example.test'},{...blankTraveler('third'),name:'Мария',surname:'Орлова',phone:'+79995550123'}]};
  const original=structuredClone(user),before=quoteDraft(s,owner);
  const empty={...s.draft,...changeBookingFor(s.draft,user,'other')};assert.equal(empty.contact.name,'');assert.equal(empty.bookingFor,'other');assert.equal(empty.contact.email,s.draft.contact.email);
@@ -61,4 +62,33 @@ test('Бронь для другого: выбор путешественник�
  assert.equal(record.owner,owner);assert.equal(record.draft.contact.name,'Иван');assert.equal(record.draft.guestTravelerId,'friend');assert.deepEqual(user,original);
  const restored={...s.draft,...changeBookingFor(s.draft,user,'self')};assert.equal(restored.contact.name,'Анна');assert.equal(restored.contact.phone,owner);
  assert.throws(()=>selectBookingPerson(s.draft,user,{...user.travelers[1],id:'missing'}),/не найден/);
+});
+
+test('Гость из бронирования сохраняется в попутчиках без телефона и остаётся доступен после загрузки профиля',()=>{
+ const primary={...blankTraveler('primary'),...base().draft.contact,primary:true};
+ const state={...initialState(),activePhone:owner,users:{[owner]:{name:primary.name,phone:owner,travelers:[primary]}}};
+ const guest={name:'Иван',surname:'Орлов'};
+ const saved=saveBookingCompanion(state,owner,guest,'companion');
+ const restored=decodeState(JSON.stringify(saved));
+ const traveler=restored.users[owner].travelers[1];
+ assert.deepEqual(traveler,{...blankTraveler('companion'),...guest,phoneOptional:true,primary:false});
+ assert.equal(saveTraveler(restored,{...traveler,patronymic:'Олегович'}).users[owner].travelers[1].patronymic,'Олегович');
+ assert.equal(saveBookingCompanion(saved,owner,{name:' иван ',surname:'ОРЛОВ'},'duplicate'),saved);
+ assert.deepEqual(saved.users[owner].travelers[0],primary);
+});
+
+test('Данные основного гостя дополняют попутчика, личный профиль и чужой аккаунт не меняются',()=>{
+ const primary={...blankTraveler('primary'),...base().draft.contact,primary:true};
+ const state={...initialState(),activePhone:owner,users:{[owner]:{name:primary.name,phone:owner,travelers:[primary]}}};
+ const guest={name:'Мария',surname:'Орлова'};
+ assert.equal(saveBookingCompanion(state,owner,{...primary,email:'new@example.test'},'self'),state);
+ const inactive={...state,activePhone:null};
+ assert.equal(saveBookingCompanion(inactive,owner,guest,'inactive'),inactive);
+ const saved=saveBookingCompanion(state,owner,{...guest,phone:primary.phone,email:primary.email},'companion');
+ assert.equal(saved.users[owner].travelers[1].phone,'');
+ assert.equal(saved.users[owner].travelers[1].email,'');
+ const updated=saveBookingCompanion(saved,owner,{...guest,phone:'8 999 123-45-67',email:'maria@example.test',citizenship:'Россия'},'extra');
+ assert.equal(updated.users[owner].travelers.length,2);
+ assert.deepEqual(updated.users[owner].travelers[1],{...saved.users[owner].travelers[1],phone:'+79991234567',email:'maria@example.test',citizenship:'Россия'});
+ assert.deepEqual(updated.users[owner].travelers[0],primary);
 });

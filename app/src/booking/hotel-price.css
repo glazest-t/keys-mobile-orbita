@@ -1,0 +1,61 @@
+.hotel-price-breakdown{
+ display:grid;
+ gap:14px;
+ color:var(--k-text-primary);
+ font:400 14px/20px Onest,sans-serif;
+}
+.hotel-price-breakdown :is(dl,dd){margin:0}
+.hotel-price-breakdown strong,.hotel-price-breakdown dd{font-weight:500}
+.hotel-price-context{
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr);
+ align-items:start;
+ gap:12px;
+ margin-bottom:2px;
+ padding:12px 14px;
+ border:1px solid var(--k-border-subtle);
+ border-radius:14px;
+ background:var(--k-surface-app);
+}
+.hotel-price-context-icon{display:flex;margin-top:1px;color:var(--theme-link,var(--k-action-primary))}
+.hotel-price-context-copy{display:grid;gap:4px;overflow-wrap:anywhere}
+.hotel-price-context-copy>strong{font-size:16px;line-height:22px;font-weight:600}
+.hotel-price-breakdown dl{display:grid;gap:8px}
+.hotel-price-breakdown dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.hotel-price-breakdown dd{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hotel-price-saving,.hotel-price-discounts dd{color:var(--theme-success,var(--k-text-primary))}
+.hotel-price-total{
+ margin-top:3px;
+ padding-top:11px;
+ border-top:1px solid var(--k-border-subtle);
+ font-weight:500;
+}
+.hotel-price-total dd{font:500 19px/26px Unbounded,Onest,sans-serif;letter-spacing:-.4px}
+.hotel-price-discounts{
+ padding-inline:12px;
+ border-radius:14px;
+ background:var(--theme-tint,var(--k-icon-surface));
+}
+.hotel-price-discounts summary{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ min-height:44px;
+ gap:8px;
+ color:var(--theme-link,var(--k-action-primary));
+ font-weight:500;
+ list-style:none;
+ cursor:pointer;
+}
+.hotel-price-discounts summary::-webkit-details-marker{display:none}
+.hotel-price-discounts summary>.k-icon{flex:none}
+.hotel-price-discounts[open] summary>.k-icon{transform:rotate(180deg)}
+.hotel-price-discounts[open]{padding-bottom:12px}
+.hotel-price-discounts dl>div+.hotel-price-points-deduction{
+ padding-top:8px;
+ border-top:1px solid var(--k-border-subtle);
+}
+.bottom-sheet:has(.hotel-price-breakdown) .sheet-header{padding-inline:20px}
+.bottom-sheet:has(.hotel-price-breakdown) .sheet-content{padding:0 20px 24px}
+.bottom-sheet:has(.hotel-price-breakdown) .sheet-body{padding:0}
+.hotel-price-breakdown .k-button{border-radius:14px}

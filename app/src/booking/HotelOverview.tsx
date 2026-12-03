@@ -14,19 +14,19 @@ import {PreferenceIllustration} from './PreferenceIllustration';
 import {preferenceIllustrationFor} from './preferenceIllustrations';
 import {RatingBadge} from './RatingBadge';
 import {ratePrice} from './friendlyRate';
-import {roomOffers} from './roomOffers';
-import {travelPlanRate} from './travelPlanCatalog';
+import {lowestHotelOffer} from './roomOffers';
 import {importedHotel} from './importedHotels';
 import {hotelFacets,hotelSearchSource} from './searchFacets';
 import {swipeThemes,swipeThemeTitle,matchedSwipePreferences} from './swipePreferences';
 import {hotelPreferenceFeatures} from './hotelPreferences';
-import {useState,useEffect,useRef,type Dispatch,type SetStateAction,type ReactNode} from 'react';
+import {useState,useEffect,useMemo,useRef,type Dispatch,type SetStateAction,type ReactNode} from 'react';
 import {BottomSheet,Carousel,useMobileDevice} from '../mobile';
 import {Button,Icon,IconButton} from '../ui';
 import {type Commerce,quoteDraft,catalog,formatMoney} from './model';
 import {hotelVisual,hotelStarLabel,reviewExamples,hotelReviews,hotelReviewTags,hotelReviewPraise} from './presentation';
 import {SavedButton,toggleSaved} from './Discovery';
-import {HotelPrice,HotelPriceWatch} from './HotelSheets';
+import {HotelPrice} from './HotelPrice';
+import {HotelPriceWatch} from './HotelSheets';
 import {type HotelDetail} from './HotelDetails';
 import {watchKey} from './priceWatch';
 import {useHotelPhotoStatus} from './hotelPhotoStatus';
@@ -36,12 +36,12 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const shareUrl=new URL(location.href);shareUrl.search='';shareUrl.searchParams.set('variant','november');shareUrl.searchParams.set('hotel',hotel.id);shareUrl.hash='booking-flow';
  const [shareCopied,setShareCopied]=useState(false);
  const shareHotel=async()=>{if(november&&navigator.share){try{await navigator.share({title:hotel.name,text:[v.location,v.address].join(', '),url:shareUrl.href});return;}catch(e){if((e as Error).name==='AbortError')return;}}setSheet('share');};
- const price=ratePrice(q);
+ const bestOffer=useMemo(()=>lowestHotelOffer(commerce,owner),[commerce,owner]);
+ const price=bestOffer&&ratePrice(bestOffer.quote);
+ const bestUsesPoints=!!bestOffer?.withPoints.applied.pointsMinor;
  const mode=usePrototypeText();
  const featuredStyleHeading=usePrototypeCopy('Мой стиль','Под ваши планы');
- const priceTitle=usePrototypeCopy('Общая скидка',price.discountMinor>0?'Общая скидка':'Общая цена');
- const roomPrices=isDesktop?roomOffers(commerce,owner).flatMap(offer=>offer.rates.map(({quote})=>quote.lodgingMinor)):[];
- const fromPrice=!travelPlanRate(d.rateId)&&roomPrices.length?Math.min(...roomPrices):q.lodgingMinor;
+ const priceTitle=usePrototypeCopy('Общая скидка','Цена для вас');
  const [photoIndex,setPhotoIndex]=useState(0);
  const photoPageCount=v.photos.length;
  const [galleryPhoto,setGalleryPhoto]=useState<number|null>(null);
@@ -56,7 +56,7 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  };
  const [sheet,setSheet]=useState<'price'|'share'|'watch'|'preferences'|null>(null),[tag,setTag]=useState('Все');
  const {openRoute,routeSheet}=useHotelRoute(hotel.id,()=>onDetail('route'));
- const styleReasons=useGuestStyleMatch({hotelId:hotel.id,commerce,owner,offer:d.returnTo?undefined:q})?.reasons??[];
+ const styleReasons=useGuestStyleMatch({hotelId:hotel.id,commerce,owner,offer:d.returnTo?undefined:q,hidePromotions:true})?.reasons??[];
  const preferences=commerce.swipePreferences?.[owner||'guest'];
  const themes=swipeThemes.filter(t=>preferences?.themes.includes(t.id));
  const matches=matchedSwipePreferences(hotel.id,preferences?.themes||[]);
@@ -103,7 +103,18 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
   </span>
   <Icon name="chevron-right" size={18}/>
  </button>;
- const priceBlock=<><section className="hotel-price-card"><button onClick={()=>setSheet('price')}><span><span className="personal-price"><Icon name="best-price" size={16} inheritColor/>Цена для вас</span><span className="hotel-price-value"><strong>{formatMoney(q.lodgingMinor)}</strong>{price.discountMinor>0&&<b className={price.friendly?'friendly-discount':undefined}>−{price.percent}%</b>}{price.discountMinor>0&&<s>{formatMoney(price.baseMinor)}</s>}</span></span><Icon name="chevron-right" size={18}/></button></section></>;
+ const priceBlock=bestOffer&&price&&<section className="hotel-price-card">
+  <button type="button" onClick={()=>setSheet('price')}>
+   <span>
+    <span className="personal-price"><Icon name="best-price" size={16} inheritColor/>Цена для вас</span>
+    <span className="hotel-price-value">
+     <strong>{formatMoney(bestOffer.withPoints.cashDueMinor,2)}</strong>
+     {!bestUsesPoints&&price.discountMinor>0&&<><b className={price.friendly?'friendly-discount':undefined}>−{price.percent}%</b><s>{formatMoney(price.baseMinor,2)}</s></>}
+    </span>
+   </span>
+   <Icon name="chevron-right" size={18}/>
+  </button>
+ </section>;
  const overviewSummary=<div className="hotel-overview-summary">
   {heading}
   {!isDesktop&&<><GuestStyleMatchDetails reasons={styleReasons}/>{preferencesBlock}{ratingBlock}{priceBlock}</>}
@@ -113,8 +124,8 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  return <>{isDesktop?<div className="desktop-hotel-overview">
  <button type="button" className="desktop-hotel-back" onClick={d.returnTo==='find'?onBack:onResults||onBack}><span className="desktop-hotel-back-icon"><Icon name="back" size={20} inheritColor/></span><span>{d.returnTo==='find'?'К поиску':'К списку отелей'}</span></button>
  {overviewSummary}
- <div className="desktop-hotel-top">{hero}<aside className="desktop-hotel-summary" aria-label="Ваш выбор отеля"><Button className="desktop-hotel-select-room" onClick={()=>document.getElementById('hotel-rooms')?.scrollIntoView({block:'start'})}><span>Выбрать номер</span><span>от {formatMoney(fromPrice)}</span></Button>{desktopFeatures}{preferencesBlock}{ratingBlock}{priceBlock}</aside></div>
+ <div className="desktop-hotel-top">{hero}<aside className="desktop-hotel-summary" aria-label="Ваш выбор отеля"><Button className="desktop-hotel-select-room" onClick={()=>document.getElementById('hotel-rooms')?.scrollIntoView({block:'start'})}>Выбрать номер</Button>{desktopFeatures}{preferencesBlock}{ratingBlock}{priceBlock}</aside></div>
  {rooms}<div className="source-hotel-body desktop-hotel-information">{information}</div>
  </div>:<>
-  {hero}<div ref={bodyRef} className="source-hotel-body">{overviewSummary}{information}</div></>}<BottomSheet open={!!sheet} onOpenChange={o=>{if(!o)setSheet(null);}} title={{gallery:'Фото отеля',reviews:'Отзывы гостей',price:priceTitle,map:'Расположение',share:'Поделиться отелем',watch:'Следить за ценой',preferences:'Под ваши предпочтения'}[sheet||'gallery']} snap={sheet==='preferences'?.52:sheet==='price'?.56:sheet==='watch'?.78:.65}><div className="sheet-body">{sheet==='preferences'?<div className="hotel-preferences-help"><p>{themes.length?'Учитываем ваш стиль поездки и базовый комфорт: чистоту, Wi-Fi и расположение. Сначала показываем совпавшие особенности отеля, затем — базовые критерии.':sourceMatches.length?'Показываем совпадения с пожеланиями из поиска и базовые критерии комфорта: чистоту, Wi-Fi и расположение. Вы можете дополнить свой стиль путешествий.':'Вы пока не указали предпочтения отдыха. Сейчас здесь показаны особенности отеля. Выберите, что вам важно, — и мы покажем совпадения.'}</p>{themes.length>0&&<div className="hotel-preferences-selected"><small>Ваш выбор</small><p>{themes.map(t=>swipeThemeTitle(t,mode)).join(' · ')}</p></div>}<Button onClick={()=>{setSheet(null);onPreferences();}}><Icon name="preferences" size={18} inheritColor/>Изменить параметры</Button></div>:sheet==='price'?<HotelPrice commerce={commerce} owner={owner} onClose={()=>setSheet(null)}/>:sheet==='watch'?<HotelPriceWatch onPushWatchSaved={onPushWatchSaved} key={sheet} commerce={commerce} setCommerce={setCommerce} owner={owner} onClose={()=>setSheet(null)}/>:<><h2>{hotel.name}</h2><p>{v.location} · {v.distance}</p>{november?<><Button variant="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(shareUrl.href);setShareCopied(true);}catch{setShareCopied(false);}}}>{shareCopied?novemberEditorialText("Т-1137", 'Ссылка скопирована', "Скопировали ссылку"):'Скопировать ссылку'}</Button><p className="november-share-url">{shareUrl.href}</p></>:<p className="muted">Ссылка на отель пока недоступна.</p>}</>}</div></BottomSheet>{routeSheet}<FullscreenPhotoGallery title={hotel.name} photos={v.photos.map((src,index)=>({src,label:`${hotel.name} · фото ${index+1}`}))} selected={galleryPhoto} onSelect={setGalleryPhoto} subject="отеля"/></>;
+  {hero}<div ref={bodyRef} className="source-hotel-body">{overviewSummary}{information}</div></>}<BottomSheet open={!!sheet} onOpenChange={o=>{if(!o)setSheet(null);}} title={{gallery:'Фото отеля',reviews:'Отзывы гостей',price:priceTitle,map:'Расположение',share:'Поделиться отелем',watch:'Следить за ценой',preferences:'Под ваши предпочтения'}[sheet||'gallery']} snap={sheet==='preferences'?.52:sheet==='price'?.68:sheet==='watch'?.78:.65}><div className="sheet-body">{sheet==='preferences'?<div className="hotel-preferences-help"><p>{themes.length?'Учитываем ваш стиль поездки и базовый комфорт: чистоту, Wi-Fi и расположение. Сначала показываем совпавшие особенности отеля, затем — базовые критерии.':sourceMatches.length?'Показываем совпадения с пожеланиями из поиска и базовые критерии комфорта: чистоту, Wi-Fi и расположение. Вы можете дополнить свой стиль путешествий.':'Вы пока не указали предпочтения отдыха. Сейчас здесь показаны особенности отеля. Выберите, что вам важно, — и мы покажем совпадения.'}</p>{themes.length>0&&<div className="hotel-preferences-selected"><small>Ваш выбор</small><p>{themes.map(t=>swipeThemeTitle(t,mode)).join(' · ')}</p></div>}<Button onClick={()=>{setSheet(null);onPreferences();}}><Icon name="preferences" size={18} inheritColor/>Изменить параметры</Button></div>:sheet==='price'?(bestOffer&&<HotelPrice offer={bestOffer} onClose={()=>setSheet(null)}/>):sheet==='watch'?<HotelPriceWatch onPushWatchSaved={onPushWatchSaved} key={sheet} commerce={commerce} setCommerce={setCommerce} owner={owner} onClose={()=>setSheet(null)}/>:<><h2>{hotel.name}</h2><p>{v.location} · {v.distance}</p>{november?<><Button variant="secondary" onClick={async()=>{try{await navigator.clipboard.writeText(shareUrl.href);setShareCopied(true);}catch{setShareCopied(false);}}}>{shareCopied?novemberEditorialText("Т-1137", 'Ссылка скопирована', "Скопировали ссылку"):'Скопировать ссылку'}</Button><p className="november-share-url">{shareUrl.href}</p></>:<p className="muted">Ссылка на отель пока недоступна.</p>}</>}</div></BottomSheet>{routeSheet}<FullscreenPhotoGallery title={hotel.name} photos={v.photos.map((src,index)=>({src,label:`${hotel.name} · фото ${index+1}`}))} selected={galleryPhoto} onSelect={setGalleryPhoto} subject="отеля"/></>;
 }

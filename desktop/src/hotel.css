@@ -74,7 +74,7 @@ html[data-app-theme="dark"] .desktop-hotel-reviews>.review-card{background:var(-
  .desktop-room-search-field{padding:12px}
 }
 
-.desktop-hotel-summary>.desktop-hotel-select-room{display:flex;justify-content:space-between;gap:10px;padding-inline:18px;font-size:14px;white-space:nowrap}
+.desktop-hotel-summary>.desktop-hotel-select-room{padding-inline:18px;font-size:14px;white-space:nowrap}
 .desktop-hotel-overview .room-offer-rates{padding:0}
 
 /* Booking service details, using the same modal and price footer as checkout. */

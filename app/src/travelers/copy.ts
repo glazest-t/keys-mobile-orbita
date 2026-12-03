@@ -1,1 +1,1 @@
-export const travelersTitleCopy=['Путешественники','Попутчики'] as const;
+export const travelersTitleCopy=['Путешественники','Данные гостей'] as const;

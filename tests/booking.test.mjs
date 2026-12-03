@@ -14,6 +14,18 @@ test('Обычный тариф применяет скидку отеля и р
   assert.equal(q.baseLodgingMinor,9940000);assert.equal(q.hotelDiscountMinor,497000);
   assert.equal(q.cashDueMinor,9083000);
 });
+test('Скидки применяются к оставшейся цене проживания, баллы списываются отдельно',()=>{
+ const q=calculateBookingQuote(request({
+  baseLodgingOverrideMinor:2000000,services:[],
+  lodgingDiscounts:[{kind:'long-stay',basisPoints:1000},{kind:'mobile',basisPoints:500},{kind:'hotel-loyalty',basisPoints:1000}],
+ }));
+ assert.deepEqual(q.discountSteps,[
+  {kind:'long-stay',amountMinor:200000},{kind:'mobile',amountMinor:90000},{kind:'hotel-loyalty',amountMinor:171000},
+ ]);
+ assert.equal(q.hotelDiscountMinor,461000);
+ assert.equal(q.lodgingMinor,1539000);
+ assert.equal(q.cashDueMinor,929000);
+});
 test('Friendly Rate — отдельная цена без программы отеля, баллы Ключей сохраняются',()=>{
   const q=calculateBookingQuote(request({rate:{id:'friendly',hotelId:'mantera',kind:'friendly_rate',nightlyMinor:923000},hotelierStatus:'approved'}));
   assert.equal(q.lodgingMinor,6461000);assert.equal(q.hotelDiscountMinor,0);

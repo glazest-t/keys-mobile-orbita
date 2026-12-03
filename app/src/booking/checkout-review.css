@@ -3,7 +3,8 @@
 .checkout-cost-card{padding:16px;border:1px solid var(--k-border-subtle);border-radius:24px;background:var(--k-surface-card,#fff)}
 .checkout-cost-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;padding:0 0 12px}
 .checkout-cost-details>summary::-webkit-details-marker,.checkout-hotel-rules>summary::-webkit-details-marker{display:none}
-.checkout-cost-details>summary strong{display:block;font:600 16px/22px var(--k-font-text);color:var(--k-text-primary)}
+.checkout-cost-details>summary strong,
+.hotel-loyalty-note--accent .hotel-loyalty-note-copy>strong{display:block;font:600 16px/22px var(--k-font-text);color:var(--k-text-primary)}
 .checkout-cost-arrow{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--k-action-tint,#eaf1ff);color:var(--theme-link,var(--k-action-primary))}
 .checkout-review details[open]>summary .k-icon{transform:rotate(180deg)}
 .checkout-cost-expanded{padding-bottom:16px}

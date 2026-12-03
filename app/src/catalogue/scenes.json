@@ -345,6 +345,16 @@
     "step": "hotel"
   },
   {
+    "id": "booking-hotel-best-price",
+    "title": "Об отеле · Цена для вас",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "step": "hotel",
+    "rateId": "sea-standard-breakfast",
+    "loyalty": true,
+    "actions": [{ "selector": ".hotel-price-card button" }]
+  },
+  {
     "id": "booking-hotel-style",
     "title": "Об отеле · Под ваш стиль",
     "group": "Отель и бронирование",
@@ -1246,7 +1256,7 @@
   },
   {
     "id": "travelers",
-    "title": "Путешественники",
+    "title": "Данные гостей",
     "group": "Профиль и история",
     "route": "travelers",
     "trip": "empty"
@@ -1323,7 +1333,7 @@
   },
   {
     "id": "traveler",
-    "title": "Данные путешественника",
+    "title": "Данные гостя",
     "group": "Профиль и история",
     "route": "traveler"
   },
@@ -1404,6 +1414,14 @@
     "group": "Бронирование",
     "route": "booking-flow",
     "step": "rooms",
+    "loyalty": true
+  },
+  {
+    "id": "booking-loyalty-first-level",
+    "title": "Оплата · первый уровень программы лояльности",
+    "group": "Бронирование",
+    "route": "booking-flow",
+    "step": "checkout",
     "loyalty": true
   },
   {

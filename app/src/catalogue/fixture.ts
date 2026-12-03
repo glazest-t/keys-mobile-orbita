@@ -47,6 +47,7 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.route==='traveler'||scene.route==='edit')state.selectedTravelerId='companion';
  if(scene.firstFind)state.users[owner].travelStyleIntro='pending';
  if(scene.loyalty)commerce={...commerce,hotelMemberships:{...commerce.hotelMemberships,[owner]:{...commerce.hotelMemberships?.[owner],'orbit-sea':true}}};
+ if(scene.id==='booking-loyalty-first-level')commerce={...commerce,hotelLoyaltySeeds:{...commerce.hotelLoyaltySeeds,[owner]:{}}};
  if(scene.role&&scene.role!=='guest'){
   commerce=registerHotelierInterest(commerce,owner,{name:'Юра Костин',hotel:'Travelline'});
   if(scene.role!=='interested'){
@@ -74,6 +75,11 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
   commerce=startDraft(commerce,rate?.hotelId||'orbit-sea','catalogue-draft',owner);
   if(rate)commerce=selectRoomRate(commerce,owner,rate.id);
   commerce={...commerce,draft:{...commerce.draft!,step:scene.step,contact:{name:'Татьяна',surname:'Соколова',phone:owner,email:'tatyana@example.test'}}};
+  if(scene.id==='booking-hotel-best-price'){
+   const demoLodgingDiscounts:NonNullable<NonNullable<Commerce['draft']>['demoLodgingDiscounts']>=[{kind:'long-stay',basisPoints:1000}];
+   if(!isDesktop)demoLodgingDiscounts.push({kind:'mobile',basisPoints:500});
+   commerce={...commerce,draft:{...commerce.draft!,demoLodgingDiscounts}};
+  }
   if(scene.nearbyDates){
    const d=commerce.draft!,start=Date.parse(d.search.checkIn+'T00:00:00Z'),end=Date.parse(d.search.checkOut+'T00:00:00Z');
    const prices={...commerce.demoOfferPrices};
