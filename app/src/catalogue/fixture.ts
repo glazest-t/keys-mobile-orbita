@@ -4,6 +4,7 @@ import {isDesktop} from '../desktop/surface';
 import {createFinderChat,sendFinderMessage,completeFinderReply} from '../assistant/model';
 import {submitSupport} from '../profile/support';
 import {confirmPin} from '../profile/settings';
+import {historyFixture} from '../profile/historyDemo';
 import {addNotificationExamples} from '../booking/notifications';
 import {requestBreakfast,availableBreakfastDates} from '../booking/serviceRequests';
 import {confirmPricedServices} from '../booking/servicePayment';
@@ -23,7 +24,7 @@ import {savePriceWatch,watchKey} from '../booking/priceWatch';
 import {roomOffers,selectRoomRate} from '../booking/roomOffers';
 import {saveSwipePreferences} from '../booking/swipePreferences';
 import {freeTextDraft,saveFreeText} from '../booking/preferences';
-export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;rateId?:string;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
+export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStayHotelId?:string;rateId?:string;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
 export const catalogueScene:CatalogueScene|null=typeof location==='undefined'?null:(scenes as CatalogueScene[]).find(s=>s.id===new URLSearchParams(location.search).get('catalogue'))||null;
 export type CatalogueFixture={state:State;commerce:Commerce};
 export async function createCatalogueFixture(scene:CatalogueScene):Promise<CatalogueFixture>{
@@ -33,6 +34,12 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  const now=Date.now();
  const futureDates=['record-cancel','hotel-route'].includes(scene.id)?{checkIn:new Date(now+7*86400000).toISOString().slice(0,10),checkOut:new Date(now+9*86400000).toISOString().slice(0,10)}:undefined;
  let commerce=activateTripScenario(initial,owner,(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
+ if(scene.pastStayHotelId){
+  const pastStay=historyFixture(owner,scene.pastStayHotelId,'KEYS-102','past');
+  commerce={...commerce,bookings:[...commerce.bookings,pastStay],payment:{
+   ...commerce.payment,operations:{...commerce.payment.operations,[pastStay.operation.id]:pastStay.operation},
+  }};
+ }
  if(isDesktop&&(scene.nearbyDates||['booking-hotel','results'].includes(scene.id))){
   // Leave two earlier dates in the catalogue carousel so both arrows can be used.
   const search=commerce.search;

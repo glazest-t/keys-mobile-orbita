@@ -351,6 +351,7 @@
     "route": "booking-flow",
     "step": "hotel",
     "rateId": "sea-standard-breakfast",
+    "pastStayHotelId": "orbit-sea",
     "loyalty": true,
     "actions": [{ "selector": ".hotel-price-card button" }]
   },
@@ -692,7 +693,7 @@
         "selector": ".booking-add-guest"
       },
       {
-        "text": "Выбрать путешественника"
+        "selector": ".booking-choose-saved-guest"
       }
     ]
   },

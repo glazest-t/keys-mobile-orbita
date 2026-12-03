@@ -1,4 +1,5 @@
 import {useNovember} from '../usePrototypeVariant';
+import {usePrototypeCopy} from '../usePrototypeText';
 import {DialogActions} from '../dialogActions';
 import type {User} from '../state';
 import {SavedTravelerList,SaveGuestCheckbox} from './BookingGuestContact';
@@ -24,6 +25,8 @@ export function BookingGuestDetails({draft}:{draft:Draft}){
 type EditorProps={user?:User|null;draft:Draft;mode:'secondGuest'|'wishes';index:number;onChange:(patch:Partial<Draft>)=>void;onSaveCompanion:(guest:BookingCompanion)=>void;onClose:()=>void};
 export function GuestEditor({draft,user,mode,index,onChange,onSaveCompanion,onClose}:EditorProps){
  const november=useNovember();
+ const chooseGuestLabel=usePrototypeCopy('Выбрать путешественника','Выбрать гостя');
+ const saveGuestLabel=usePrototypeCopy('Сохранить данные в профиле','Запомнить для будущих поездок');
  const [choosing,setChoosing]=useState(false);
  const [saveContact,setSaveContact]=useState(false);
  const [error,setError]=useState(''),keyboard=useKeyboard(),id=useId();
@@ -42,10 +45,10 @@ export function GuestEditor({draft,user,mode,index,onChange,onSaveCompanion,onCl
   close();
  };
  return <div className="guest-editor">
-  {saved.length>0&&<Button variant="secondary" onClick={()=>{keyboard.hide();setChoosing(true);}}><Icon name="guests" size={18} inheritColor/>Выбрать путешественника</Button>}
+  {saved.length>0&&<Button variant="secondary" className="booking-choose-saved-guest" onClick={()=>{keyboard.hide();setChoosing(true);}}><Icon name="guests" size={18} inheritColor/>{chooseGuestLabel}</Button>}
   <p className="room-detail-caption">Данные гостя для заселения</p>
   {(['name','surname'] as const).map((key,i)=><Field key={key} label={i?'Фамилия':'Имя'} value={guest[key]} onChange={e=>update({...guest,[key]:e.target.value})}/>)}
-  <SaveGuestCheckbox checked={saveContact} onChange={setSaveContact}/>
+  <SaveGuestCheckbox checked={saveContact} onChange={setSaveContact} label={saveGuestLabel}/>
   {error&&<p className="field-error" role="alert">{error}</p>}
   <DialogActions><Button onClick={save}>Готово</Button>{bookingGuests(draft)[index]&&<Button variant="ghost" onClick={()=>{onChange(updateGuest(draft,index,null));close();}}>Удалить гостя</Button>}</DialogActions>
  </div>;

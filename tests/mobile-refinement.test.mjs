@@ -5,6 +5,7 @@ import {formatMoney} from '../app/src/booking/model.ts';
 import {activateTripScenario} from '../app/src/booking/demoTripScenarios.ts';
 import {initialCommerce} from '../app/src/booking/model.ts';
 import {breakfastSummary} from '../app/src/booking/breakfastSummary.ts';
+import {lodgingNightPrices} from '../app/src/booking/bookingPaymentView.ts';
 const owner='+79990000001';
 test('Новый профиль получает один шаг стиля, повторный вход сохраняет просмотр',()=>{
  let s=completeName(verifyCode(requestCode(initialState(),owner),'123456'),'Анна');
@@ -18,10 +19,15 @@ test('Новый профиль получает один шаг стиля, п�
  assert.equal(s.users[owner].travelStyleIntro,undefined);
 });
 test('Денежные значения округляются до рубля, в том числе скидки и ноль',()=>{
- for(const [minor,expected] of [[123449,1234],[123450,1235],[0,0],[99,1],[-123450,-1235]]){
+ for(const [minor,expected] of [[123449,1234],[123450,1235],[0,0],[99,1],[-49,0],[-50,-1],[-123450,-1235]]){
   const actual=formatMoney(minor);assert.ok(!actual.includes(','));
   assert.equal(actual,new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',maximumFractionDigits:0}).format(expected));
  }
+});
+test('Округлённые цены по ночам складываются в отображаемую стоимость проживания',()=>{
+ const amounts=lodgingNightPrices('2026-12-10',7,999951).map(row=>row.amountMinor);
+ assert.deepEqual(amounts,[142900,142900,142900,142900,142800,142800,142800]);
+ assert.equal(formatMoney(amounts.reduce((sum,amount)=>sum+amount,0)),formatMoney(999951));
 });
 test('Завтрак в поездке: добавлен, включён, отменён; доставка учитывается отдельно',()=>{
  const s=activateTripScenario(initialCommerce(),owner,'staying','breakfast-summary');const b=s.bookings[0];

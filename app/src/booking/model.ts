@@ -179,7 +179,7 @@ export function cancellationPreview(b:Booking,now=new Date().toISOString()){
  let serviceCashReturn=0,servicePenalty=0;for(const r of b.serviceRequests||[]){const refund=serviceCancellation(r,now);serviceCashReturn+=refund.cashReturn;servicePenalty+=refund.penalty;for(const [id,n] of Object.entries(refund.pointReturns))pointReturns[id]=(pointReturns[id]||0)+n;}
  return {penalty:penalty+servicePenalty,serviceCashReturn,servicePenalty,cashReturn:b.operation.paidCashMinor-cashKept+serviceCashReturn,pointReturns,pointsReturn:Object.values(pointReturns).reduce((a,b)=>a+b,0),due};
 }
-export function formatMoney(minor:number,maximumFractionDigits=0){return new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:0,maximumFractionDigits}).format(minor/100);}
+export {formatMoney} from './formatMoney.ts';
 export function dateLabel(s:Search){const f=(d:string)=>new Date(d+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});return `${f(s.checkIn)} — ${f(s.checkOut)}`;}
 export function guestLabel(s:Search){return `${s.adults} взр.${s.childrenAges.length?` · ${s.childrenAges.length} дет.`:''}`;}
 export const hotelPhoto=(id:string)=>hotelVisual(id).photos[0];

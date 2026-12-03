@@ -51,6 +51,19 @@
 .hotel-price-discounts summary>.k-icon{flex:none}
 .hotel-price-discounts[open] summary>.k-icon{transform:rotate(180deg)}
 .hotel-price-discounts[open]{padding-bottom:12px}
+.hotel-price-discount-level{
+ display:block;
+ box-sizing:border-box;
+ width:fit-content;
+ max-width:100%;
+ margin-top:4px;
+ padding:2px 8px;
+ border:1px solid var(--k-border-subtle);
+ border-radius:8px;
+ background:var(--k-surface-card);
+ color:var(--theme-link,var(--k-action-primary));
+ font:500 13px/18px var(--k-font-text);
+}
 .hotel-price-discounts dl>div+.hotel-price-points-deduction{
  padding-top:8px;
  border-top:1px solid var(--k-border-subtle);

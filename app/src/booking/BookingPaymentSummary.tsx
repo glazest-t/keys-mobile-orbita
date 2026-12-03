@@ -14,7 +14,6 @@ export function MoneyRow({label,amount,detail,tone='',children}:{label:ReactNode
 }
 const nightPlural=new Intl.PluralRules('ru');
 const nightDate=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
-const nightMoney=new Intl.NumberFormat('ru-RU',{style:'currency',currency:'RUB',minimumFractionDigits:0,maximumFractionDigits:2});
 
 function LodgingCostLine({checkIn,nights,amount,discounted}:{checkIn:string;nights:number;amount:number;discounted:boolean}){
  const [open,setOpen]=useState(false);
@@ -30,7 +29,7 @@ function LodgingCostLine({checkIn,nights,amount,discounted}:{checkIn:string;nigh
   </button>
   <div className="payment-night-prices" id={id} hidden={!open}>
    <div className="payment-night-heading"><strong>Стоимость по ночам</strong>{discounted&&<span>До скидок</span>}</div>
-   <ul role="list">{rows.map(({date,amountMinor})=><li key={date}><time dateTime={date}>{nightDate.format(new Date(date))}</time><span>{nightMoney.format(amountMinor/100)}</span></li>)}</ul>
+   <ul role="list">{rows.map(({date,amountMinor})=><li key={date}><time dateTime={date}>{nightDate.format(new Date(date))}</time><span>{formatMoney(amountMinor)}</span></li>)}</ul>
   </div>
  </div>;
 }

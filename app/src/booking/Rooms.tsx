@@ -105,9 +105,9 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
      </div>
      <div className="room-rate-price">
       <div>
-       {price.discountMinor>0&&<small><s>{formatMoney(price.baseMinor,2)}</s></small>}
+       {price.discountMinor>0&&<small><s>{formatMoney(price.baseMinor)}</s></small>}
        <span className="room-current-price">
-        <strong>{formatMoney(q.lodgingMinor,2)}</strong>
+        <strong>{formatMoney(q.lodgingMinor)}</strong>
         {price.discountMinor>0&&<b className={price.friendly&&appearance!=='friendly'?'friendly-discount':undefined}>−{price.percent}%</b>}
        </span>
        <small>за {q.nights} {november?(q.nights%10===1&&q.nights%100!==11?'ночь':q.nights%10>=2&&q.nights%10<=4&&(q.nights%100<12||q.nights%100>14)?'ночи':'ночей'):'ноч.'}</small>
