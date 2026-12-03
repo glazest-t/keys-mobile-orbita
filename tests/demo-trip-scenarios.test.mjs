@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialCommerce,ensureAccount,decodeCommerce} from '../app/src/booking/model.ts';
+import {initialCommerce,ensureAccount,decodeCommerce,cancellationPreview,nights} from '../app/src/booking/model.ts';
 import {activateTripScenario,restoreTripData,activeTripScenario,tripScenarios} from '../app/src/booking/demoTripScenarios.ts';
+import {amendmentInput,previewAmendment} from '../app/src/booking/amendment.ts';
 import {historyTrips} from '../app/src/profile/history.ts';
 import {keyAccess} from '../app/src/booking/stay.ts';
 import {checkoutDay,stayBill} from '../app/src/booking/stayBill.ts';
@@ -18,6 +19,17 @@ test('Все сценарии независимы и дают согласов�
   assert.equal(keyAccess(b,now).available,['staying','departure'].includes(id));
   if(id==='departure')assert.equal(checkoutDay(b,now),true);
   if(id==='completed'){assert.equal(b.stay.status,'checked_out');assert.equal(stayBill(b).due,0);assert.equal(b.review,undefined);}
+ }
+});
+test('Предстоящую демобронь можно изменить и отменить после исходной даты заезда',()=>{
+ const later='2026-12-03T19:00:00Z';
+ for(const scenario of ['upcoming','history']){
+  const state=activateTripScenario(initialCommerce(),owner,scenario,'later-demo',Date.parse(later));
+  const booking=state.bookings[0];
+  assert.ok(Date.parse(booking.draft.search.checkIn+'T15:00:00+03:00')>Date.parse(later));
+  assert.equal(nights(booking.draft.search),2);
+  assert.doesNotThrow(()=>previewAmendment(state,owner,booking.id,amendmentInput(booking),later));
+  assert.equal(cancellationPreview(booking,later).penalty,0);
  }
 });
 test('Переключение и reload не теряют исходные данные и не вкладывают копии друг в друга',()=>{

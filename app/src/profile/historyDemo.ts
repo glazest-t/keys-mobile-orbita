@@ -1,11 +1,13 @@
 import {initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,cancelBooking,catalog,type Commerce} from '../booking/model.ts';
 import {demoCheckIn} from '../booking/stay.ts';
 import {demoCheckoutDay,confirmCheckout} from '../booking/stayBill.ts';
+import {demoStayDates,upcomingDemoStayDates} from '../booking/demoTripDates.ts';
 import {restoreTripByNumber} from './history.ts';
 /** Local fixtures only. Real booking lookup requires a hotel integration and guest verification. */
-export function historyFixture(owner:string,hotelId:string,number:string,status:'future'|'past'|'cancelled'){
+export function historyFixture(owner:string,hotelId:string,number:string,status:'future'|'past'|'cancelled',now=Date.now()){
  let s=ensureAccount(initialCommerce(),owner);const h=catalog.hotels.find(h=>h.id===hotelId)!;
- s={...s,search:{city:h.city,checkIn:'2026-11-13',checkOut:'2026-11-15',adults:1,childrenAges:[]}};
+ const dates=status==='future'?upcomingDemoStayDates(now):demoStayDates;
+ s={...s,search:{city:h.city,...dates,adults:1,childrenAges:[]}};
  s=startDraft(s,hotelId,number+'-'+owner,null,s.search.checkIn);
  s.draft!.contact={name:'Татьяна',surname:'Примерова',phone:owner,email:'tatyana@example.test'};
  s=commitBooking(s,owner,quoteDraft(s,owner),'success','2026-10-27T12:00:00Z');
