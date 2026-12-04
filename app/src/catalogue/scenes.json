@@ -1453,6 +1453,36 @@
     "lodgingPriceMinor": 1667000
   },
   {
+    "id": "booking-loyalty-moscow",
+    "title": "Оплата · Аквамарин · скидка 5%",
+    "group": "Бронирование",
+    "route": "booking-flow",
+    "step": "checkout",
+    "adults": 1,
+    "rateId": "moscow-akvamarin-zont-hotel-group-rate",
+    "loyalty": false
+  },
+  {
+    "id": "booking-loyalty-kazan",
+    "title": "Оплата · Орбита Казань · балльная программа",
+    "group": "Бронирование",
+    "route": "booking-flow",
+    "step": "checkout",
+    "adults": 1,
+    "rateId": "kazan-city-rate",
+    "loyalty": false
+  },
+  {
+    "id": "booking-loyalty-sochi",
+    "title": "Оплата · Кедровая тропа · скидка и баллы",
+    "group": "Бронирование",
+    "route": "booking-flow",
+    "step": "checkout",
+    "adults": 1,
+    "rateId": "sochi-style-park-rate",
+    "loyalty": false
+  },
+  {
     "id": "trip-breakfast-paid",
     "title": "Проживание · завтрак оплачен",
     "group": "Поездка и проживание",

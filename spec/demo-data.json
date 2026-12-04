@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "disclaimer": "Первые пять отелей и фотографии — из пользовательских макетов. Восемь объектов Казани вымышлены для проверки фильтров; их сети, характеристики и фотографии — демонстрационные. Цены, наличие, отзывы и операции — тестовые. Персональные данные вымышлены. Двадцать московских отелей добавлены из пользовательской ссылки Ozon Travel (снимок 27.10.2026): реальные названия, фото, рейтинги, опубликованные удобства и цены. Недостающие поля номеров и правила бронирования — тестовые по согласованию пользователя; точные границы в spec/imported-hotels.json. Цены фиксированы и не обновляются с Ozon. Добавлены 20 объектов Санкт-Петербурга по ссылке Ozon, снимок цен за 5–8 ноября 2026 для двух гостей. Применяется опубликованная округлённая цена за ночь: итог за три ночи может отличаться от исходного на 1 рубль. Недостающие параметры и наличие тестовые; отзывы вымышлены. Шесть отелей Сочи с идентификатором sochi-style-* вымышлены для проверки стиля путешествий и фильтров. Фотографии иллюстративные. Для исследования выдачи также добавлены вымышленные отели Москвы, Санкт-Петербурга, Казани, Калининграда и Алтая. Точки таких объектов на карте выдачи условные, фотографии иллюстративные. 26 отелей Сочи добавлены из выдачи Ozon Travel, снимок 30.11.2026 для 12–13.12.2026. Названия, фотографии, оценки, расстояния, показанные удобства и цены взяты из выдачи. Номера, тарифы и наличие для бронирования демонстрационные. Для стартовой выдачи популярных городов добавлены три вымышленные гостиницы с иллюстративными фотографиями и условными точками на карте.",
+  "disclaimer": "Первые пять отелей и фотографии — из пользовательских макетов. Восемь объектов Казани вымышлены для проверки фильтров; их сети, характеристики и фотографии — демонстрационные. Цены, наличие, отзывы и операции — тестовые. Персональные данные вымышлены. Двадцать московских отелей добавлены из пользовательской ссылки Ozon Travel (снимок 27.10.2026): реальные названия, фото, рейтинги, опубликованные удобства и цены. Недостающие поля номеров и правила бронирования — тестовые по согласованию пользователя; точные границы в spec/imported-hotels.json. Цены фиксированы и не обновляются с Ozon. Добавлены 20 объектов Санкт-Петербурга по ссылке Ozon, снимок цен за 5–8 ноября 2026 для двух гостей. Применяется опубликованная округлённая цена за ночь: итог за три ночи может отличаться от исходного на 1 рубль. Недостающие параметры и наличие тестовые; отзывы вымышлены. Шесть отелей Сочи с идентификатором sochi-style-* вымышлены для проверки стиля путешествий и фильтров. Фотографии иллюстративные. Для исследования выдачи также добавлены вымышленные отели Москвы, Санкт-Петербурга, Казани, Калининграда и Алтая. Точки таких объектов на карте выдачи условные, фотографии иллюстративные. 26 отелей Сочи добавлены из выдачи Ozon Travel, снимок 30.11.2026 для 12–13.12.2026. Названия, фотографии, оценки, расстояния, показанные удобства и цены взяты из выдачи. Номера, тарифы и наличие для бронирования демонстрационные. Для стартовой выдачи популярных городов добавлены три вымышленные гостиницы с иллюстративными фотографиями и условными точками на карте. Условия программ лояльности вымышлены для прототипа, в том числе у реальных объектов.",
   "currency": "RUB",
   "user": {
     "id": "guest-demo",
@@ -56,6 +56,7 @@
       "name": "Орбита Казань",
       "city": "Казань",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -263,7 +264,7 @@
       "id": "moscow-akvamarin-zont-hotel-group",
       "name": "Отель Аквамарин ZONT Hotel Group",
       "city": "Москва",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 500,
       "checkInTime": "15:00",
       "checkOutTime": "12:00"
     },
@@ -351,7 +352,8 @@
       "id": "spb-osobnyak-molvo",
       "name": "Отель Особняк Молво",
       "city": "Санкт-Петербург",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 500,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00"
     },
@@ -484,7 +486,7 @@
       "id": "sochi-style-family",
       "name": "Летний двор",
       "city": "Сочи",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 500,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "styleExample": true,
@@ -497,7 +499,8 @@
       "id": "sochi-style-park",
       "name": "Кедровая тропа",
       "city": "Сочи",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 700,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "styleExample": true,
@@ -550,6 +553,7 @@
       "name": "Причал на Яузе",
       "city": "Москва",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -562,7 +566,8 @@
       "id": "moscow-style-lime",
       "name": "Липовый квартал",
       "city": "Москва",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 700,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -576,6 +581,7 @@
       "name": "Линии и сады",
       "city": "Санкт-Петербург",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -614,7 +620,8 @@
       "id": "kazan-style-river",
       "name": "Чайка над Казанкой",
       "city": "Казань",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 500,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -627,7 +634,7 @@
       "id": "kaliningrad-style-harbor",
       "name": "Дом у старой гавани",
       "city": "Калининград",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 500,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -652,6 +659,7 @@
       "name": "Соль и тмин",
       "city": "Калининград",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -688,6 +696,7 @@
       "name": "Тихая Катунь",
       "city": "Алтай",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -699,7 +708,8 @@
       "id": "altai-style-mountain",
       "name": "Горная слобода",
       "city": "Алтай",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 800,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -780,6 +790,7 @@
       "name": "Горная Кадриль",
       "city": "Сочи",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00"
     },
@@ -956,6 +967,7 @@
       "name": "Панорама Оки",
       "city": "Нижний Новгород",
       "hotelDiscountBasisPoints": 0,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -967,7 +979,8 @@
       "id": "yekaterinburg-demo-iset",
       "name": "Исетский двор",
       "city": "Екатеринбург",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 500,
+      "hotelPointsProgram": true,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
@@ -979,7 +992,7 @@
       "id": "vladivostok-demo-bay",
       "name": "Восточная гавань",
       "city": "Владивосток",
-      "hotelDiscountBasisPoints": 0,
+      "hotelDiscountBasisPoints": 700,
       "checkInTime": "15:00",
       "checkOutTime": "12:00",
       "demoMapCoordinates": [
