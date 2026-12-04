@@ -2,7 +2,7 @@ import type {BookingSummaryExample} from '../booking/BookingSummary';
 import {getPrototypeText,selectPrototypeText} from '../prototypeText';
 import {isDesktop} from '../desktop/surface';
 import {createFinderChat,sendFinderMessage,completeFinderReply} from '../assistant/model';
-import {submitSupport} from '../profile/support';
+import {replyToSupportMessage,sendSupportMessage,submitSupport} from '../profile/support';
 import {confirmPin} from '../profile/settings';
 import {historyFixture} from '../profile/historyDemo';
 import {addNotificationExamples} from '../booking/notifications';
@@ -104,6 +104,11 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
   if(scene.step==='confirmation')commerce=commitBooking(commerce,owner,quoteDraft(commerce,owner),'success');
  }
  if(scene.route==='notifications')commerce=addNotificationExamples(commerce,owner);
+ if(scene.id==='support-unread'){
+  const at=new Date(now).toISOString();
+  state=sendSupportMessage(state,owner,'catalogue-chat','Подскажите, как изменить даты поездки.',at);
+  state=replyToSupportMessage(state,owner,'guest:catalogue-chat',at);
+ }
  if(scene.support)state=submitSupport(state,commerce,owner,'catalogue-support',{topic:'Бронирование',text:'Подскажите, как изменить даты поездки.'});
  if(scene.pinConfigured)state=await confirmPin(state,owner,'1234','1234');
  if(scene.breakfast){

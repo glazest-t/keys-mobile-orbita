@@ -1,25 +1,22 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {useNovember} from '../usePrototypeVariant';
-import {TechnicalSupportForm} from './TechnicalSupportForm';
 import {isDesktop} from '../desktop/surface';
 import {useState,type Dispatch,type SetStateAction} from 'react';
 import {Carousel,useKeyboard} from '../mobile';
 import {Button,Empty,Field,Icon,Row} from '../ui';
 import type {State,User} from '../state';
-import type {Commerce} from '../booking/model';
 import {helpArticles} from './support';
 import './history.css';
 import './support.css';
-// Legacy support links open the help centre instead of an unavailable support form.
+// Legacy request links open the help centre.
 export const isSupportRoute=(r:string)=>r==='help'||r==='support-new'||r.startsWith('help-article/')||r.startsWith('support-new/')||r.startsWith('support-request/');
-export const supportTitle=(r:string)=>r==='support-new'?'Написать в техподдержку':r==='help'?'Помощь и поддержка':'Помощь';
+export const supportTitle=(r:string)=>r==='help'?'Помощь и поддержка':'Помощь';
 export const supportBack=(_r:string)=>['help','support-new'].includes(_r)?'profile':'help';
-export function SupportPage({state,commerce,setState,user,route:requestedRoute,onNavigate:go}:{state:State;setState:Dispatch<SetStateAction<State>>;commerce:Commerce;user:User;route:string;onNavigate:(r:string)=>void;onChat:(id:string)=>void;onToast:(s:string)=>void}){
+export function SupportPage({setState,user,route:requestedRoute,onNavigate:go}:{setState:Dispatch<SetStateAction<State>>;user:User;route:string;onNavigate:(r:string)=>void}){
  const november=useNovember();
  const route=requestedRoute.startsWith('support-')?'help':requestedRoute,keyboard=useKeyboard();
  const [query,setQuery]=useState(user.helpBrowse?.query||''),[category,setCategory]=useState(user.helpBrowse?.category||'Все');
  const browse=(patch:Partial<{query:string;category:string}>)=>{if(patch.query!==undefined)setQuery(patch.query);if(patch.category!==undefined)setCategory(patch.category);setState(s=>({...s,users:{...s.users,[user.phone]:{...s.users[user.phone],helpBrowse:{query,category,...patch}}}}));};
- if(november&&requestedRoute==='support-new')return <div className="profile-history-page support-page"><TechnicalSupportForm state={state} setState={setState} commerce={commerce} user={user} onBack={()=>go('profile')}/></div>;
  let content;
  if(route==='help'){
  const articles=helpArticles.filter(a=>(!november||a.id!=='notifications')&&(category==='Все'||a.category===category)&&(a.title+' '+a.text).toLocaleLowerCase('ru-RU').includes(query.trim().toLocaleLowerCase('ru-RU')));

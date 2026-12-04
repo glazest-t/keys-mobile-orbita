@@ -12,6 +12,9 @@
 .keys-app .profile-page .k-list-row{padding:9px 12px;min-height:54px;grid-template-columns:36px minmax(0,1fr) auto;gap:12px}
 .keys-app .profile-page .k-list-row+.k-list-row:before{left:12px;right:12px}
 .profile-page .k-list-row small{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.profile-support-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-support-unread{flex:0 0 8px;height:8px;border-radius:50%;background:var(--theme-link,var(--k-action-primary))}
+.profile-support-unread>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .profile-page .danger-text>span:nth-child(2){color:var(--theme-error,#e5484d)}
 
 .profile-navigation-group{display:flex;flex-direction:column;gap:8px}

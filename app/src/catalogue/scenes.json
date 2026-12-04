@@ -1333,6 +1333,20 @@
     "trip": "empty"
   },
   {
+    "id": "support-chat",
+    "title": "Поддержка «Ключей»",
+    "group": "Профиль и история",
+    "route": "support-new",
+    "trip": "empty"
+  },
+  {
+    "id": "support-unread",
+    "title": "Непрочитанный ответ поддержки",
+    "group": "Профиль и история",
+    "route": "profile",
+    "trip": "empty"
+  },
+  {
     "id": "traveler",
     "title": "Данные гостя",
     "group": "Профиль и история",

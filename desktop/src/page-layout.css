@@ -276,43 +276,12 @@
 .desktop-app .record-flow .document-open { padding: 0; }
 
 /* Technical support follows the shared profile-subpage frame. */
-.desktop-app[data-route="support-new"] :is(.app-header,.keys-content){
-  width:calc(100% - 64px);
-  max-width:1280px;
-  margin-inline:auto;
+.desktop-app .hotel-chat-flow.support-chat-flow{
+  width:min(880px,calc(100% - 32px));height:calc(100dvh - 112px);min-height:340px;margin:24px auto 16px;
 }
-.desktop-app[data-route="support-new"] .header-title{
-  font:500 20px/28px Onest,sans-serif;
-  letter-spacing:-.3px;
-  text-align:left;
-}
-.desktop-app[data-route="support-new"] .support-page{
-  width:100%;max-width:none;margin:0;
-}
-.desktop-app[data-route="support-new"] .technical-support-form{gap:24px}
-.desktop-app[data-route="support-new"] .technical-support-fields{
-  padding:24px;gap:12px;
-}
-.desktop-app[data-route="support-new"] .technical-support-fields label{
-  font:500 18px/26px Onest,sans-serif;
-}
-.desktop-app[data-route="support-new"] .technical-support-fields>p{
-  font:400 15px/22px Onest,sans-serif;margin-top:-8px;
-}
-.desktop-app[data-route="support-new"] .technical-support-fields textarea{
-  min-height:240px;resize:vertical;
-}
-.desktop-app[data-route="support-new"] .technical-support-form>.k-button,
-.desktop-app[data-route="support-new"] .technical-support-success>.k-button{
-  align-self:flex-start;width:auto;min-height:48px;padding-inline:24px;
-}
-.desktop-app[data-route="support-new"] .technical-support-success{
-  padding:32px;gap:16px;
-}
-.desktop-app[data-route="support-new"] .technical-support-success h2{
-  font:500 22px/30px Onest,sans-serif;margin:0;
-}
-.desktop-app[data-route="support-new"] .technical-support-fields{border:0;box-shadow:none}
+.desktop-app .app-header.support-chat-header{height:64px;margin:0;padding:0 24px}
+.desktop-app .support-chat-flow .hotel-chat-composer{padding:12px 24px}
+.desktop-app .support-chat-flow .hotel-chat-composer form{margin-top:0}
 
 /* Hotel loyalty details: one alignment for title, city, benefits and action. */
 .desktop-modal:has(.hotel-program-summary)>.desktop-modal-header{

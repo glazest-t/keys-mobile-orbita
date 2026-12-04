@@ -18,3 +18,21 @@
 .support-page .history-review-comment{font:500 14px/20px var(--k-font-text)}
 .support-page .history-review-comment textarea{min-height:160px;border-radius:18px}
 .support-page .support-character-count{margin-top:-10px}
+
+.support-chat-heading{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:center}
+.desktop-app .support-chat-heading{text-align:left}
+.support-chat-handoff{margin:0;align-self:flex-start;cursor:pointer}
+.support-quick-replies{flex-wrap:wrap;gap:8px}
+.support-quick-replies button{min-height:44px;height:auto;padding-block:6px;max-width:100%;white-space:normal;color:var(--theme-link,var(--k-action-primary));cursor:pointer}
+.support-quick-replies button:hover,.support-chat-handoff:hover{background:var(--k-action-tint)}
+.support-conversation-status{
+ display:grid;gap:4px;align-self:flex-start;max-width:100%;padding:12px 16px;border-radius:var(--k-radius-md);
+ background:var(--k-action-tint);color:var(--k-text-primary);font:400 14px/20px var(--k-font-text);
+}
+.support-conversation-status strong,.support-message-author{font-weight:500}
+.keys-app .support-conversation-status p,.keys-app .support-resolution p{margin:0;color:var(--k-text-secondary);font:400 13px/18px var(--k-font-text)}
+.keys-app .support-system-message{margin:0;color:var(--k-text-secondary);font:400 12px/18px var(--k-font-text)}
+.support-message-author{font:500 12px/18px var(--k-font-text);color:var(--theme-link,var(--k-action-primary))}
+.support-resolution{display:grid;gap:8px;align-self:flex-start}
+.support-chat-flow .hotel-chat-message time{color:var(--k-text-secondary)}
+.support-chat-flow .hotel-chat-message.guest time{color:#dfe3ff}

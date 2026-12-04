@@ -5,6 +5,7 @@ import {usePrototypeCopy} from '../usePrototypeText';
 import {travelersTitleCopy} from '../travelers/copy';
 import {isDesktop} from '../desktop/surface';
 import {ProfilePhoto} from '../profile/ProfilePhoto';
+import {hasUnreadSupportReply} from '../profile/support';
 import {useState,type Dispatch,type SetStateAction} from 'react';
 import {Icon,IconButton,Row} from '../ui';
 import {displayPhone,type User} from '../state';
@@ -22,6 +23,7 @@ export function ProfilePage({user,commerce,onPhotoChange,onEdit,onBenefits,onHot
  const name=[user.name,surname].filter(Boolean).join(' ');
  const balance=commerce.payment.balances['keys:'+user.phone]||0;
  const pointsWord=new Intl.PluralRules('ru').select(balance);
+ const unreadSupport=hasUnreadSupportReply(user);
  return <div className="profile-page">
   <div className="profile-identity hotelier-profile-identity"><ProfilePhoto key={user.phone} name={name} photo={user.photo} onSave={onPhotoChange}/><div className="profile-person-details"><h1 title={name}>{name}</h1><div className="profile-phone-row"><p>{displayPhone(user.phone)}</p><IconButton name="edit" label="Редактировать мои данные" onClick={onEdit}/></div>{approved&&<HotelierProfileBadge onClick={onHotelier}/>}</div></div>
   <button className="profile-points k-surface-action" onClick={onBenefits} aria-label={`Баллы «Ключей»: ${balance.toLocaleString('ru-RU')}. Открыть выгоды`}><span><small>Баллы «Ключей»</small><strong>{balance.toLocaleString('ru-RU')} <span>{pointsWord==='one'?'балл':pointsWord==='few'?'балла':'баллов'}</span></strong></span><span className="profile-points-link">Выгоды<Icon name="chevron-right" size={16} inheritColor/></span></button>
@@ -44,7 +46,10 @@ export function ProfilePage({user,commerce,onPhotoChange,onEdit,onBenefits,onHot
   </div></section>
   <section className="profile-navigation-group" aria-labelledby="profile-service-title"><h2 id="profile-service-title">О сервисе</h2><div className="k-card">
    <Row icon="help" title="Помощь и поддержка" onClick={onHelp}/>
-   {november&&<Row icon="support-write" title="Написать в техподдержку" onClick={onSupport}/>}
+   {november&&<Row icon="support-write" title={<span className="profile-support-title">
+    Написать в техподдержку
+    {unreadSupport&&<span className="profile-support-unread"><span>Есть непрочитанное сообщение</span></span>}
+   </span>} onClick={onSupport}/>}
    <Row icon="info" title="О приложении" onClick={onAbout}/>
   </div>{isDesktop&&<div className="k-card profile-logout"><Row danger icon="logout" title="Выйти" onClick={onLogout}/></div>}</section>
   {!isDesktop&&<div className="k-card profile-logout"><Row danger icon="logout" title="Выйти" onClick={onLogout}/></div>}
