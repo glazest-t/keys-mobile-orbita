@@ -2,6 +2,8 @@ import {searchOptions,normalizeQuery,normalizeSpecialOfferCollection,recentSearc
 import {hotelFacets} from './searchFacets.ts';
 import {catalog,nights,searchHotels,searchError,type Commerce,type Search} from './model.ts';
 import {minimumEarlyBookingDays,minimumLongStayNights,specialOffer} from './specialOffers.ts';
+import {tripIdeaCollection,tripIdeaSearch} from './tripIdeas.ts';
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 
 const searchDayLabel=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
 
@@ -28,13 +30,17 @@ export function rememberSearch(state:Commerce,value:RecentSearch):Commerce{
 export function destinationSuggestions(query:string,state:Commerce){
  const q=normalizeQuery(query);
  const cities=catalogCities.filter(city=>!!q&&normalizeQuery(city).includes(q)).map(city=>({id:city,title:city,city,hotelId:undefined as string|undefined,subtitle:cityCount(city)}));
- const hotels=q?catalog.hotels.filter(h=>normalizeQuery(h.name+' '+h.city+' '+hotelFacets(h.id)?.district).includes(q)).map(h=>({id:h.id,title:h.name,city:h.city,hotelId:h.id,subtitle:`${hotelFacets(h.id)?.type||'Отель'} · ${h.city}${!state.search.checkIn||!state.search.checkOut||searchHotels({...state,search:{...state.search,city:h.styleExample?h.name:h.city}}).some(v=>v.id===h.id)?'':' · нет мест на эти даты'}`})):[];
+ const ideaId=tripIdeaCollection(state.collection)?.id;
+ const hotels=q?catalog.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId&&normalizeQuery(h.name+' '+h.city+' '+hotelFacets(h.id)?.district).includes(q)).map(h=>({id:h.id,title:h.name,city:h.city,hotelId:h.id,subtitle:`${hotelFacets(h.id)?.type||'Отель'} · ${h.city}${!state.search.checkIn||!state.search.checkOut||searchHotels({...state,search:{...state.search,city:h.styleExample?h.name:h.city}}).some(v=>v.id===h.id)?'':' · нет мест на эти даты'}`})):[];
  return [...cities,...hotels];
 }
 function dateAfter(date:string,days:number){
  return new Date(Date.parse(date)+days*86400000).toISOString().slice(0,10);
 }
-export function collectionSearch(search:Search,kind:string,today=new Date().toLocaleDateString('en-CA')):Search{
+export function collectionSearch(search:Search,kind:string,today?:string):Search{
+ const idea=tripIdeaCollection(kind);
+ if(idea)return tripIdeaSearch(idea,today?new Date(today+'T12:00:00Z'):undefined);
+ today??=new Date().toLocaleDateString('en-CA');
  const offer=specialOffer(kind);
  if(offer){
   const validDates=Number.isFinite(Date.parse(search.checkIn))&&search.checkIn>=today&&nights(search)>=1&&nights(search)<=30;
@@ -49,7 +55,7 @@ export function collectionSearch(search:Search,kind:string,today=new Date().toLo
 }
 export function validDateRange(search:Search){return searchError({...search,city:search.city||'Город'});}
 
-function cityCount(city:string){const count=catalog.hotels.filter(h=>h.city===city).length;return count?`Город · ${count} ${count===1?'отель':count<5?'отеля':'отелей'}`:'Город';}
+function cityCount(city:string){const count=catalog.hotels.filter(h=>h.city===city&&!tripIdeaHotel(h.id)).length;return count?`Город · ${count} ${count===1?'отель':count<5?'отеля':'отелей'}`:'Город';}
 
 export function guestCountLabel(s:Search){const n=s.adults+s.childrenAges.length;return `${n} ${n===1?"гость":n<5?"гостя":"гостей"}`;}
 

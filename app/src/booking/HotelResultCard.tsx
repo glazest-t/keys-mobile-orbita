@@ -28,7 +28,7 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
    <h2>{h.name}</h2>
    {q&&<HotelCardPrice quote={q}/>}
    {!q&&startingNightlyMinor!==undefined&&<div className="discovery-price"><strong>от {formatMoney(startingNightlyMinor)}</strong><small className="hotel-starting-price-note">за ночь · ориентир</small></div>}
-   {!cityOnPhoto&&<p><Icon name="pin" size={14}/>{h.city} · {v.distance}</p>}
+   {!cityOnPhoto&&<p><Icon name="pin" size={14}/>{h.city}{v.distance&&` · ${v.distance}`}</p>}
    <div className="discovery-rating"><RatingBadge value={v.rating}/><span>{v.reviews} отзывов</span></div>
   </button>
   {details}

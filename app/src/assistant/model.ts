@@ -5,6 +5,7 @@ import {mealIncludesBreakfast} from '../booking/searchFacets.ts';
 import {hotelVisual} from '../booking/presentation.ts';
 import {newPreferenceDraft,matchedPreferences} from '../booking/preferences.ts';
 import {parsePreferenceWish} from '../booking/preferenceIdeas.ts';
+import {tripIdeaHotel} from '../booking/tripIdeaCatalog.ts';
 
 export type FinderTrip={search:Search;datesSet:boolean;guestsSet:boolean;budgetMinor:number|null;interests:string[]};
 export type FinderMessage={id:string;role:'user'|'assistant';text:string;at:number;status?:'working'|'done'|'stopped'|'error';hotelIds?:string[];hotelReasons?:Record<string,string>;trip?:FinderTrip;followups?:string[]};
@@ -92,7 +93,7 @@ export function finderRecommendation(hotelId:string,trip:FinderTrip){
  return text;
 }
 export function finderHotels(s:Commerce,owner:string,trip:FinderTrip){
- return catalog.hotels.filter(h=>trip.search.city==='Любой город'||h.city===trip.search.city).map(h=>({h,matches:finderMatches(h.id,trip),quote:finderHotelQuote(s,owner,h.id,trip)})).filter(o=>{
+ return catalog.hotels.filter(h=>!tripIdeaHotel(h.id)&&(trip.search.city==='Любой город'||h.city===trip.search.city)).map(h=>({h,matches:finderMatches(h.id,trip),quote:finderHotelQuote(s,owner,h.id,trip)})).filter(o=>{
   if(trip.datesSet&&trip.guestsSet&&!o.quote)return false;
   if(trip.budgetMinor!==null){const nightly=o.quote?o.quote.lodgingMinor/o.quote.nights:Math.min(...catalog.rates.filter(r=>catalog.rooms.some(room=>room.id===r.roomId&&room.hotelId===o.h.id)&&r.kind==='standard').map(r=>r.nightlyMinor));if(Number.isFinite(nightly)&&nightly>trip.budgetMinor)return false;}
   return true;

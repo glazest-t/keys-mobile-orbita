@@ -20,6 +20,8 @@ import {calculateBookingQuote,type BookingQuote,type LodgingDiscount} from '../.
 import {isEarlyOfferCheckIn,minimumLongStayNights} from './specialOffers.ts';
 import {createPaymentState,readWallets,confirmPayment,type PaymentState,type Operation} from '../../../prototype/domain/payment.mjs';
 import {bookingServices,bookingServiceItems} from './bookingAddOns.ts';
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
+import {tripIdeaCollection} from './tripIdeas.ts';
 
 export const catalog={...data,services:bookingServices};
 const roomsById=new Map(data.rooms.map(room=>[room.id,room]));
@@ -89,7 +91,8 @@ export function bookingRateChoices(state:Commerce,hotelId:string,owner:string|nu
  return [...planned,...regular];
 }
 export function searchHotels(state:Commerce,{includeStyleExamples=false,themes=[]}:{includeStyleExamples?:boolean;themes?:readonly string[]}={}){
- return data.hotels.filter(h=>(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&bookingRateChoices(state,h.id,null,{fromSearch:true,themes}).length>0);
+ const ideaId=tripIdeaCollection(state.collection)?.id;
+ return data.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId&&(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&bookingRateChoices(state,h.id,null,{fromSearch:true,themes}).length>0);
 }
 export function startDraft(state:Commerce,hotelId:string,id:string,owner:string|null=null,today?:string,options:DraftRateOptions={}):Commerce{
  const themes=options.themes??[];

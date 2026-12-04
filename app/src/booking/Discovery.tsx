@@ -19,7 +19,9 @@ import {ratePrice} from './friendlyRate';
 import {appliedSpecialOffers} from './offers';
 import {bonusFilterGroup,featuredSpecialOffer,normalizeFilters,token,updateSearchOptions} from './filterSchema';
 import {specialOfferArtwork} from './specialOffers';
+import {tripIdeaCollectionKey,tripIdeaPhoto,tripIdeasFor} from './tripIdeas';
 import './special-offers.css';
+import './trip-ideas.css';
 export {SavedButton} from './SavedHotelButton';
 
 export function SourceMap({items,onSelect,expanded=false,onExpand,selected,onHover,onPreviewDismiss,onVisibleChange,preview}:{items:{id:string;price:number;discountPercent?:number}[];onSelect:(id:string)=>void;expanded?:boolean;onExpand?:()=>void;selected?:string;onHover?:(id:string)=>void;onPreviewDismiss?:()=>void;onVisibleChange?:(ids:string[])=>void;preview?:ReactNode}){
@@ -40,7 +42,19 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
  const resetMap=()=>{setView(null);setFocus(null);setResetViewKey(v=>v+1);};
  const featuredOffer=featuredSpecialOffer(filters);
  const collectionTitle=commerce.collection==='friendly'?'Отели с Friendly Rate':commerce.collection==='discount'?'Горячие скидки · от 10%':commerce.collection==='weekend'?'На пару дней':commerce.collection==='anywhere'?'Куда угодно':'По вашим пожеланиям';
- const banner=!featuredOffer&&(commerce.collection||commerce.maxNightly||filters.some(f=>['У моря','Тихое место','В центре'].includes(f)))&&<div className="collection-banner"><span>{collectionTitle}{commerce.maxNightly?` · до ${commerce.maxNightly.toLocaleString('ru-RU')} ₽ за ночь`:null}</span><button onClick={()=>{setCommerce(clearFilters);}}>Сбросить</button></div>;
+ const idea=commerce.collection?.startsWith('trip-idea:')?tripIdeasFor().find(idea=>tripIdeaCollectionKey(idea.id)===commerce.collection):undefined;
+ const banner=idea?<section className="collection-banner trip-idea-results-banner" aria-label="Подборка отелей">
+  <img className="trip-idea-results-photo" src={tripIdeaPhoto(`${idea.id}.jpg`)} alt="" style={{objectPosition:idea.position}}/>
+  <div className="trip-idea-results-copy">
+   <h2>{idea.title}</h2>
+   {idea.resultCondition&&<p className={idea.condition?'trip-idea-calendar-condition':undefined}>
+    {idea.condition&&<Icon name="calendar" size={14} outline/>}{idea.resultCondition}
+   </p>}
+  </div>
+  <button className="trip-idea-results-reset" type="button" aria-label="Сбросить фильтры" onClick={()=>setCommerce(clearFilters)}>
+   <span>Сбросить</span><Icon name="close" size={16} inheritColor/>
+  </button>
+ </section>:!featuredOffer&&(commerce.collection||commerce.maxNightly||filters.some(f=>['У моря','Тихое место','В центре'].includes(f)))&&<div className="collection-banner"><span>{collectionTitle}{commerce.maxNightly?` · до ${commerce.maxNightly.toLocaleString('ru-RU')} ₽ за ночь`:null}</span><button onClick={()=>{setCommerce(clearFilters);}}>Сбросить</button></div>;
  const offerBanner=featuredOffer&&<section className="collection-banner special-offer-banner" aria-label={featuredOffer.title}>
   <div className="special-offer-banner-copy">
    <strong>{featuredOffer.title}</strong>

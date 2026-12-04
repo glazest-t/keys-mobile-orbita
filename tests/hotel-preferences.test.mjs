@@ -6,15 +6,16 @@ import {hotelPreferenceFeatures,basicHotelPreferences} from '../app/src/booking/
 import {swipeThemes,matchedSwipePreferences,saveSwipePreferences,swipePreferenceScore,travelStyleMatch} from '../app/src/booking/swipePreferences.ts';
 import {discoveryOffers} from '../app/src/booking/offers.ts';
 import {hotelSearchSource} from '../app/src/booking/searchFacets.ts';
+import {tripIdeaHotel} from '../app/src/booking/tripIdeaCatalog.ts';
 import {hotelVisual,hotelReviews} from '../app/src/booking/presentation.ts';
 import {roomVisual} from '../app/src/booking/roomVisuals.ts';
 import {preferenceIllustrationFor} from '../app/src/booking/preferenceIllustrations.ts';
 const owner='preference-coverage';
 beforeEach(t=>t.mock.timers.enable({apis:['Date'],now:new Date('2026-11-10T12:00:00+03:00')}));
-test('Демонстрационные отели дают минимум три критерия для каждого из 8 стилей',()=>{
+test('Демонстрационные отели общего поиска дают минимум три критерия для каждого из 8 стилей',()=>{
  assert.equal(swipeThemes.length,8);
  for(const h of catalog.hotels){
-  if(hotelSearchSource(h.id))continue;
+  if(hotelSearchSource(h.id)||tripIdeaHotel(h.id))continue;
   const features=hotelPreferenceFeatures(h.id);assert.ok(features.length>=3,h.id);
   for(const theme of swipeThemes){const matches=matchedSwipePreferences(h.id,[theme.id]);assert.ok(matches.length>=3,h.id+':'+theme.id);assert.equal(matches.length,new Set(matches).size);assert.ok(matches.every(f=>features.includes(f)));assert.ok(matches.every(f=>preferenceIllustrationFor(f)),matches.join(', '));}
  }

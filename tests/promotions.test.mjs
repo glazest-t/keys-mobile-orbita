@@ -5,6 +5,7 @@ import {catalog,initialCommerce,decodeCommerce,ensureAccount,startDraft,quoteDra
 import {appliedSpecialOffers,discoveryOffers,filterCount} from '../app/src/booking/offers.ts';
 import {bonusFilterGroup,filterGroups,normalizeFilters,token,updateSearchOptions} from '../app/src/booking/filterSchema.ts';
 import {discountPercent} from '../app/src/booking/promotions.ts';
+import {tripIdeaHotel} from '../app/src/booking/tripIdeaCatalog.ts';
 import {collectionSearch,popularCities,rememberSearch} from '../app/src/booking/search.ts';
 import {earlyBookingLabel,minimumEarlyBookingDays,nearOfferDays,specialOffers} from '../app/src/booking/specialOffers.ts';
 import {saveSwipePreferences} from '../app/src/booking/swipePreferences.ts';
@@ -12,8 +13,9 @@ import {travelStyleReasonItems} from '../app/src/booking/travelStyleReasons.ts';
 import {lowestHotelOffer,roomOffers} from '../app/src/booking/roomOffers.ts';
 const owner='promo-qa';
 function state(city){const s=ensureAccount(initialCommerce(),owner);s.accounts[owner].loyalty=false;s.search={...s.search,city,checkIn:'2026-12-12',checkOut:'2026-12-15',adults:2,childrenAges:[]};return s;}
-test('At least 30% of the catalogue has public demo promotions with discounts up to 50%',()=>{
- const entries=Object.entries(promotions.basisPoints);assert.ok(entries.length>=Math.ceil(catalog.hotels.length*.3));assert.deepEqual([...new Set(entries.map(([,v])=>v))].sort(),[1000,2000,3000,5000]);
+test('At least 30% of the standard search catalogue has demo promotions with discounts up to 50%',()=>{
+ const publicHotels=catalog.hotels.filter(hotel=>!tripIdeaHotel(hotel.id));
+ const entries=Object.entries(promotions.basisPoints);assert.ok(entries.length>=Math.ceil(publicHotels.length*.3));assert.deepEqual([...new Set(entries.map(([,v])=>v))].sort(),[1000,2000,3000,5000]);
  for(const [id,bps] of entries){
   const hotel=catalog.hotels.find(h=>h.id===id);assert.ok(hotel);
   let s=startDraft(state(hotel.city),id,'promo-'+id);const q=quoteDraft(s,owner);

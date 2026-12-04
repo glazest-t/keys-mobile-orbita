@@ -1,8 +1,7 @@
 import data from '../../../spec/demo-data.json' with {type:'json'};
-import facets from '../../../spec/search-facets.json' with {type:'json'};
 import type {Draft} from './model.ts';
-import {catalogRateById,travelPlanRate} from './travelPlanCatalog.ts';
-import {mealIncludesBreakfast} from './searchFacets.ts';
+import {bookingCatalog,catalogRateById,travelPlanRate} from './travelPlanCatalog.ts';
+import {hotelFacets,mealIncludesBreakfast} from './searchFacets.ts';
 
 export type BookingService=(typeof data.services)[number];
 type Details={
@@ -36,7 +35,6 @@ const presets:Record<string,readonly BookingAddOnKind[]>={
  'Хостел':['towels','guide'],
  'Санаторий':['transfer','guide'],
 };
-const hotelFacets=facets.hotels as Record<string,{type:string;amenities:string[]}>;
 const hotelsWithBreakfast=new Set(data.rates.filter(rate=>rate.mealPlan==='breakfast').map(rate=>rate.hotelId));
 const detailsById=new Map<string,Details&{kind:BookingAddOnKind}>([
  ['sea-transfer',{kind:'transfer',title:'Трансфер из аэропорта',category:'Транспорт',icon:'transfer',description:'Поездка из аэропорта в отель на автомобиле. Время в пути зависит от дорожной обстановки. Данные рейса и время встречи можно уточнить в чате с отелем.',unit:'За одну поездку',caption:'Аэропорт → отель'}],
@@ -47,9 +45,11 @@ const detailsById=new Map<string,Details&{kind:BookingAddOnKind}>([
 const hotelsWithExistingAddOns=new Set(data.services.filter(service=>detailsById.has(service.id)).map(service=>service.hotelId));
 
 // Prices and assortments are demonstration data; amenities limit services that require on-site facilities.
-const generated=data.hotels.flatMap(({id:hotelId}):BookingService[]=>{
+const generated=bookingCatalog.hotels.flatMap(({id:hotelId}):BookingService[]=>{
  if(hotelsWithExistingAddOns.has(hotelId))return [];
- const {type,amenities}=hotelFacets[hotelId]??{type:'Гостиница',amenities:[]};
+ const facets=hotelFacets(hotelId);
+ const type=facets?.type??'Гостиница';
+ const amenities:readonly string[]=facets?.amenities??[];
  const restaurant=amenities.includes('Ресторан');
  const kinds:BookingAddOnKind[]=[
   ...(presets[type]??presets['Гостиница']),

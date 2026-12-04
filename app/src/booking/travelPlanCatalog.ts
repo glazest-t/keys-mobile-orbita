@@ -1,9 +1,18 @@
-import source from '../../../spec/demo-data.json' with {type:'json'};
+import base from '../../../spec/demo-data.json' with {type:'json'};
 import plans from '../../../spec/travel-plan-offers.json' with {type:'json'};
 import {additionalRoomCategories} from './demoRoomCategories.ts';
 import {travelPlanRoomVariants} from './travelPlanRoomVariants.ts';
+import {tripIdeaInventory} from './tripIdeaCatalog.ts';
 
-export type CatalogRate=(typeof source.rates)[number]&{title?:string;includedServiceIds?:string[]};
+const source={
+ ...base,
+ hotels:[...base.hotels,...tripIdeaInventory.hotels] as typeof base.hotels,
+ rooms:[...base.rooms,...tripIdeaInventory.rooms],
+ rates:[...base.rates,...tripIdeaInventory.rates],
+ availability:[...base.availability,...tripIdeaInventory.availability],
+};
+
+export type CatalogRate=(typeof base.rates)[number]&{title?:string;includedServiceIds?:string[]};
 type Party={maxGuests:number;minAdults:number;maxAdults:number;minChildren:number;maxChildren:number};
 type TravelPlan=typeof plans.rates[number];
 type DemoRoom=typeof plans.rooms[number]&{bedrooms?:number};
@@ -94,7 +103,8 @@ function additionalRates(base:CatalogRate,count:number,hasBreakfast:boolean,plan
 
 const extraRooms=source.hotels.flatMap(hotel=>additionalRoomCategories(hotel.id,standardRoomsByHotel.get(hotel.id)||[]));
 const extraRoomDetails=new Map(extraRooms.map(room=>[room.id,room]));
-export const demoRoomDetails=(id:string):DemoRoom|undefined=>planRooms.get(id)??extraRoomDetails.get(id);
+const tripIdeaRoomDetails=new Map(tripIdeaInventory.rooms.map(room=>[room.id,room]));
+export const demoRoomDetails=(id:string):DemoRoom|undefined=>planRooms.get(id)??extraRoomDetails.get(id)??tripIdeaRoomDetails.get(id);
 const newRoomRates=extraRooms.map((room):CatalogRate=>{
  const anchor=pricesByHotel.get(room.hotelId)![0];
  const originalRoom=standardRooms.get(anchor.roomId)!;
@@ -133,7 +143,7 @@ const planPrices=thematicOffers.flatMap(({plan,priceFactor})=>{
 export const bookingCatalog={
  ...source,
  rooms:[...source.rooms,...extraRooms,...planRooms.values()],
- rates:[...source.rates,...supplementalRates,...planPrices],
+ rates:[...source.rates,...tripIdeaInventory.rates.map(friendlyRate),...supplementalRates,...planPrices],
  availability:[...source.availability,...supplementalAvailability,...Array.from(planRooms.keys(),roomId=>({roomId,from:availableFrom,to:'2027-12-31',availableFrom,remaining:3}))],
 };
 export const catalogRoomsByHotel=indexBy(bookingCatalog.rooms,room=>room.hotelId);

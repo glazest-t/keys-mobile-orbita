@@ -2,11 +2,12 @@ import {importedRoom} from './importedHotels.ts';
 import data from '../../../spec/search-facets.json' with {type:'json'};
 import {groupValues,counterValue,normalizeQuery,minimumRoomArea,queenBedLabel} from './filterSchema.ts';
 import {demoRoomDetails} from './travelPlanCatalog.ts';
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 import type {Commerce} from './model.ts';
 type HotelFacets={type:string;district:string;network:string;bonuses:string[];amenities:string[];booking:string[];parking:string[];payment:string[]};
 type RoomFacets={beds:string[];bedrooms:number;bedCount:number;bathrooms:number;amenities:string[];kitchen:boolean;area?:number};
 type HotelSearchSource={url:string;image:string;capturedAt:string;checkIn:string;checkOut:string};
-export const hotelFacets=(id:string)=>(data.hotels as Record<string,HotelFacets>)[id];
+export const hotelFacets=(id:string):HotelFacets|undefined=>tripIdeaHotel(id)?.facets??(data.hotels as Record<string,HotelFacets>)[id];
 export function roomFacets(id:string):RoomFacets{
  const demo=demoRoomDetails(id);
  if(!demo)return (data.rooms as Record<string,RoomFacets>)[id];

@@ -1,4 +1,5 @@
 import facets from '../../../spec/search-facets.json' with {type:'json'};
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 
 type Category={key:string;title:string;maxGuests:number;areaSquareMeters:number;equipment:string[]};
 const hotel:Category[]=[
@@ -26,7 +27,7 @@ const categoriesByType:Record<string,Category[]>={
 };
 
 export function additionalRoomCategories(hotelId:string,existing:readonly {title:string}[]){
- const type=(facets.hotels as Record<string,{type:string}>)[hotelId]?.type;
+ const type=tripIdeaHotel(hotelId)?.facets.type??(facets.hotels as Record<string,{type:string}>)[hotelId]?.type;
  const titles=new Set(existing.map(room=>room.title.toLocaleLowerCase('ru')));
  return (categoriesByType[type]||hotel).filter(category=>!titles.has(category.title.toLocaleLowerCase('ru')))
   .slice(0,Math.max(0,3-titles.size))

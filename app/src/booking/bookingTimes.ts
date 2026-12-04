@@ -4,11 +4,12 @@ import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import data from '../../../spec/demo-data.json' with {type:'json'};
 import settings from '../../../spec/booking-time-settings.json' with {type:'json'};
 import type {Draft} from './model.ts';
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 
 export type StayTimeKind='arrival'|'departure';
 export type StayTimeOption={id:string;time:string;title:string;amountMinor:number;serviceId?:string};
 export function bookingTimeOptions(hotelId:string,kind:StayTimeKind):StayTimeOption[]{
- const hotel=data.hotels.find(h=>h.id===hotelId);
+ const hotel=tripIdeaHotel(hotelId)?.hotel??data.hotels.find(h=>h.id===hotelId);
  if(!hotel)throw Error(novemberEditorialText("Т-0532", editorialText("РШ-212", "Отель не найден", "Объект не найден"), "Не нашли объект"));
  return [{id:'standard',time:kind==='arrival'?hotel.checkInTime:hotel.checkOutTime,title:kind==='arrival'?'Стандартный заезд':'Стандартный выезд',amountMinor:0},
   ...data.services.filter(s=>s.hotelId===hotelId&&s.stayTime?.kind===kind).map(s=>({id:s.id,time:s.stayTime!.time,title:s.title,amountMinor:s.unitPriceMinor}))];
@@ -17,7 +18,7 @@ export function isBookingTimeService(id:string){return !!data.services.find(s=>s
 type TimeSettings={freeFrom:string;freeUntil:string;paidServiceId?:string};
 export type HourlyStayTimeOption=StayTimeOption&{serviceId?:string;available:boolean};
 export function hourlyBookingTimeOptions(hotelId:string,kind:StayTimeKind):HourlyStayTimeOption[]{
- const hotel=data.hotels.find(h=>h.id===hotelId);
+ const hotel=tripIdeaHotel(hotelId)?.hotel??data.hotels.find(h=>h.id===hotelId);
  if(!hotel)throw Error(novemberEditorialText("Т-0535", tripEditorialText("ПР-079", 'Отель не найден', "Объект не найден"), "Не нашли объект"));
  const config=(settings as Record<string,Partial<Record<StayTimeKind,TimeSettings>>>)[hotelId]?.[kind];
  const standard=kind==='arrival'?hotel.checkInTime:hotel.checkOutTime;

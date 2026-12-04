@@ -1,5 +1,6 @@
 import editorial from '../../../spec/hotel-editorial.json' with {type:'json'};
 import {addedVisuals,hotelSearchSource} from './searchFacets.ts';
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 // Visual content follows «Все экраны». Prices, inventory and all bookings remain demo data.
 // The hotel's cover is served locally so contrast can be measured on the image.
 // Source: https://mantera.ru/upload/iblock/085/k3rkzcqoh8t9b345pyoiz36iafe9ouro.jpg
@@ -13,7 +14,7 @@ export const visuals:Record<string,{styles:string[];location:string;address:stri
  'orbit-forest':{styles:["Тихое место", "С детьми"],location:'Санкт-Петербург',address:'Курортный район',distance:'Рядом с парком',stars:4,rating:4.7,reviews:84,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:[asset('room-suite-2.jpg')],description:'Семейный отдых рядом с парком и прогулочными маршрутами.'},
 };
 Object.assign(visuals,addedVisuals);
-export const hotelVisual=(id:string)=>visuals[id]||visuals['orbit-sea'];
+export const hotelVisual=(id:string)=>tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
 export function hotelStarLabel(stars:number|undefined){
  if(stars===undefined||!Number.isInteger(stars)||stars<1||stars>5)return null;
  return `${stars} ${stars===1?'звезда':stars<5?'звезды':'звёзд'}`;

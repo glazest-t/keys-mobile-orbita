@@ -7,10 +7,12 @@ import {type Commerce,catalog,searchHotels,bookingRateChoices,quoteDraft,startDr
 import {catalogRateById,travelPlanRate} from './travelPlanCatalog.ts';
 import {hotelVisual} from './presentation.ts';
 import {hotelFacets} from './searchFacets.ts';
+import {tripIdeaHotel} from './tripIdeaCatalog.ts';
+import {tripIdeaCollection} from './tripIdeas.ts';
 import {filterGroups,normalizeFilters,groupValues,priceRange,matchesSearchPrice,priceError,sortKey,compareNumber,updateSearchOptions,bonusFilterGroup,normalizeSpecialOfferCollection,selectedSpecialOffers} from './filterSchema.ts';
 
 export function publicNightlyPricesByCity(){
- const cities=new Map(catalog.hotels.filter(hotel=>!hotel.styleExample).map(hotel=>[hotel.id,hotel.city]));
+ const cities=new Map(catalog.hotels.filter(hotel=>!hotel.styleExample&&!tripIdeaHotel(hotel.id)).map(hotel=>[hotel.id,hotel.city]));
  const rooms=new Set(catalog.availability.filter(slot=>slot.remaining>0).map(slot=>slot.roomId));
  const prices=new Map<string,number>();
  for(const rate of catalog.rates){
@@ -59,13 +61,14 @@ export function appliedSpecialOffers(commerce:Commerce,hotelId:string,quote:Book
 }
 export function searchPlanThemes(commerce:Commerce,owner:string|null){
  const options=normalizeSpecialOfferCollection(commerce);
- return options.collection==='friendly'||options.collection==='discount'||selectedSpecialOffers(options.searchFilters||[]).length?[]:commerce.swipePreferences?.[owner||'guest']?.themes||[];
+ return options.collection==='friendly'||options.collection==='discount'||tripIdeaCollection(options.collection)||selectedSpecialOffers(options.searchFilters||[]).length?[]:commerce.swipePreferences?.[owner||'guest']?.themes||[];
 }
 export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle=false}:{rankByStyle?:boolean}={}){
  commerce=normalizeSpecialOfferCollection(commerce);
  if(getPrototypeVariant()==='november')commerce={...commerce,searchDistrict:undefined,searchFilters:commerce.searchFilters?.filter(f=>!f.startsWith('Сеть отеля: '))};
  const filters=appliedOfferFilters(commerce),range=priceRange(commerce),sort=sortKey(commerce.searchSort);
  const featuredOffers=selectedSpecialOffers(filters);
+ const tripIdea=tripIdeaCollection(commerce.collection);
  const discounted=commerce.collection==='discount';
  const sortByDiscount=featuredOffers.some(offer=>offer.id==='special-discount')&&groupValues(filters,bonusFilterGroup).length===1;
  if(priceError(range))return [];
@@ -95,7 +98,7 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
  }
  hotels.sort((a,b)=>{
   const av=hotelVisual(a.h.id),bv=hotelVisual(b.h.id);
-  if(sort==='price'||sort==='price-desc')return compareNumber(a.q.lodgingMinor,b.q.lodgingMinor,sort==='price-desc');
+  if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.lodgingMinor,b.q.lodgingMinor,sort==='price-desc');
   if(sort==='stars-asc'||sort==='stars-desc')return compareNumber(av.stars<0?NaN:av.stars,bv.stars<0?NaN:bv.stars,sort==='stars-desc');
   if(sort==='reviews-desc')return compareNumber(av.rating,bv.rating,true)||compareNumber(av.reviews,bv.reviews,true);
   if(sortByDiscount)return promotionBasisPoints(b.h.id)-promotionBasisPoints(a.h.id);

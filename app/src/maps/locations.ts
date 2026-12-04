@@ -1,12 +1,13 @@
 import locations from '../../../spec/map-locations.json' with {type:'json'};
 import catalogue from '../../../spec/demo-data.json' with {type:'json'};
 import facets from '../../../spec/search-facets.json' with {type:'json'};
+import {tripIdeaHotel} from '../booking/tripIdeaCatalog.ts';
 export type Coordinates = [number, number];
 export type Location = {coordinates:number[];source:string;sourceName:string;address:string;fullAddress?:string;checkedAt:string;demo?:false};
 export const hotelLocation = (id:string) => (locations as Record<string,Location>)[id];
 // Fictional catalogue entries can appear on the search map without becoming routable addresses.
 export function hotelSearchCoordinates(id:string){
- return hotelLocation(id)?.coordinates??catalogue.hotels.find(hotel=>hotel.id===id)?.demoMapCoordinates;
+ return hotelLocation(id)?.coordinates??tripIdeaHotel(id)?.hotel.demoMapCoordinates??catalogue.hotels.find(hotel=>hotel.id===id)?.demoMapCoordinates;
 }
 export function hotelAddress(id:string,city:string){
  const location=hotelLocation(id);
@@ -32,7 +33,7 @@ const visualLocations=facets.visuals as Record<string,{distance:string}>;
 export function hotelDetailLocation(id:string):Location|{coordinates:number[];address:string;demo:true}|undefined{
  const location=hotelLocation(id);
  if(location)return location;
- const hotel=catalogue.hotels.find(entry=>entry.id===id);
+ const hotel=tripIdeaHotel(id)?.hotel??catalogue.hotels.find(entry=>entry.id===id);
  if(!hotel)return;
  const seed=[...id].reduce((value,character)=>(Math.imul(31,value)+character.charCodeAt(0))>>>0,0);
  const distance=Number(visualLocations[id]?.distance.match(/^([\d,]+) км/)?.[1].replace(',','.'));
