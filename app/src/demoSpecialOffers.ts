@@ -1,11 +1,16 @@
 import {useSyncExternalStore} from 'react';
 
-export type SpecialOffersMode='four-types'|'variant-2';
+export const specialOffersModes=[
+ ['four-types','4 типа спецухи'],
+ ['variant-2','Идеи для поездки'],
+ ['variant-3','v3*'],
+] as const;
+export type SpecialOffersMode=typeof specialOffersModes[number][0];
 const storageKey='keys-orbita-demo-special-offers';
 const queryKey='specialOffers';
 const eventName='keys-demo-special-offers-change';
 const defaultMode:SpecialOffersMode='four-types';
-const valid=(value:string|null):value is SpecialOffersMode=>value==='four-types'||value==='variant-2';
+const valid=(value:string|null):value is SpecialOffersMode=>specialOffersModes.some(([mode])=>value===mode);
 
 function getSpecialOffersMode():SpecialOffersMode{
  if(typeof location==='undefined')return defaultMode;

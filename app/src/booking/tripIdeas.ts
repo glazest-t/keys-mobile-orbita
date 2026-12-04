@@ -23,7 +23,7 @@ type IdeaDefinition={
  offerLabel?:string;
  priceCaption:string;
  condition?:string;
- resultCondition?:string;
+ included?:string;
  checkIn?:string;
  nights:number;
  rates:TripIdeaRate[];
@@ -31,6 +31,7 @@ type IdeaDefinition={
 
 export type TripIdea=IdeaDefinition & {
  badge?:string;
+ resultCondition?:string;
  fromPrice:number;
 };
 
@@ -84,12 +85,13 @@ export function tripIdeasFor(now=new Date()):TripIdea[]{
  return tripIdeaDefinitions.flatMap(idea=>{
   const rates=eligibleTripIdeaRates(idea).sort((a,b)=>tripIdeaPrice(a)-tripIdeaPrice(b));
   if(!rates.length)return [];
+  const included=idea.included??rates[0].included;
   const badge=idea.promotion==='maximum'
    ?`Скидки отелей до ${Math.max(...rates.map(rate=>rate.discount??0))}%`
    :idea.promotion==='minimum'?`Скидки отелей от ${discountThreshold}%`
-   :idea.promotion==='included'?rates[0].included:idea.offerLabel;
+   :idea.promotion==='included'?included:idea.offerLabel;
   const condition=idea.id==='car'?roadTripCondition(now):idea.condition;
-  const resultCondition=condition??idea.resultCondition??(idea.promotion==='included'||idea.promotion==='none'?badge:undefined);
-  return [{...idea,condition,resultCondition,badge,rates,fromPrice:tripIdeaPrice(rates[0])}];
+  const resultCondition=condition??included??(idea.promotion==='none'?badge:undefined);
+  return [{...idea,condition,included,resultCondition,badge,rates,fromPrice:tripIdeaPrice(rates[0])}];
  });
 }

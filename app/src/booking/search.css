@@ -121,7 +121,10 @@
 .destination-suggestion-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .destination-suggestion-title>span{min-width:0;white-space:normal;overflow-wrap:anywhere}
 
-.keys-app .find-page{row-gap:32px}
+.keys-app .find-page{
+ --find-carousel-card-width:min(100%,clamp(308px,86%,320px));
+ row-gap:32px;
+}
 .find-page>.find-section.find-feature-section{
  grid-column:1/-1;
  min-width:0;
@@ -345,7 +348,7 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
 }
 .find-hotel-track>.hotel-list-card{
  display:flex;
- flex:0 0 min(100%,clamp(308px,86%,320px));
+ flex:0 0 var(--find-carousel-card-width);
  flex-direction:column;
  min-width:0;
 }
@@ -402,6 +405,6 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  background:none;
 }
 @media(min-width:1100px){
+ .desktop-app .find-page{--find-carousel-card-width:max(308px,calc((100% - 48px)/4))}
  .desktop-app .find-hotel-rail>.find-hotel-track{--find-hotel-card-gap:16px}
- .desktop-app .find-hotel-track>.hotel-list-card{flex-basis:max(308px,calc((100% - 48px)/4))}
 }

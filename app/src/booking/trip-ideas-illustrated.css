@@ -1,0 +1,196 @@
+.keys-app .find-trip-ideas .trip-idea-v3-card{
+ --idea-preview-opacity:1;
+ --idea-preview-visibility:visible;
+ --idea-details-opacity:0;
+ --idea-details-visibility:hidden;
+ --idea-inset:16px;
+ display:grid;
+ grid-row:span 6;
+ grid-template-columns:minmax(0,1fr);
+ align-items:stretch;
+ gap:0;
+ min-height:356px;
+ padding:0;
+ scroll-snap-align:start;
+}
+.trip-idea-v3-preview,.trip-idea-v3-details{
+ grid-area:1/1;
+ min-width:0;
+ transition:opacity var(--k-duration-base) var(--k-ease-orbit),visibility var(--k-duration-base);
+}
+.trip-idea-v3-preview{
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:10px;
+ padding:var(--idea-inset);
+ opacity:var(--idea-preview-opacity);
+ visibility:var(--idea-preview-visibility);
+}
+.trip-idea-v3-preview .find-offer-copy{width:min(100%,252px)}
+.trip-idea-v3-preview .find-offer-art{
+ right:4px;
+ bottom:0;
+ width:min(82%,280px);
+}
+.trip-idea-v3-badge{
+ position:relative;
+ z-index:1;
+ background:color-mix(in srgb,var(--offer-ink) 9%,var(--offer-surface));
+ color:var(--offer-ink);
+}
+.trip-idea-v3-details{
+ position:relative;
+ z-index:1;
+ display:flex;
+ flex-direction:column;
+ justify-content:flex-end;
+ background:#11182b;
+ opacity:var(--idea-details-opacity);
+ visibility:var(--idea-details-visibility);
+}
+.trip-idea-v3-details .trip-idea-cover{
+ position:absolute;
+ inset:0;
+ height:100%;
+ aspect-ratio:auto;
+}
+.trip-idea-v3-copy{
+ --idea-shade-ramp:44px;
+ --theme-icon:currentColor;
+ position:relative;
+ display:grid;
+ gap:12px;
+ padding:var(--idea-shade-ramp) var(--idea-inset) var(--idea-inset);
+ background:linear-gradient(to bottom,transparent,rgb(9 15 29 / 80%) var(--idea-shade-ramp),rgb(9 15 29 / 94%));
+ color:var(--k-text-onAccent);
+}
+.trip-idea-v3-card[data-idea="car"] .trip-idea-cover{
+ transform:scale(1.24);
+ transform-origin:center bottom;
+}
+.trip-idea-v3-card[data-idea="car"] .trip-idea-v3-copy{--idea-shade-ramp:24px}
+.trip-idea-v3-story{
+ display:grid;
+ justify-items:start;
+ gap:8px;
+}
+.keys-app .trip-idea-v3-story .k-status-label{
+ flex:0 1 auto;
+ white-space:normal;
+}
+.trip-idea-v3-copy :is(.trip-idea-description,.trip-idea-price){color:inherit}
+.trip-idea-v3-copy :is(.trip-idea-price-caption,.trip-idea-condition){color:rgb(255 255 255 / 90%)}
+.trip-idea-v3-price{
+ display:flex;
+ flex-direction:column;
+ align-items:flex-start;
+ gap:2px;
+ padding-inline-end:104px;
+}
+.trip-idea-v3-price .trip-idea-price{align-self:flex-start}
+.trip-idea-v3-toggle,.trip-idea-v3-open{
+ position:absolute;
+ z-index:2;
+ display:grid;
+ align-items:end;
+ justify-items:start;
+ border:0;
+ border-radius:inherit;
+ padding:0;
+ background:none;
+ color:var(--theme-link,var(--k-action-primary));
+ cursor:pointer;
+}
+.trip-idea-v3-toggle{
+ inset:0;
+ padding:var(--idea-inset);
+}
+.trip-idea-v3-toggle-label{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ min-height:36px;
+ padding-inline:10px;
+ border-radius:999px;
+ background:var(--k-surface-card);
+ font:600 12px/16px var(--k-font-text);
+}
+.trip-idea-v3-open{
+ inset:auto var(--idea-inset) var(--idea-inset) auto;
+ visibility:hidden;
+}
+.trip-idea-v3-open .find-offer-arrow{
+ display:flex;
+ justify-content:center;
+ gap:4px;
+ width:auto;
+ min-height:44px;
+ padding-inline:10px 6px;
+ border-radius:var(--k-radius-sm);
+ background:var(--k-action-primary);
+ color:var(--k-text-onAccent);
+ --k-interactive-icon-color:var(--k-text-onAccent);
+ font:600 12px/16px var(--k-font-text);
+}
+.trip-idea-v3-toggle:focus-visible,.trip-idea-v3-open:focus-visible{
+ outline:2px solid currentColor;
+ outline-offset:-3px;
+}
+.keys-app .trip-idea-v3-card[data-expanded="true"]{
+ --idea-preview-opacity:0;
+ --idea-preview-visibility:hidden;
+ --idea-details-opacity:1;
+ --idea-details-visibility:visible;
+}
+.trip-idea-v3-card[data-expanded="true"] .trip-idea-v3-toggle{
+ inset:6px 6px auto auto;
+ place-items:center;
+ width:44px;
+ height:44px;
+ padding:0;
+ border-radius:50%;
+}
+.trip-idea-v3-card[data-expanded="true"] .trip-idea-v3-toggle-label{
+ justify-content:center;
+ width:36px;
+ padding:0;
+}
+.trip-idea-v3-card[data-expanded="true"] .trip-idea-v3-open{visibility:visible}
+@media(hover:hover) and (pointer:fine){
+ .desktop-app .trip-idea-v3-toggle{display:none}
+ .desktop-app .trip-idea-v3-price{padding-inline-end:50px}
+ .desktop-app .trip-idea-v3-open{
+  inset:0;
+  padding:var(--idea-inset);
+  visibility:visible;
+ }
+ .desktop-app .trip-idea-v3-open .find-offer-arrow{
+  width:34px;
+  min-height:0;
+  padding:0;
+  border-radius:50%;
+  background-color:var(--k-surface-card);
+  color:var(--theme-link,var(--k-action-primary));
+  --k-interactive-icon-color:currentColor;
+ }
+ .desktop-app .trip-idea-v3-open .find-offer-arrow>span{display:none}
+ .desktop-app .trip-idea-v3-card:is(:hover,:has(.trip-idea-v3-open:focus-visible)){
+  --idea-preview-opacity:0;
+  --idea-preview-visibility:hidden;
+  --idea-details-opacity:1;
+  --idea-details-visibility:visible;
+ }
+ .desktop-app .trip-idea-v3-card:is(:hover,:has(.trip-idea-v3-open:focus-visible)) .trip-idea-v3-open{
+  justify-items:end;
+ }
+ .desktop-app .trip-idea-v3-card:is(:hover,:has(.trip-idea-v3-open:focus-visible)) .find-offer-arrow{
+  background-color:#fff;
+  color:var(--k-action-primary);
+  --k-interactive-icon-color:currentColor;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .trip-idea-v3-preview,.trip-idea-v3-details{transition:none}
+}

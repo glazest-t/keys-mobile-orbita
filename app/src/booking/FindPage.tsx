@@ -43,7 +43,8 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
  onSwipe:()=>void;onCollection:(kind:string)=>void;onOpenPlans:()=>void;
 }){
  const november=useNovember();
- const showTripIdeas=useSpecialOffersMode()==='variant-2';
+ const specialOffersMode=useSpecialOffersMode();
+ const showTripIdeas=specialOffersMode==='variant-2'||specialOffersMode==='variant-3';
  const copy=usePrototypeText();
  const recentSeparator=copy==='edited'?' • ':' · ';
  const history=commerce.recentSearches||[];
@@ -73,10 +74,12 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
  {!november&&<><button type="button" className="find-swipe" onClick={onSwipe} aria-label="Подбор по свайпу"><div><small>Ищете вдохновение?</small><h2>Подбор по свайпу</h2><p>Смахивайте отели — запомним, что нравится</p><span className="k-button primary" aria-hidden="true">Начать<Icon name="chevron-right" size={16}/></span></div><div className="find-source-art" aria-hidden="true" dangerouslySetInnerHTML={{__html:swipeArt}}/></button>
  <button type="button" className="find-hot-deals" onClick={()=>onCollection('discount')} aria-label="Горячие скидки: от 10% на проживание — смотреть отели"><span className="find-deals-copy"><strong>Горячие<br/>скидки</strong><small>От 10% на проживание</small><span className="find-deals-action">Смотреть отели</span></span><img className="find-deals-ticket" src="/brand/illustrations/hot-deals-ticket.png" alt="" width="140" height="108" draggable={false}/></button></>}
  {!!commerce.viewedHotels?.length&&<section className="find-section"><h2 className="find-recent-heading">Вы недавно смотрели</h2><Carousel ariaLabel="Просмотренные отели" contentClassName="viewed-hotels">{commerce.viewedHotels.map(id=>catalog.hotels.find(h=>h.id===id)).filter(h=>!!h).map(h=><button key={h.id} onClick={()=>onOpen(h.id)}><img src={hotelPhoto(h.id)} alt=""/><strong>{h.name}</strong><small>{h.city}</small></button>)}</Carousel></section>}
- {showTripIdeas?<FindTripIdeas onCollection={onCollection}/>:<section className="find-section find-feature-section find-offers" aria-labelledby="find-offers-title">
+ {showTripIdeas?<FindTripIdeas key={specialOffersMode} illustrated={specialOffersMode==='variant-3'} onCollection={onCollection}/>:<section className="find-section find-feature-section find-offers" aria-labelledby="find-offers-title">
   <h2 id="find-offers-title">Спецпредложения</h2>
   {isDesktop?<div className="find-offer-track">{offerCards}</div>:<Carousel ariaLabel="Баннеры спецпредложений" contentClassName="find-offer-track">{offerCards}</Carousel>}
  </section>}
+ <FindHotelSection id="find-similar-hotels" title="Похожие на отели из ваших поездок"
+  offers={featuredHotels.similar} search={featuredHotels.search} {...{commerce,owner,setCommerce,onOpen}}/>
  <section className="find-section find-feature-section find-cities" aria-labelledby="find-cities-title">
   <h2 id="find-cities-title">{selectPrototypeText(copy,'Популярные города','Популярные направления по выгодным ценам')}</h2>
   <div className="find-city-grid">
@@ -115,8 +118,6 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
    'Отели с высокими оценками гостей и хорошим соотношением цены и качества.'
   )}</p>
  </FindHotelSection>
- <FindHotelSection id="find-similar-hotels" title="Похожие на отели из ваших поездок"
-  offers={featuredHotels.similar} search={featuredHotels.search} {...{commerce,owner,setCommerce,onOpen}}/>
  </div>;
 }
 

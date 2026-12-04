@@ -1,5 +1,5 @@
 import {useNearbyPlacesMode,setNearbyPlacesMode} from './demoNearbyPlaces';
-import {useSpecialOffersMode,setSpecialOffersMode} from './demoSpecialOffers';
+import {specialOffersModes,useSpecialOffersMode,setSpecialOffersMode} from './demoSpecialOffers';
 import {useGuestProfile} from './useGuestProfile';
 import {setGuestProfile} from './demoGuestProfile';
 import {usePrototypeText} from './usePrototypeText';
@@ -77,12 +77,11 @@ function NearbyPlacesSettings(){
 
 function SpecialOffersSettings(){
  const mode=useSpecialOffersMode();
- const options=[['four-types','4 типа спецухи'],['variant-2','Идеи для поездки']] as const;
  return <details data-demo-keep-open>
-  <summary>Спецпредложения<span className="demo-setting-value">{options.find(([value])=>mode===value)?.[1]}</span></summary>
+  <summary>Спецпредложения<span className="demo-setting-value">{specialOffersModes.find(([value])=>mode===value)?.[1]}</span></summary>
   <div className="demo-compact-body">
-   <div className="demo-variant-options" role="group" aria-label="Спецпредложения">
-    {options.map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setSpecialOffersMode(value)}>{label}</button>)}
+   <div className="demo-variant-options demo-special-offers-options" role="group" aria-label="Спецпредложения">
+    {specialOffersModes.map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setSpecialOffersMode(value)}>{label}</button>)}
    </div>
   </div>
  </details>;

@@ -1,5 +1,4 @@
 .find-trip-ideas{
- container-type:inline-size;
  --trip-idea-gap:16px;
 }
 .find-trip-ideas .trip-ideas-track{
@@ -7,12 +6,9 @@
  width:100%;
  grid-auto-flow:column;
  grid-template-rows:repeat(6,auto);
- grid-auto-columns:min(86%,328px);
+ grid-auto-columns:var(--find-carousel-card-width);
  column-gap:var(--trip-idea-gap);
  padding-block:4px;
-}
-.desktop-app .find-trip-ideas .trip-ideas-track{
- grid-auto-columns:clamp(242px,23cqw,324px);
 }
 .trip-ideas-rail{scroll-snap-type:x proximity}
 .trip-ideas-rail[data-dragging=true]{scroll-snap-type:none}
