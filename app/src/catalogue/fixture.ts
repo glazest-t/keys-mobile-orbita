@@ -13,10 +13,10 @@ import {payService,serviceQuote} from '../booking/serviceSettlement';
 import scenes from './scenes.json';
 import {collectionSearch} from '../booking/search';
 import {initialState,blankTraveler,requestCode,codeRetryDelayMs,startDemoLoginCall,type State} from '../state';
-import {initialCommerce,catalog,startDraft,quoteDraft,commitBooking,type Commerce} from '../booking/model';
+import {initialCommerce,ensureAccount,catalog,startDraft,quoteDraft,commitBooking,type Commerce} from '../booking/model';
 import {activateTripScenario,type TripScenario} from '../booking/demoTripScenarios';
 import {prepareDeviceEntry} from '../demoEntry';
-import {ensureDemoHotelPoints} from '../rewards/loyalty';
+import {ensureDemoHotelPoints,setHotelProgram} from '../rewards/loyalty';
 import {ensureWelcomePoints,ensureDemoPointsHistory} from '../rewards/points';
 import {registerHotelierInterest,submitVerification,resolveVerification,verificationClaim} from '../hotelier/verification';
 import {saveSwipeLike,favoriteNavigation,saveFavoriteList} from '../booking/favorites';
@@ -24,7 +24,7 @@ import {savePriceWatch,watchKey} from '../booking/priceWatch';
 import {roomOffers,selectRoomRate} from '../booking/roomOffers';
 import {saveSwipePreferences} from '../booking/swipePreferences';
 import {freeTextDraft,saveFreeText} from '../booking/preferences';
-export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStayHotelId?:string;rateId?:string;loyaltyFirstLevel?:boolean;lodgingPriceMinor?:number;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
+export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStayHotelId?:string;rateId?:string;loyalty?:boolean;lodgingPriceMinor?:number;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
 export const catalogueScene:CatalogueScene|null=typeof location==='undefined'?null:(scenes as CatalogueScene[]).find(s=>s.id===new URLSearchParams(location.search).get('catalogue'))||null;
 export type CatalogueFixture={state:State;commerce:Commerce};
 export async function createCatalogueFixture(scene:CatalogueScene):Promise<CatalogueFixture>{
@@ -33,7 +33,9 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  const initial=initialCommerce();
  const now=Date.now();
  const futureDates=['record-cancel','hotel-route'].includes(scene.id)?{checkIn:new Date(now+7*86400000).toISOString().slice(0,10),checkOut:new Date(now+9*86400000).toISOString().slice(0,10)}:undefined;
- let commerce=activateTripScenario(initial,owner,(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
+ let commerce=scene.loyalty===false
+  ?ensureAccount(initial,owner,{hotelLoyalty:false})
+  :activateTripScenario(initial,owner,(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
  if(scene.pastStayHotelId){
   const pastStay=historyFixture(owner,scene.pastStayHotelId,'KEYS-102','past');
   commerce={...commerce,bookings:[...commerce.bookings,pastStay],payment:{
@@ -55,8 +57,7 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.firstFind)state.users[owner].travelStyleIntro='pending';
  const rate=catalog.rates.find(rate=>rate.id===scene.rateId);
  const hotelId=rate?.hotelId||'orbit-sea';
- if(scene.loyalty)commerce={...commerce,hotelMemberships:{...commerce.hotelMemberships,[owner]:{...commerce.hotelMemberships?.[owner],[hotelId]:true}}};
- if(scene.loyaltyFirstLevel)commerce={...commerce,hotelLoyaltySeeds:{...commerce.hotelLoyaltySeeds,[owner]:{}}};
+ if(scene.loyalty)commerce=setHotelProgram(commerce,owner,hotelId,true);
  if(scene.role&&scene.role!=='guest'){
   commerce=registerHotelierInterest(commerce,owner,{name:'Юра Костин',hotel:'Travelline'});
   if(scene.role!=='interested'){

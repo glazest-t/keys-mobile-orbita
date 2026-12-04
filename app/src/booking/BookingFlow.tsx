@@ -37,11 +37,11 @@ import {guestCountLabel} from './search';
 import './results-header.css';
 import {GuestActions,StayWishesButton,GuestEditor,BookingGuestDetails} from './GuestDetails';
 import {trimGuests,prefillAdditionalGuest} from './bookingParty';
-import {createContext,useContext,useEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
+import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import {FlowStack,MobileScroll,BottomSheet,useFlow,useKeyboard, type FlowScreen} from '../mobile';
 import {Button,Field,Icon,IconButton,Switch} from '../ui';
 import {type User} from '../state';
-import {programWallets,hotelLoyaltySnapshot} from '../rewards/loyalty';
+import {enrollHotelProgramAtCheckout,programWallets,hotelLoyaltySnapshot} from '../rewards/loyalty';
 import {catalog,type Commerce,type Draft,quoteDraft,formatMoney,dateLabel,guestLabel,nights,contactErrors,additionalGuestError,commitBooking,available,cancellationLabel} from './model';
 import {DatePicker,GuestPicker} from './SearchControls';
 import {HotelOverview} from './HotelOverview';
@@ -130,7 +130,14 @@ function BookingPage({page}:{page:string}){
  useEffect(()=>{if(isDesktop&&current&&ctx.error)mainRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();},[ctx.error,current]);
  useEffect(()=>{if(current&&page!=='confirmation')ctx.setCommerce(s=>s.draft&&s.draft.step!==page?{...s,draft:{...s.draft,step:page}}:s);},[current,page]);
  const hotel=catalog.hotels.find(h=>h.id===d.hotelId)!,room=catalog.rooms.find(r=>r.id===d.roomId)!;
- const account=ctx.user?ctx.commerce.accounts[ctx.user.phone]:null;
+ const owner=ctx.user?.phone;
+ const account=owner?ctx.commerce.accounts[owner]:undefined;
+ const activeCheckout=current&&page==='checkout';
+ const {setCommerce}=ctx;
+ useLayoutEffect(()=>{
+  if(!activeCheckout||!owner||!account)return;
+  setCommerce(s=>s.draft?.id===d.id?enrollHotelProgramAtCheckout(s,owner):s);
+ },[activeCheckout,owner,account,d.id,d.hotelId,d.rateId,d.bookingFor,setCommerce]);
  const change=(patch:Partial<Draft>)=>{ctx.setError('');ctx.setCommerce(s=>({...s,draft:s.draft?{...s.draft,...patch}:null}));};
  const errors=ctx.error?contactErrors(d.contact):{};
  const addOns=availableBookingAddOns(d);
@@ -142,7 +149,7 @@ function BookingPage({page}:{page:string}){
  {page==='hotel'?<HotelOverview onPushWatchSaved={ctx.onPushWatchSaved} onResults={()=>d.returnTo?.startsWith('favorite')?ctx.onClose():ctx.onNavigate('results')} rooms={isDesktop?<section id="hotel-rooms" className="desktop-hotel-rooms"><DesktopRoomSearch key={JSON.stringify(d.search)} value={d.search} onApply={search=>{try{ctx.setCommerce(updateRoomSearch(ctx.commerce,ctx.user?.phone||null,search));ctx.setError('');}catch(e){return (e as Error).message;}}}/><DesktopNearbyDates commerce={ctx.commerce} owner={ctx.user?.phone||null} onApply={(search,pricedCommerce)=>{try{ctx.setCommerce(updateRoomSearch(pricedCommerce,ctx.user?.phone||null,search));ctx.setError('');}catch(e){return (e as Error).message;}}}/><RoomsSelection embedded setCommerce={ctx.setCommerce} header={null} error={ctx.error} active={current&&!ctx.busy} commerce={ctx.commerce} owner={ctx.user?.phone||null} onEdit={ctx.edit} onChoose={chooseRate}/></section>:undefined} commerce={ctx.commerce} setCommerce={ctx.setCommerce} owner={ctx.user?.phone||null} onBack={ctx.onClose} onPreferences={()=>flow.push({id:"hotel-preferences",headerHeight:0,footerHeight:0,render:()=> <HotelPreferencesEditor/>})} onDetail={(kind,nearby)=>flow.push(hotelDetailScreen(kind,nearby))}/>:
  page==='services'?<ServiceOptions catalogue/>:
  page==='guest'?<><BookingProgress step={1}/><BookingSummary draft={d} example={ctx.summaryExample}/>{guestFields}</>:
- page==='checkout'?<><BookingProgress step={2}/><BookingSummary draft={d} example={ctx.summaryExample}/>{isDesktop&&guestFields}{ctx.user&&<HotelLoyaltyCheckout commerce={ctx.commerce} setCommerce={ctx.setCommerce} owner={ctx.user.phone} hotelId={hotel.id} friendly={d.rateId.includes('friendly')} quote={rewardQuote} hotelLoyalty={hotelLoyalty}/>}<PaymentChoices draft={d} onChange={change}/>{!isDesktop&&<PaymentPoints wallets={programWallets(ctx.commerce,ctx.user?.phone,hotel.id)} friendly={d.rateId.includes('friendly')} checked={d.usePoints} onChange={usePoints=>change({usePoints})}>{november&&d.usePoints&&rewardQuote&&<PartialPoints draft={d} wallets={programWallets(ctx.commerce,ctx.user?.phone,hotel.id)} totalMinor={rewardQuote.orderTotalMinor} applied={rewardQuote.applied.hotelPoints+rewardQuote.applied.keysPoints} onChange={pointsToUse=>change({pointsToUse})}/>}</PaymentPoints>}{!isDesktop?<CheckoutReview hotelLoyalty={hotelLoyalty} draft={d} quote={rewardQuote} price={<Price/>} busy={ctx.busy} error={ctx.error} onPay={ctx.pay}/>:<><div className="cancellation-note"><Icon name="info" size={18}/><span>{cancellationTerms(d.search.checkIn,cancellationPolicyFor(d)).map(text=><span className="cancellation-sentence" key={text}>{text}</span>)}{november&&rewardQuote&&policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,cancellationPolicyFor(d))>0?<span className="cancellation-sentence">{`Сумма удержания — ${formatMoney(policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,cancellationPolicyFor(d)))}.`}</span>:null}</span></div><BookingLegal actionLabel={d.method==='at_hotel'||(rewardQuote?.paymentSchedule?.nowMinor??rewardQuote?.cashDueMinor)===0?'Подтвердить бронь':'Оплатить'}/></>}</>:
+ page==='checkout'?<><BookingProgress step={2}/><BookingSummary draft={d} example={ctx.summaryExample}/>{isDesktop&&guestFields}{owner&&d.hotelLoyaltyEnrolledFor===owner&&d.bookingFor!=='other'&&<HotelLoyaltyCheckout commerce={ctx.commerce} owner={owner} hotelId={hotel.id} friendly={d.rateId.includes('friendly')} quote={rewardQuote} hotelLoyalty={hotelLoyalty}/>}<PaymentChoices draft={d} onChange={change}/>{!isDesktop&&<PaymentPoints wallets={programWallets(ctx.commerce,ctx.user?.phone,hotel.id)} friendly={d.rateId.includes('friendly')} checked={d.usePoints} onChange={usePoints=>change({usePoints})}>{november&&d.usePoints&&rewardQuote&&<PartialPoints draft={d} wallets={programWallets(ctx.commerce,ctx.user?.phone,hotel.id)} totalMinor={rewardQuote.orderTotalMinor} applied={rewardQuote.applied.hotelPoints+rewardQuote.applied.keysPoints} onChange={pointsToUse=>change({pointsToUse})}/>}</PaymentPoints>}{!isDesktop?<CheckoutReview hotelLoyalty={hotelLoyalty} draft={d} quote={rewardQuote} price={<Price/>} busy={ctx.busy} error={ctx.error} onPay={ctx.pay}/>:<><div className="cancellation-note"><Icon name="info" size={18}/><span>{cancellationTerms(d.search.checkIn,cancellationPolicyFor(d)).map(text=><span className="cancellation-sentence" key={text}>{text}</span>)}{november&&rewardQuote&&policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,cancellationPolicyFor(d))>0?<span className="cancellation-sentence">{`Сумма удержания — ${formatMoney(policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,cancellationPolicyFor(d)))}.`}</span>:null}</span></div><BookingLegal actionLabel={d.method==='at_hotel'||(rewardQuote?.paymentSchedule?.nowMinor??rewardQuote?.cashDueMinor)===0?'Подтвердить бронь':'Оплатить'}/></>}</>:
  null}
 
 

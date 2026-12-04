@@ -405,7 +405,8 @@
     "title": "Подтверждение и оплата",
     "group": "Отель и бронирование",
     "route": "booking-flow",
-    "step": "checkout"
+    "step": "checkout",
+    "loyalty": true
   },
   {
     "id": "booking-included-services",
@@ -1437,8 +1438,8 @@
     "group": "Бронирование",
     "route": "booking-flow",
     "step": "checkout",
-    "loyalty": true,
-    "loyaltyFirstLevel": true
+    "adults": 1,
+    "loyalty": false
   },
   {
     "id": "booking-loyalty-points",
@@ -1446,9 +1447,9 @@
     "group": "Бронирование",
     "route": "booking-flow",
     "step": "checkout",
+    "adults": 1,
     "rateId": "forest-standard-rate",
-    "loyalty": true,
-    "loyaltyFirstLevel": true,
+    "loyalty": false,
     "lodgingPriceMinor": 1667000
   },
   {

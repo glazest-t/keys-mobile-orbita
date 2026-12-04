@@ -1,6 +1,6 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {readWallets} from '../../../prototype/domain/payment.mjs';
-import {bookingCatalog as data} from '../booking/travelPlanCatalog.ts';
+import {bookingCatalog as data,catalogRateById} from '../booking/travelPlanCatalog.ts';
 import type {Commerce} from '../booking/model.ts';
 
 // Legacy accounts retain their existing benefits; explicit membership overrides only one hotel.
@@ -12,6 +12,23 @@ export function setHotelProgram(s:Commerce,owner:string,hotelId:string,connected
  if(!s.accounts[owner])throw Error('Войдите в профиль');
  if(!hotelPrograms.some(h=>h.id===hotelId))throw Error(novemberEditorialText("Т-3498", 'Программа отеля недоступна', "Программа лояльности недоступна"));
  return {...s,hotelMemberships:{...s.hotelMemberships,[owner]:{...s.hotelMemberships?.[owner],[hotelId]:connected}}};
+}
+/** Enroll once for the current hotel and retain the notice only on this draft. */
+export function enrollHotelProgramAtCheckout(s:Commerce,owner:string):Commerce{
+ const draft=s.draft,account=s.accounts[owner];
+ if(!draft||!account||draft.step==='confirmation'||draft.bookingFor==='other')return s;
+ const {hotelId,rateId}=draft;
+ const rate=catalogRateById.get(rateId);
+ if(rate?.hotelId!==hotelId||rate.kind!=='standard'||!hotelPrograms.some(h=>h.id===hotelId))return s;
+ const connected=s.hotelMemberships?.[owner]?.[hotelId];
+ // The legacy flag covered every hotel. Only a hotel-specific record establishes prior participation.
+ const legacyParticipation=account.loyalty&&s.bookings.some(b=>b.owner===owner&&b.draft.hotelId===hotelId&&(b.hotelLoyalty||b.stay));
+ if(connected??legacyParticipation)return s;
+
+ const enrolled=setHotelProgram(s,owner,hotelId,true);
+ const seeds={...s.hotelLoyaltySeeds?.[owner]};
+ delete seeds[hotelId];
+ return {...enrolled,hotelLoyaltySeeds:{...s.hotelLoyaltySeeds,[owner]:seeds},draft:{...draft,hotelLoyaltyEnrolledFor:owner}};
 }
 export function connectHotelProgram(s:Commerce,owner:string,hotelId:string,email:string,password:string):Commerce{
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))throw Error('Проверьте почту');
@@ -29,9 +46,10 @@ export function programWallets(s:Commerce,owner:string|null|undefined,hotelId:st
 export const supportsHotelPoints=(hotelId:string)=>!!data.hotels.find(h=>h.id===hotelId)?.hotelPointsProgram;
 /** Seed only a missing demo wallet; spending it to zero never refills it. */
 export function ensureDemoHotelPoints(s:Commerce,owner:string):Commerce{
- if(s.accounts[owner]&&!s.hotelLoyaltySeeds?.[owner])s={...s,hotelLoyaltySeeds:{...s.hotelLoyaltySeeds,[owner]:{'orbit-sea':{year:programYear(new Date().toISOString()),amountMinor:6160000},'orbit-forest':{year:programYear(new Date().toISOString()),amountMinor:4600000}}}};
+ if(!s.accounts[owner]?.loyalty)return s;
+ if(!s.hotelLoyaltySeeds?.[owner])s={...s,hotelLoyaltySeeds:{...s.hotelLoyaltySeeds,[owner]:{'orbit-sea':{year:programYear(new Date().toISOString()),amountMinor:6160000},'orbit-forest':{year:programYear(new Date().toISOString()),amountMinor:4600000}}}};
  const wallet=`hotel:orbit-forest:${owner}`;
- if(!s.accounts[owner]||Object.hasOwn(s.payment.balances,wallet))return s;
+ if(Object.hasOwn(s.payment.balances,wallet))return s;
  return {...s,payment:{...s.payment,balances:{...s.payment.balances,[wallet]:2500}}};
 }
 
