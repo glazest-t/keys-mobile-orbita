@@ -24,7 +24,7 @@ import {savePriceWatch,watchKey} from '../booking/priceWatch';
 import {roomOffers,selectRoomRate} from '../booking/roomOffers';
 import {saveSwipePreferences} from '../booking/swipePreferences';
 import {freeTextDraft,saveFreeText} from '../booking/preferences';
-export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStayHotelId?:string;rateId?:string;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
+export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStayHotelId?:string;rateId?:string;loyaltyFirstLevel?:boolean;lodgingPriceMinor?:number;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
 export const catalogueScene:CatalogueScene|null=typeof location==='undefined'?null:(scenes as CatalogueScene[]).find(s=>s.id===new URLSearchParams(location.search).get('catalogue'))||null;
 export type CatalogueFixture={state:State;commerce:Commerce};
 export async function createCatalogueFixture(scene:CatalogueScene):Promise<CatalogueFixture>{
@@ -53,8 +53,10 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.pendingBooking)commerce={...commerce,draft:{...commerce.bookings[0].draft,step:'confirmation'}};
  if(scene.route==='traveler'||scene.route==='edit')state.selectedTravelerId='companion';
  if(scene.firstFind)state.users[owner].travelStyleIntro='pending';
- if(scene.loyalty)commerce={...commerce,hotelMemberships:{...commerce.hotelMemberships,[owner]:{...commerce.hotelMemberships?.[owner],'orbit-sea':true}}};
- if(scene.id==='booking-loyalty-first-level')commerce={...commerce,hotelLoyaltySeeds:{...commerce.hotelLoyaltySeeds,[owner]:{}}};
+ const rate=catalog.rates.find(rate=>rate.id===scene.rateId);
+ const hotelId=rate?.hotelId||'orbit-sea';
+ if(scene.loyalty)commerce={...commerce,hotelMemberships:{...commerce.hotelMemberships,[owner]:{...commerce.hotelMemberships?.[owner],[hotelId]:true}}};
+ if(scene.loyaltyFirstLevel)commerce={...commerce,hotelLoyaltySeeds:{...commerce.hotelLoyaltySeeds,[owner]:{}}};
  if(scene.role&&scene.role!=='guest'){
   commerce=registerHotelierInterest(commerce,owner,{name:'Юра Костин',hotel:'Travelline'});
   if(scene.role!=='interested'){
@@ -78,10 +80,13 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.wish){const d=freeTextDraft(commerce,owner);commerce=saveFreeText(commerce,owner,{...d,stage:'results',wishText:'Отель у моря со спа',wishAppliedText:'Отель у моря со спа',wishInterests:['sea','spa'],mode:'city',city:'Сочи'});}
  if(scene.adults)commerce={...commerce,search:{...commerce.search,adults:Number(scene.adults)}};
  if(scene.step){
-  const rate=catalog.rates.find(rate=>rate.id===scene.rateId);
-  commerce=startDraft(commerce,rate?.hotelId||'orbit-sea','catalogue-draft',owner);
+  commerce=startDraft(commerce,hotelId,'catalogue-draft',owner);
   if(rate)commerce=selectRoomRate(commerce,owner,rate.id);
   commerce={...commerce,draft:{...commerce.draft!,step:scene.step,contact:{name:'Татьяна',surname:'Соколова',phone:owner,email:'tatyana@example.test'}}};
+  if(scene.lodgingPriceMinor!==undefined){
+   const key=watchKey(owner,commerce.draft!);
+   commerce={...commerce,demoOfferPrices:{...commerce.demoOfferPrices,[key]:scene.lodgingPriceMinor}};
+  }
   if(scene.id==='booking-hotel-best-price'){
    const demoLodgingDiscounts:NonNullable<NonNullable<Commerce['draft']>['demoLodgingDiscounts']>=[{kind:'long-stay',basisPoints:1000}];
    if(!isDesktop)demoLodgingDiscounts.push({kind:'mobile',basisPoints:500});

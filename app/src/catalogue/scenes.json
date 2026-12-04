@@ -1437,7 +1437,19 @@
     "group": "Бронирование",
     "route": "booking-flow",
     "step": "checkout",
-    "loyalty": true
+    "loyalty": true,
+    "loyaltyFirstLevel": true
+  },
+  {
+    "id": "booking-loyalty-points",
+    "title": "Оплата · 500 баллов по программе лояльности",
+    "group": "Бронирование",
+    "route": "booking-flow",
+    "step": "checkout",
+    "rateId": "forest-standard-rate",
+    "loyalty": true,
+    "loyaltyFirstLevel": true,
+    "lodgingPriceMinor": 1667000
   },
   {
     "id": "trip-breakfast-paid",
