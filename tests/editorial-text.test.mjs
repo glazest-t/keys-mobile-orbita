@@ -2,12 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {getPrototypeText} from '../app/src/prototypeText.ts';
 import {setEditorialTextResolver} from '../prototype/domain/editorialText.mjs';
-import {initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,cancelBooking} from '../app/src/booking/model.ts';
+import {catalog,initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,cancelBooking} from '../app/src/booking/model.ts';
+import {hotelVisual} from '../app/src/booking/presentation.ts';
+import {roomVisual} from '../app/src/booking/roomVisuals.ts';
 import {tripDocument} from '../app/src/booking/documents.ts';
 import {restoreTripByNumber,removeTrip,historyTrips} from '../app/src/profile/history.ts';
 import {bookingNumber} from '../app/src/booking/bookingNumber.ts';
 
 const owner='+79001234567';
+test('Edited hotel and room information omits demo captions without changing the original edition',()=>{
+ const room=catalog.rooms.find(r=>r.id==='sochi-ozon-1363419811-room');
+ try{
+  setEditorialTextResolver(()=> 'edited');
+  assert.equal(room.title,'Стандартный двухместный номер');
+  assert.equal(roomVisual(room.id).description,'');
+  assert.deepEqual(roomVisual(room.id).photos.map(p=>p.label),['Спальня','Интерьер']);
+  for(const hotel of catalog.hotels)assert.doesNotMatch(hotelVisual(hotel.id).description,/демонстрационн/iu);
+  setEditorialTextResolver(()=> 'standard');
+  assert.equal(room.title,'Демонстрационный номер');
+  assert.match(roomVisual(room.id).description,/для примера/);
+  assert.match(hotelVisual('nizhny-demo-river').description,/Демонстрационная гостиница/);
+ }finally{setEditorialTextResolver(getPrototypeText);}
+});
 function fixture(){
  let state=ensureAccount(initialCommerce(),owner);
  state.search={...state.search,checkIn:'2026-11-13',checkOut:'2026-11-15'};

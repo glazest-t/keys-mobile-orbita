@@ -5392,7 +5392,8 @@
         "/brand/assets/assets/room-suite-2.jpg",
         "/brand/assets/assets/maidens-premium-king.jpg"
       ],
-      "description": "Демонстрационная гостиница рядом с историческим центром и набережной."
+      "description": "Демонстрационная гостиница рядом с историческим центром и набережной.",
+      "editedDescription": "Гостиница рядом с историческим центром и набережной."
     },
     "yekaterinburg-demo-iset": {
       "styles": [
@@ -5415,7 +5416,8 @@
         "/brand/assets/assets/maidens-premium-king.jpg",
         "/brand/assets/assets/room-suite-2.jpg"
       ],
-      "description": "Демонстрационная гостиница для прогулок, деловых поездок и выходных в Екатеринбурге."
+      "description": "Демонстрационная гостиница для прогулок, деловых поездок и выходных в Екатеринбурге.",
+      "editedDescription": "Гостиница для прогулок, деловых поездок и выходных в Екатеринбурге."
     },
     "vladivostok-demo-bay": {
       "styles": [
@@ -5438,7 +5440,8 @@
         "/brand/assets/assets/maidens-hotel.jpg",
         "/brand/assets/assets/room-suite-2.jpg"
       ],
-      "description": "Демонстрационная гостиница недалеко от набережной Владивостока."
+      "description": "Демонстрационная гостиница недалеко от набережной Владивостока.",
+      "editedDescription": "Гостиница недалеко от набережной Владивостока."
     },
     "kazan-city": {
       "styles": [

@@ -1,3 +1,4 @@
+import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import base from '../../../spec/demo-data.json' with {type:'json'};
 import plans from '../../../spec/travel-plan-offers.json' with {type:'json'};
 import {additionalRoomCategories} from './demoRoomCategories.ts';
@@ -7,7 +8,9 @@ import {tripIdeaInventory} from './tripIdeaCatalog.ts';
 const source={
  ...base,
  hotels:[...base.hotels,...tripIdeaInventory.hotels] as typeof base.hotels,
- rooms:[...base.rooms,...tripIdeaInventory.rooms],
+ rooms:[...base.rooms.map(room=>room.title==='Демонстрационный номер'
+  ?{...room,get title(){return editorialText('room-standard',room.title,'Стандартный двухместный номер');}}
+  :room),...tripIdeaInventory.rooms],
  rates:[...base.rates,...tripIdeaInventory.rates],
  availability:[...base.availability,...tripIdeaInventory.availability],
 };

@@ -1,3 +1,4 @@
+import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {catalog,searchError,startDraft,quoteDraft,type Commerce,type Search} from '../booking/model.ts';
 import {roomOffers,selectRoomRate} from '../booking/roomOffers.ts';
@@ -121,7 +122,7 @@ export function completeFinderReply(s:Commerce,owner:string,chatId:string,messag
   let offers=finderHotels(s,owner,trip);if(/дешевле|подешевле/.test(query))offers.sort((a,b)=>(a.quote?.lodgingMinor||hotelBasePrice(a.h.id))-(b.quote?.lodgingMinor||hotelBasePrice(b.h.id)));
   if(/еще варианты|другие варианты/.test(query)&&previous){const seen=new Set(c.messages.flatMap(m=>m.hotelIds||[]));offers=offers.filter(o=>!seen.has(o.h.id));}
   hotelIds=offers.slice(0,3).map(o=>o.h.id);
-  text=hotelIds.length?`Вот ${hotelIds.length===1?'вариант':'варианты'}${trip.search.city==='Любой город'?' для вашей поездки':` в городе ${trip.search.city}`}. ${trip.interests.length?'Под карточками — совпадения с пожеланиями и то, что стоит уточнить.':''}`:'По этим условиям вариантов в каталоге прототипа нет. Попробуйте другой город, даты или бюджет.';
+  text=hotelIds.length?`Вот ${hotelIds.length===1?'вариант':'варианты'}${trip.search.city==='Любой город'?' для вашей поездки':` в городе ${trip.search.city}`}. ${trip.interests.length?'Под карточками — совпадения с пожеланиями и то, что стоит уточнить.':''}`:editorialText('finder-empty','По этим условиям вариантов в каталоге прототипа нет. Попробуйте другой город, даты или бюджет.','По этим условиям ничего не нашли. Попробуйте другой город, даты или бюджет.');
   if(hotelIds.length&&!trip.datesSet)text+=' Выберите даты и гостей, чтобы уточнить стоимость проживания.';
   else if(hotelIds.length&&!trip.guestsSet)text+=' Укажите гостей, чтобы рассчитать стоимость.';
  }

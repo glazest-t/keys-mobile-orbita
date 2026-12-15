@@ -18,9 +18,6 @@
 .desktop-preferences-heading .k-icon{filter:none}
 .desktop-preferences-heading:hover>span:first-child{color:var(--theme-link,var(--k-action-primary))}
 .desktop-preferences-heading:focus-visible{outline:2px solid var(--k-action-primary);outline-offset:3px}
-.desktop-hotel-summary .hotel-review-summary{padding:16px;background:transparent;gap:12px}
-.desktop-hotel-summary .hotel-review-summary>span{min-width:0}
-.desktop-hotel-summary .hotel-review-summary strong{font-size:14px}
 .desktop-hotel-summary .hotel-price-card{margin:0}
 .desktop-hotel-summary .hotel-price-value{flex-wrap:wrap}
 .desktop-hotel-summary .hotel-price-value>strong{font-size:25px;line-height:34px}
@@ -39,8 +36,8 @@
 .desktop-hotel-information .hotel-amenities>span{display:flex;align-items:center;gap:10px}
 .desktop-hotel-information .hotel-location .source-map{height:320px}
 .desktop-hotel-information #hotel-reviews{scroll-margin-top:24px}
-.desktop-hotel-reviews{display:block;column-count:2;column-gap:16px;margin-top:12px}
-.desktop-hotel-reviews>.review-card{break-inside:avoid;page-break-inside:avoid;width:100%;min-width:0;max-width:none;margin:0 0 16px;background:var(--k-surface-app);padding:20px;border-radius:20px}
+.desktop-hotel-reviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:4px;align-items:start;column-gap:16px;margin-top:12px}
+.desktop-hotel-reviews>.review-card{grid-row-end:span calc(var(--review-rows,50) + 4);width:100%;min-width:0;max-width:none;background:var(--k-surface-app);padding:20px;border-radius:20px}
 html[data-app-theme="dark"] .desktop-hotel-reviews>.review-card{background:var(--k-surface-card)}
 .desktop-hotel-reviews .review-card p{white-space:normal;overflow:visible;display:block;-webkit-line-clamp:unset;font-size:15px;line-height:24px}
 .desktop-hotel-back{display:inline-flex;align-items:center;align-self:flex-start;gap:12px;margin-bottom:-16px;padding:0;border:0;border-radius:22px;background:transparent;color:var(--k-text-primary);font:500 14px/20px Onest,sans-serif;cursor:pointer}
@@ -68,7 +65,7 @@ html[data-app-theme="dark"] .desktop-hotel-reviews>.review-card{background:var(-
  .desktop-hotel-top{grid-template-columns:1fr}
  .desktop-hotel-top>.source-hotel-hero{height:360px;min-height:0}
  .desktop-hotel-rooms-heading{align-items:flex-start;flex-direction:column;gap:12px}
- .desktop-hotel-reviews{column-count:1}
+ .desktop-hotel-reviews{grid-template-columns:minmax(0,1fr)}
  .desktop-room-search>form{grid-template-columns:1fr 1fr}
  .desktop-room-search>form>.k-button{grid-column:1/-1}
  .desktop-room-search-field{padding:12px}
@@ -132,7 +129,7 @@ html[data-app-theme="dark"] .desktop-hotel-reviews>.review-card{background:var(-
 .desktop-hotel-side-photos>.hero-photo{min-height:0;overflow:hidden}
 .desktop-hotel-side-photos>.hero-photo:only-child{grid-row:1/3}
 .desktop-hotel-summary,.desktop-hotel-summary .hotel-preferences{border:0;box-shadow:none}
-.desktop-hotel-summary :is(.hotel-review-summary,.hotel-price-card){border:1px solid var(--k-border-subtle);box-shadow:none}
+.desktop-hotel-summary .hotel-price-card{border:1px solid var(--k-border-subtle);box-shadow:none}
 .desktop-hotel-overview .hotel-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:center;padding-inline:0}
 .desktop-hotel-overview .hotel-heading h1{margin:0}
 .desktop-hotel-overview .hotel-heading>p{grid-column:1/-1;flex-wrap:wrap;margin-top:4px}
@@ -226,21 +223,32 @@ html[data-app-theme="dark"] .desktop-hotel-reviews>.review-card{background:var(-
  .desktop-app .desktop-hotel-location .nearby-real-places{max-height:352px}
 }
 
-.desktop-hotel-summary .hotel-review-praise{margin-top:4px;font:400 13px/19px Onest,sans-serif;color:var(--k-text-secondary)}
-
-.desktop-reviews-overview{display:flex;align-items:center;gap:14px;padding-top:8px}
-.desktop-reviews-overview>.hotel-rating{flex:none;min-width:54px;min-height:48px;display:grid;place-items:center;border-radius:14px;font-size:18px}
-.desktop-reviews-overview>div{display:flex;flex-direction:column;gap:4px;min-width:0}
-.desktop-reviews-overview strong{font:500 16px/22px Onest,sans-serif}
-.desktop-reviews-overview strong>span{font:400 14px/22px Onest,sans-serif;color:var(--k-text-secondary)}
-.keys-app .desktop-reviews-overview p{margin:0;font:400 14px/21px Onest,sans-serif;color:var(--k-text-secondary)}
-
-.desktop-hotel-information .section-label>.desktop-review-sort{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--k-border-subtle);border-radius:12px;background:var(--theme-card,white);color:var(--k-text-primary);font:400 14px/20px Onest,sans-serif;white-space:nowrap}
-.desktop-review-sort-menu{z-index:110;min-width:280px;max-width:calc(100vw - 32px);padding:6px;border:1px solid var(--theme-border,#e4e7ef);border-radius:16px;background:var(--theme-card,white);color:var(--theme-text,#101320);box-shadow:0 8px 30px #1013201a;font:400 14px/20px Onest,sans-serif}
-.desktop-review-sort-option{display:flex;align-items:center;gap:10px;min-height:42px;padding:10px;border-radius:10px;cursor:pointer;outline:none}
-.desktop-review-sort-option[data-state=checked]{background:var(--theme-card,#f2f7fc)}
-.desktop-review-sort-option[data-highlighted]{background:var(--theme-tint,#e8f1fc)}
-.desktop-review-sort-check{display:flex;align-items:center;justify-content:center;width:18px;flex:none;color:var(--theme-link,#2f5bff)}
+.desktop-reviews-toolbar{
+ display:grid;grid-template-columns:minmax(0,max(584px,calc(50% - 8px))) minmax(224px,1fr);
+ align-items:center;gap:16px;padding-top:8px;
+}
+@media(min-width:560px){
+ .desktop-reviews-overview{display:grid;grid-template-columns:max-content minmax(0,1fr)}
+ .desktop-reviews-overview>.hotel-review-score:has(+.hotel-review-highlight){box-shadow:3px 0 8px rgb(26 62 137 / 6%)}
+ .desktop-reviews-overview .hotel-rating.hotel-rating{align-self:center}
+ .desktop-reviews-overview>.hotel-review-highlight{
+  min-width:0;gap:10px;margin:0 0 0 calc(-1 * var(--k-radius-card));
+  padding:12px 18px 12px calc(var(--k-radius-card) + 18px);
+  border-top:1px solid var(--k-border-subtle);border-left:0;border-radius:0 var(--k-radius-card) var(--k-radius-card) 0;
+ }
+ .desktop-reviews-overview .hotel-review-highlight strong{
+  display:block;margin-bottom:3px;font-size:16px;line-height:22px;letter-spacing:-.25px;
+ }
+}
+.desktop-review-sort{
+ justify-self:end;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 14px;
+ border:1px solid var(--k-border-subtle);border-radius:var(--k-radius-md);background:var(--k-surface-card);
+ color:var(--k-text-primary);font:500 14px/20px var(--k-font-text);cursor:pointer;
+}
+.desktop-review-sort:hover,.desktop-review-sort[aria-expanded=true]{background:var(--k-action-tint)}
+@media(max-width:800px){
+ .desktop-reviews-toolbar{grid-template-columns:minmax(0,1fr);gap:12px}
+}
 
 .desktop-hotel-reviews .review-hotel-reply{padding:14px 16px;border-radius:14px;background:var(--k-icon-surface,var(--theme-tint,#eaf2ff));margin-top:4px}
 .desktop-hotel-reviews .review-hotel-reply strong{font:500 13px/19px Onest}

@@ -4,11 +4,14 @@ import {novemberEditorialText} from '../../../prototype/domain/novemberEditorial
 import {FullscreenPhotoGallery} from './FullscreenPhotoGallery';
 import {ReviewText} from './ReviewText';
 import {ReviewPhotos} from './ReviewPhotos';
+import {usePrototypeCopy} from '../usePrototypeText';
 import {usePrototypeIcons} from '../usePrototypeIcons';
 import {iconAsset} from '../iconAssets';
 import {getPrototypeVariant} from '../prototypeVariant';
 import {useNovember} from '../usePrototypeVariant';
 import {RatingBadge} from './RatingBadge';
+import {HotelReviewScore} from './HotelReviewScore';
+import {ReviewSort,sortHotelReviews,type ReviewSortOrder} from './ReviewSort';
 import {importedHotel} from './importedHotels';
 import {hotelSearchSource} from './searchFacets';
 import {RouteOrigin} from './RouteOrigin';
@@ -16,7 +19,7 @@ import {createContext,useContext,useState,type ReactNode} from 'react';
 import {MobileScroll,Carousel,BottomSheet,useFlow,type FlowScreen} from '../mobile';
 import {Button,Icon,IconButton,Row} from '../ui';
 import {catalog,type Commerce} from './model';
-import {hotelVisual,hotelReviews,hotelReviewTags,hotelReviewHighlights,MANTERA_COVER} from './presentation';
+import {hotelVisual,hotelReviews,hotelReviewTags,MANTERA_COVER} from './presentation';
 import {HotelMap} from '../maps/HotelMap';
 import {twoGisPlaceUrl,hotelLocation,cityCenter} from '../maps/locations';
 import {TwoGisMap} from '../maps/TwoGisMap';
@@ -36,9 +39,19 @@ const manteraPhotos=[
  {src:photo('95af3a59-a7d6-4f72-a1c7-26b4d63d5f51'),label:'Президентский люкс',category:'Номера'},
  {src:photo('0b6b2ffd-16c1-4c76-96c4-44bd89514c70'),label:'Стандарт с видом на горы',category:'Номера'},
 ];
-const DetailContext=createContext<{commerce:Commerce;routeMode:number;setRouteMode:(mode:number)=>void;initialPlaceId?:string;initialMapOpen?:boolean;activeTab:'find'|'trips';category:string;setCategory:(v:string)=>void;onNavigate:(route:string)=>void;onBack?:()=>void;backLabel?:string;origin:string;setOrigin:(v:string)=>void;recentOrigins:string[];setRecentOrigins:(v:string[])=>void}|null>(null);
-export function HotelDetailProvider({commerce,onNavigate,children,onBack,backLabel,initialPlaceId,initialMapOpen,activeTab='find'}:{initialPlaceId?:string;initialMapOpen?:boolean;activeTab?:'find'|'trips';commerce:Commerce;onNavigate:(route:string)=>void;children:ReactNode;onBack?:()=>void;backLabel?:string}){const [routeMode,setRouteMode]=useState(0),[category,setCategory]=useState('Все фото'),[origin,setOrigin]=useState(''),[recentOrigins,setRecentOrigins]=useState<string[]>([]);return <DetailContext.Provider value={{commerce,routeMode,setRouteMode,initialPlaceId,initialMapOpen,activeTab,category,setCategory,onNavigate,onBack,backLabel,origin,setOrigin,recentOrigins,setRecentOrigins}}>{children}</DetailContext.Provider>;}
+const DetailContext=createContext<{commerce:Commerce;reviewOrder:ReviewSortOrder;setReviewOrder:(order:ReviewSortOrder)=>void;routeMode:number;setRouteMode:(mode:number)=>void;initialPlaceId?:string;initialMapOpen?:boolean;activeTab:'find'|'trips';category:string;setCategory:(v:string)=>void;onNavigate:(route:string)=>void;onBack?:()=>void;backLabel?:string;origin:string;setOrigin:(v:string)=>void;recentOrigins:string[];setRecentOrigins:(v:string[])=>void}|null>(null);
+export function HotelDetailProvider({commerce,onNavigate,children,onBack,backLabel,initialPlaceId,initialMapOpen,activeTab='find'}:{initialPlaceId?:string;initialMapOpen?:boolean;activeTab?:'find'|'trips';commerce:Commerce;onNavigate:(route:string)=>void;children:ReactNode;onBack?:()=>void;backLabel?:string}){
+ const [reviewOrder,setReviewOrder]=useState<ReviewSortOrder>('popular');
+ const [routeMode,setRouteMode]=useState(0),[category,setCategory]=useState('Все фото'),[origin,setOrigin]=useState(''),[recentOrigins,setRecentOrigins]=useState<string[]>([]);
+ return <DetailContext.Provider value={{commerce,reviewOrder,setReviewOrder,routeMode,setRouteMode,initialPlaceId,initialMapOpen,activeTab,category,setCategory,onNavigate,onBack,backLabel,origin,setOrigin,recentOrigins,setRecentOrigins}}>{children}</DetailContext.Provider>;
+}
 function useDetails(){const c=useContext(DetailContext)!,hotel=catalog.hotels.find(h=>h.id===c.commerce.draft!.hotelId)!;return {...c,hotel,visual:hotelVisual(hotel.id)};}
+export function useHotelReviews(hotelId:string,tag:string){
+ const {reviewOrder,setReviewOrder}=useContext(DetailContext)!;
+ const november=useNovember();
+ const reviews=hotelReviews(hotelId).filter(r=>november||tag==='Все'||r.tags.includes(tag));
+ return {reviews:sortHotelReviews(reviews,reviewOrder),reviewOrder,setReviewOrder};
+}
 function DetailHeader({kind}:{kind:HotelDetail}){
  const nearbyPhotos=useNearbyPlacesMode()==='photos';
  const flow=useFlow(),{hotel,onBack,backLabel}=useDetails();
@@ -58,10 +71,20 @@ export function hotelDetailScreen(kind:HotelDetail,nearby?:{initialPlaceId?:stri
 function DetailContent({kind,nearby}:{kind:HotelDetail;nearby?:{initialPlaceId?:string;initialMapOpen?:boolean}}){const {hotel,initialPlaceId,initialMapOpen}=useDetails();if(kind==='nearby')return <NearbyPlaces header={<div className="scroll-detail-header"><DetailHeader kind={kind}/></div>} key={hotel.id} hotelId={hotel.id} initialPlaceId={nearby?.initialPlaceId??initialPlaceId} initialMapOpen={nearby?.initialMapOpen??initialMapOpen}/>;return <MobileScroll className={'detail-scroll '+kind+(kind==='route'?'':' page-scroll')}>{kind!=='route'&&<div className={kind==='gallery'?'scroll-gallery-header':'scroll-detail-header'}><DetailHeader kind={kind}/></div>}<main className={'detail-content detail-'+kind}>{kind==='gallery'?<Gallery/>:kind==='reviews'?<Reviews/>:<Route/>}</main></MobileScroll>;}
 function Gallery(){const november=useNovember();const {hotel,visual,category}=useDetails(),[selected,setSelected]=useState<number|null>(null);const photos=hotel.id==='orbit-sea'?manteraPhotos:visual.photos.map((src,i)=>({src,label:importedHotel(hotel.id)?'Фото отеля':i?'Номер':'Отель',category:importedHotel(hotel.id)?'Все фото':i?'Номера':'Территория'}));const filtered=photos.filter(p=>november||category==='Все фото'||p.category===category);const card=(p:typeof photos[number],i:number)=><button className={'gallery-tile tile-'+i+(p.label.includes('Премиум')||p.label.includes('гидромассажной')?' portrait':'')} key={p.src} onClick={()=>setSelected(photos.indexOf(p))}><img src={p.src} alt={p.label} />{!november&&<span>{p.label}</span>}</button>;
 return <>{!november&&<h1>{category}</h1>}{filtered.length?<div className="hotel-photo-grid">{(november||category==='Все фото'||filtered.length===1)&&card(filtered[0],0)}<div className="photo-columns">{[0,1].map(col=><div key={col}>{filtered.slice(november||category==='Все фото'||filtered.length===1?1:0).filter((_,i)=>i%2===col).map((p,i)=>card(p,i*2+col+1))}</div>)}</div></div>:<div className="gallery-empty"><Icon outline name="camera" size={32}/><p>Фото этой категории пока не добавлены</p><Button variant="secondary" onClick={()=>setSelected(0)}>Посмотреть отель</Button></div>}<FullscreenPhotoGallery title="Фото отеля" photos={photos} selected={selected} onSelect={setSelected} subject="отеля"/></>;}
-function Reviews(){const november=useNovember();const {visual,hotel}=useDetails(),[tag,setTag]=useState('Все'),[limit,setLimit]=useState(3);const reviews=hotelReviews(hotel.id).filter(r=>november||tag==='Все'||r.tags.includes(tag)).slice();
+function Reviews(){
+ const november=useNovember();
+ const {hotel}=useDetails(),[tag,setTag]=useState('Все'),[limit,setLimit]=useState(3);
+ const {reviews,reviewOrder,setReviewOrder}=useHotelReviews(hotel.id,tag);
 
 const source=hotelSearchSource(hotel.id);
-return <><div className="detail-review-summary"><RatingBadge value={visual.rating}/><span><strong>{source||importedHotel(hotel.id)?'Оценка гостей':'Очень хорошо'} <small>· {visual.reviews} отзывов</small></strong>{source&&<small>По данным Ozon Travel</small>}{!source&&!november&&!importedHotel(hotel.id)&&<small>Гости отмечают: {hotelReviewHighlights(hotel.id)}</small>}</span></div><div className="reviews-heading"><h2>{source?'Примеры отзывов':'Что пишут гости'}</h2></div>{!november&&<Carousel ariaLabel="Темы отзывов" contentClassName="discovery-chip-track">{hotelReviewTags(hotel.id).map(t=><button className={'filter-chip '+(tag===t?'selected':'')} key={t} aria-pressed={tag===t} onClick={()=>{setTag(t);setLimit(3);}}>{t}</button>)}</Carousel>}<div className="review-list">{reviews.slice(0,limit).map((r,i)=><article key={r.name}><header><span className={'review-avatar avatar-'+i}>{r.name[0]}</span><span><strong>{r.name}</strong><small>{r.date}</small></span><RatingBadge value={r.score}/></header><ReviewText text={r.text}/><ReviewPhotos photos={r.photos} author={r.name}/>{r.reply&&<aside><strong>Ответ отеля</strong><p>{r.reply}</p></aside>}</article>)}</div>{reviews.length>limit&&<Button variant="secondary" onClick={()=>setLimit(n=>n+3)}>Показать ещё · {reviews.length-limit}</Button>}</>;}
+const reviewsTitle=usePrototypeCopy(source?'Примеры отзывов':'Что пишут гости','Что пишут гости');
+return <>
+ <div className="detail-review-summary"><HotelReviewScore hotelId={hotel.id} showSource/></div>
+ <div className="reviews-heading">
+  <h2>{reviewsTitle}</h2>
+  <ReviewSort value={reviewOrder} onChange={setReviewOrder}/>
+ </div>
+ {!november&&<Carousel ariaLabel="Темы отзывов" contentClassName="discovery-chip-track">{hotelReviewTags(hotel.id).map(t=><button className={'filter-chip '+(tag===t?'selected':'')} key={t} aria-pressed={tag===t} onClick={()=>{setTag(t);setLimit(3);}}>{t}</button>)}</Carousel>}<div className="review-list">{reviews.slice(0,limit).map((r,i)=><article key={r.name}><header><span className={'review-avatar avatar-'+i}>{r.name[0]}</span><span><strong>{r.name}</strong><small>{r.date}</small></span><RatingBadge value={r.score}/></header><ReviewText text={r.text}/><ReviewPhotos photos={r.photos} author={r.name}/>{r.reply&&<aside><strong>Ответ отеля</strong><p>{r.reply}</p></aside>}</article>)}</div>{reviews.length>limit&&<Button variant="secondary" onClick={()=>setLimit(n=>n+3)}>Показать ещё · {reviews.length-limit}</Button>}</>;}
 const modes:{label:string;type:TravelMode;summary:string}[]=[{label:'Такси',type:'taxi',summary:'На такси'},{label:'Авто',type:'driving',summary:'На машине'},{label:'Транспорт',type:'transit',summary:'На транспорте'},{label:'Пешком',type:'walking',summary:'Пешком'}];
 function Route(){
  const {hotel,visual,onBack,backLabel,origin:savedOrigin,setOrigin,recentOrigins,setRecentOrigins,routeMode:mode,setRouteMode:setMode}=useDetails(),flow=useFlow();

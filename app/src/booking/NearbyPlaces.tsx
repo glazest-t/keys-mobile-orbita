@@ -2,6 +2,7 @@ import {manteraNearbyPlaces} from './manteraNearbyPlaces';
 import {nearbyScreenshotExamples} from './nearbyScreenshotExamples';
 import {tripEditorialText} from '../../../prototype/domain/tripEditorialText.mjs';
 import {useNearbyPlacesMode} from '../demoNearbyPlaces';
+import {usePrototypeText} from '../usePrototypeText';
 import {useNovember} from '../usePrototypeVariant';
 import {isDesktop} from '../desktop/surface';
 import {useState,useEffect,useId,useRef,type CSSProperties,type ReactNode} from 'react';
@@ -69,6 +70,7 @@ function DesktopPlaceGallery({place,initialIndex}:{place:NearbyPlace;initialInde
 }
 
 function NearbyPlaceDetails({place,photoMode,desktopHotelDetail,initialIndex=0,onClose}:{place?:NearbyPlace;photoMode:boolean;desktopHotelDetail:boolean;initialIndex?:number;onClose:()=>void}){
+ const showDemoNotes=usePrototypeText()==='standard';
  const showDesktopPhoto=desktopHotelDetail&&(photoMode||Boolean(place?.photo||place?.photos?.length));
  return <BottomSheet open={!!place} onOpenChange={open=>{if(!open)onClose();}} title={place?.name||'Место рядом'} snap={photoMode?.86:.6}>
   <div className={'sheet-body nearby-place-sheet'+(desktopHotelDetail?' nearby-place-sheet--desktop-hotel':'')}>
@@ -80,7 +82,7 @@ function NearbyPlaceDetails({place,photoMode,desktopHotelDetail,initialIndex=0,o
      </Carousel>:<PlacePhoto key={place.id} place={place} large/>
     )}
     <div className="nearby-place-meta"><span className="icon-tile"><Icon name={photoMode?place.icon:placeIcon(place)} size={24} inheritColor/></span><span><strong>{place.categoryLabel}</strong><small>{nearbyJourney(place)}</small></span></div>
-    {place.demo&&<p className="nearby-demo-note">Вымышленное место</p>}
+    {showDemoNotes&&place.demo&&<p className="nearby-demo-note">Вымышленное место</p>}
     {place.about!==`${place.categoryLabel}.`&&<p>{place.about}</p>}
     {!place.id.startsWith('mantera-')&&<section className="nearby-place-reason"><strong>Почему вам может понравиться</strong><p>{nearbyReason(place)}</p></section>}
     <Button dismissOnly onClick={onClose}>Понятно</Button>
@@ -102,13 +104,14 @@ function PlacePhotoCard({place,onClick,gallery=false,showPhoto=true}:{place:Near
 
 function HotelLocationPreview({hotelId,places,onOpen,onRoute}:{hotelId:string;places:NearbyPlace[];onOpen:(id?:string,mapOpen?:boolean)=>void;onRoute?:()=>void}){
  const november=useNovember();
+ const showDemoNotes=usePrototypeText()==='standard';
  const location=hotelDetailLocation(hotelId),hotel=catalog.hotels.find(h=>h.id===hotelId);
  if(!location)return null;
  const address=location.demo?location.address:hotelAddress(hotelId,hotel?.city||'');
  const points=nearbyMapPoints(hotelId,places,november);
  const route=!location.demo&&onRoute&&<Button type="button" variant="secondary" className="nearby-location-route" onClick={onRoute}><Icon name="route" size={16} inheritColor/>Маршрут</Button>;
  const addressRow=<div className="nearby-hotel-address-row">
-  <div className="nearby-hotel-address"><Icon name="pin" size={18} outline/><span className="nearby-address-text">{address}{location.demo&&<small className="nearby-demo-note">Условный адрес</small>}</span></div>
+  <div className="nearby-hotel-address"><Icon name="pin" size={18} outline/><span className="nearby-address-text">{address}{showDemoNotes&&location.demo&&<small className="nearby-demo-note">Условный адрес</small>}</span></div>
   {isDesktop?<div className="nearby-location-actions">
    {route}
    <Button type="button" variant="secondary" className="nearby-location-on-map" onClick={()=>onOpen(undefined,true)}><Icon name="map" size={16} inheritColor/>На карте</Button>
@@ -131,6 +134,7 @@ export function NearbyPreview({hotelId,onOpen,onRoute,showLocation=false,locatio
  const titleId=useId();
  const photos=useNearbyPlacesMode()==='photos';
  const desktopLocation=isDesktop&&showLocation;
+ const showDemoNotes=usePrototypeText()==='standard';
  const [selected,setSelected]=useState<NearbyPlace>();
  const openPlace=(place:NearbyPlace)=>{
   if(showLocation)setSelected(place);
@@ -147,7 +151,7 @@ export function NearbyPreview({hotelId,onOpen,onRoute,showLocation=false,locatio
   {showLocation&&<HotelLocationPreview key={hotelId} hotelId={hotelId} places={all} onOpen={onOpen} onRoute={onRoute}/>}
   <div className="nearby-preview-places">
   <h3 className="nearby-preview-heading"><button type="button" className="nearby-preview-link" onClick={()=>onOpen()}><span>Рядом с вами</span><span className="nearby-preview-all">Все<Icon name="chevron-right" size={16} inheritColor/></span></button></h3>
-  {all.some(place=>place.demo)&&<p className="nearby-demo-note">Примеры мест рядом</p>}
+  {showDemoNotes&&all.some(place=>place.demo)&&<p className="nearby-demo-note">Примеры мест рядом</p>}
   {places.length?desktopLocation?<div className="nearby-desktop-preview-list" role="region" aria-label="Места рядом с вами" tabIndex={0}>
    {places.map(place=><PlacePhotoCard key={place.id} place={place} showPhoto={photos} onClick={()=>openPlace(place)}/>)}
   </div>:photos?<Carousel ariaLabel="Места рядом с вами" className="nearby-preview-carousel" contentClassName="nearby-preview-track">{places.map(p=><PlacePhotoCard key={p.id} place={p} onClick={()=>openPlace(p)}/>)}</Carousel>:places.map(p=><button className="stay-nearby-row k-list-row" key={p.id} aria-haspopup={showLocation?'dialog':undefined} onClick={()=>openPlace(p)}><PlaceIcon place={p}/><span><strong>{p.name}</strong><small>{p.categoryLabel} · {nearbyJourney(p)}</small></span></button>):<p>{tripEditorialText("ПР-098", "Места рядом с отелем пока не добавлены", "Места рядом пока не добавлены")}</p>}
@@ -166,6 +170,7 @@ export function NearbyPlaces({hotelId,initialPlaceId,initialMapOpen=false,header
  const Scroll=embedded?'div':MobileScroll,Content=embedded?'div':'main';
  const all=placesForHotel(hotelId,photos);
  const initial=all.find(p=>p.id===initialPlaceId),hotel=catalog.hotels.find(h=>h.id===hotelId),location=hotelDetailLocation(hotelId);
+ const showDemoNotes=usePrototypeText()==='standard';
  const hasDemoPlaces=all.some(place=>place.demo);
  const [category,setCategory]=useState<NearbyCategory>(initial?.category||'Всё'),[selected,setSelected]=useState<NearbyPlace|undefined>(initial);
  const desktopHotelDetail=isDesktop&&!embedded;
@@ -205,17 +210,17 @@ export function NearbyPlaces({hotelId,initialPlaceId,initialMapOpen=false,header
  return <><Scroll className={embedded?"nearby nearby-embedded":"detail-scroll nearby page-scroll"}>{header}<Content className="detail-content detail-nearby" inert={!isDesktop&&mapView?.open||undefined}>
  {location&&<div className="nearby-live-map" role="group" aria-label="Отель и достопримечательности">
   {renderMap(false)}
-  {location.demo&&<p className="nearby-demo-map-note nearby-demo-address">Условный адрес · {location.address}</p>}
+  {showDemoNotes&&location.demo&&<p className="nearby-demo-map-note nearby-demo-address">Условный адрес · {location.address}</p>}
   <button ref={mapTrigger} type="button" className="map-expand" onClick={event=>openMap(event.currentTarget)}><Icon name="map" size={16}/>Развернуть карту</button>
  </div>}
  {all.length>0&&<><div className="detail-segments" aria-label="Категории мест">{categories.map(c=><button key={c} className={category===c?'active':''} aria-pressed={category===c} onClick={()=>{setCategory(c);setSelected(undefined);}}>{c}</button>)}</div></>}
- {places.length?<section className={'nearby-real-places'+(photos?' nearby-photo-list':'')} aria-label="Места рядом с отелем" tabIndex={embedded?0:undefined}>{hasDemoPlaces&&<p className="nearby-demo-note nearby-demo-list-note">Примеры мест рядом</p>}{places.map(p=>photos?<PlacePhotoCard key={p.id} place={p} onClick={index=>openPlace(p,index)} gallery/>:<button className="nearby-place-row" key={p.id} onClick={()=>openPlace(p)}><PlaceIcon place={p}/><span className="nearby-place-copy"><small>{p.categoryLabel}</small><strong>{p.name}</strong><span className="nearby-place-distance">{nearbyJourney(p)}</span></span></button>)}</section>:<div className="nearby-empty"><Icon outline name="pin" size={32}/><h2>{location?tripEditorialText("ПР-101", 'Пока нет мест поблизости', "Пока нет мест рядом"):'Места рядом пока не добавлены'}</h2><p>{hotel?.name}</p></div>}
+ {places.length?<section className={'nearby-real-places'+(photos?' nearby-photo-list':'')} aria-label="Места рядом с отелем" tabIndex={embedded?0:undefined}>{showDemoNotes&&hasDemoPlaces&&<p className="nearby-demo-note nearby-demo-list-note">Примеры мест рядом</p>}{places.map(p=>photos?<PlacePhotoCard key={p.id} place={p} onClick={index=>openPlace(p,index)} gallery/>:<button className="nearby-place-row" key={p.id} onClick={()=>openPlace(p)}><PlaceIcon place={p}/><span className="nearby-place-copy"><small>{p.categoryLabel}</small><strong>{p.name}</strong><span className="nearby-place-distance">{nearbyJourney(p)}</span></span></button>)}</section>:<div className="nearby-empty"><Icon outline name="pin" size={32}/><h2>{location?tripEditorialText("ПР-101", 'Пока нет мест поблизости', "Пока нет мест рядом"):'Места рядом пока не добавлены'}</h2><p>{hotel?.name}</p></div>}
  </Content></Scroll>
  {mapView&&createPortal(<ExpandingMap open={mapView.open} origin={mapView.origin} onClose={closeMap} title="Карта мест рядом">
   <section className="expanded-results-map nearby-expanded-map" aria-label="Карта мест рядом">
    {renderMap(true)}
    <header><IconButton name="back" inheritColor label="Назад к местам рядом" onClick={closeMap}/></header>
-   <div className="map-selection">{(location?.demo||hasDemoPlaces)&&<span className="nearby-demo-map-note">Демонстрационная карта</span>}<button type="button" className="map-list-button" onClick={closeMap}><Icon name="menu" size={16} inheritColor/>Списком</button></div>
+   <div className="map-selection">{showDemoNotes&&(location?.demo||hasDemoPlaces)&&<span className="nearby-demo-map-note">Демонстрационная карта</span>}<button type="button" className="map-list-button" onClick={closeMap}><Icon name="menu" size={16} inheritColor/>Списком</button></div>
   </section>
  </ExpandingMap>,mapView.host)}
  <NearbyPlaceDetails place={selected} photoMode={photos} desktopHotelDetail={desktopHotelDetail} initialIndex={selectedPhotoIndex} onClose={()=>setSelected(undefined)}/>

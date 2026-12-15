@@ -28,6 +28,27 @@
 .hotel-popular-facilities-mobile .hotel-facility-photo-card{flex-basis:calc((100% - var(--hotel-facility-photo-gap))/1.5);min-width:0;background:transparent}
 .hotel-popular-facilities-mobile .hotel-facility-photo-cover{border-radius:14px}
 .hotel-popular-facilities-mobile .hotel-facility-photo-caption{padding:6px 0 0}
+.trip-facilities{
+ display:flex;flex-direction:column;min-width:0;gap:14px;padding:16px;
+ border:1px solid var(--k-border-subtle);border-radius:var(--k-radius-card);background:var(--k-surface-card);
+}
+.keys-app .trip-facilities>h2{margin:0;color:var(--k-text-primary);font:500 17px/24px var(--k-font-text)}
+.trip-facilities .hotel-popular-facilities-track{gap:10px}
+.trip-facilities .hotel-facility-photo-card{flex-basis:calc((100% - 10px)/1.5);min-width:0;background:transparent}
+.trip-facilities .hotel-facility-photo-cover{border-radius:var(--k-radius-md);background:var(--k-action-tint)}
+.trip-facilities .hotel-facility-photo-cover:focus-visible{outline-offset:-3px}
+.trip-facilities .hotel-facility-photo-caption{padding:8px 0 0;color:var(--k-text-primary)}
+.trip-facility-description{display:block;margin-top:3px;color:var(--k-text-secondary);font:400 13px/18px var(--k-font-text)}
+.desktop-app .trip-facilities{padding:20px;gap:16px}
+.desktop-app .trip-facilities .desktop-popular-facilities-carousel{--carousel-controls-bottom:50px}
+.desktop-app .trip-facilities .hotel-popular-facilities-track{gap:12px}
+.desktop-app .trip-facilities .hotel-facility-photo-card{flex-basis:clamp(210px,calc((100% - 24px)/2.2),288px)}
+.desktop-app .trip-facilities .hotel-facility-photo-card:is(:first-child:nth-last-child(2),:nth-child(2):last-child){flex-basis:calc((100% - 12px)/2)}
+.trip-facilities .hotel-facility-photo-card:only-child{
+ flex-basis:100%;display:grid;grid-template-columns:min(38%,160px) 1fr;column-gap:14px;align-content:center;
+}
+.trip-facilities .hotel-facility-photo-card:only-child .hotel-facility-photo-cover{grid-row:span 2}
+.trip-facilities .hotel-facility-photo-card:only-child .hotel-facility-photo-caption{align-self:end;padding:0}
 .hotel-card-photos[data-counter-on-scroll]>.photo-counter{opacity:0}
 .hotel-card-photos[data-counter-on-scroll]:is([data-photo-scrolling],:has(.hotel-photo-carousel[data-dragging=true]))>.photo-counter{opacity:1}
 .hotel-card-photo-arrows{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 6px;pointer-events:none}

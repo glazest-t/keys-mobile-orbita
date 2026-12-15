@@ -1,3 +1,4 @@
+import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import editorial from '../../../spec/hotel-editorial.json' with {type:'json'};
 import highlights from '../../../spec/hotel-highlights.json' with {type:'json'};
 import type {PrototypeText} from '../prototypeText.ts';
@@ -9,7 +10,7 @@ import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 // Source: https://mantera.ru/upload/iblock/085/k3rkzcqoh8t9b345pyoiz36iafe9ouro.jpg
 export const MANTERA_COVER='/assets/hotels/mantera-lobby.jpg';
 const asset=(name:string)=>'/brand/assets/assets/'+name;
-type HotelVisual={styles:string[];location:string;address:string;distance:string;distanceToCenter?:string;stars:number;rating:number;reviews:number;amenities:string[];photos:string[];description:string};
+type HotelVisual={styles:string[];location:string;address:string;distance:string;distanceToCenter?:string;stars:number;rating:number;reviews:number;amenities:string[];photos:string[];description:string;editedDescription?:string};
 export const visuals:Record<string,HotelVisual>={
  'orbit-sea':{styles:["Тихое место", "У моря", "Спа", "С детьми", "Гастро"],location:'Сочи · Сириус',address:'Голубая улица, 1а',distance:'200 м до моря',stars:5,rating:4.8,reviews:214,amenities:['Завтрак','Бассейн','Спа','Ресторан','Парковка','Wi-Fi','Рабочее место'],photos:[MANTERA_COVER,asset('next-trip.jpg'),asset('maidens-premium-king.jpg'),asset('room-suite-2.jpg')],description:'Курорт на первой линии: свой пляж, спа с термами и четыре ресторана.'},
  'pine-sochi':{styles:["Тихое место", "С детьми"],location:'Сочи',address:'Курортный район',distance:'6 км до центра',stars:4,rating:4.7,reviews:168,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:[asset('maidens-premium-king.jpg'),asset('room-suite-2.jpg')],description:'Спокойный отдых среди зелени. Просторные номера и завтраки в ресторане.'},
@@ -18,7 +19,11 @@ export const visuals:Record<string,HotelVisual>={
  'orbit-forest':{styles:["Тихое место", "С детьми"],location:'Санкт-Петербург',address:'Курортный район',distance:'Рядом с парком',distanceToCenter:'34 км до центра',stars:4,rating:4.7,reviews:84,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:[asset('room-suite-2.jpg')],description:'Семейный отдых рядом с парком и прогулочными маршрутами.'},
 };
 Object.assign(visuals,addedVisuals);
-export const hotelVisual=(id:string):HotelVisual=>tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
+export function hotelVisual(id:string):HotelVisual{
+ const visual:HotelVisual=tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
+ if(!visual.editedDescription)return visual;
+ return {...visual,description:editorialText('hotel-description',visual.description,visual.editedDescription)};
+}
 export function hotelCenterDistance(id:string,city:string){
  const {distance,distanceToCenter}=hotelVisual(id);
  const caption=distanceToCenter??(distance.includes('центр')?distance:undefined);
@@ -57,13 +62,13 @@ export const reviewExamples:HotelReview[]=[
 
 // Additional fictional samples cover short/long text, photos and hotel replies.
 const variedReviewExamples:HotelReview[]=[
- {"name":"Екатерина М.","date":"25 июня · с детьми · 6 ночей","score":"4,9","text":"Провели здесь почти неделю. В первый день попросили дополнительные полотенца — принесли быстро. В номере хватило места для наших вещей и детского чемодана. Особенно приятно, что сотрудники спокойно отвечали на все вопросы. Вечерами хорошо отдыхали после прогулок.","tags":["Сервис","Номера"],"reply":"Екатерина, благодарим за подробный отзыв. Рады, что вашей семье было комфортно!"},
+ {"name":"Екатерина М.","date":"25 ноября · с детьми · 6 ночей","score":"4,9","text":"Провели здесь почти неделю. В первый день попросили дополнительные полотенца — принесли быстро. В номере хватило места для наших вещей и детского чемодана. Особенно приятно, что сотрудники спокойно отвечали на все вопросы. Вечерами хорошо отдыхали после прогулок.","tags":["Сервис","Номера"],"reply":"Екатерина, благодарим за подробный отзыв. Рады, что вашей семье было комфортно!"},
  {"name":"Алексей К.","date":"22 июня · один · 1 ночь","score":"4,0","text":"Останавливался на одну ночь. Чисто, удобно, без лишних хлопот.","tags":["Чистота"]},
  {"name":"Светлана Р.","date":"19 июня · пара · 3 ночи","score":"3,6","text":"Сам номер понравился, но при заселении пришлось подождать. Хотелось бы заранее понимать, сколько времени займёт подготовка. В остальном всё хорошо: удобная кровать, чистое бельё и вежливые сотрудники.","tags":["Сервис","Номера"],"reply":"Светлана, извините за ожидание. Передали замечание команде, чтобы точнее сообщать гостям время готовности номера."},
  {"name":"Павел Д.","date":"16 июня · один · 2 ночи","score":"4,7","text":"Приезжал по работе. Удалось и спокойно подготовиться к встрече, и выспаться. В следующий раз рассмотрю этот отель снова.","tags":["Тишина","Номера"]},
  {"name":"Наталья С.","date":"13 июня · с детьми · 4 ночи","score":"5,0","text":"Очень заботливый персонал!","tags":["Сервис"],"reply":"Наталья, спасибо за тёплые слова — обязательно передадим их коллегам."},
  {"name":"Роман В.","date":"10 июня · пара · 5 ночей","score":"3,2","text":"Ночью было слышно разговоры в коридоре и закрывающиеся двери. Мы чутко спим, поэтому это мешало. При этом уборка хорошая, а с просьбой о дополнительной подушке помогли сразу.","tags":["Тишина","Чистота","Сервис"]},
- {"name":"Юлия А.","date":"7 июня · одна · 3 ночи","score":"4,8","text":"Понравилось, как выглядит номер вживую: спокойные цвета и приятное освещение. Добавила несколько фотографий. После насыщенного дня в городе возвращаться сюда было особенно приятно.","tags":["Номера"]},
+ {"name":"Юлия А.","date":"7 ноября · одна · 3 ночи","score":"4,8","text":"Понравилось, как выглядит номер вживую: спокойные цвета и приятное освещение. Добавила несколько фотографий. После насыщенного дня в городе возвращаться сюда было особенно приятно.","tags":["Номера"]},
  {"name":"Михаил Н.","date":"4 июня · пара · 2 ночи","score":"4,4","text":"Хороший вариант на выходные. Всё необходимое есть, заселение прошло спокойно.","tags":["Номера","Сервис"]},
  {"name":"Виктория Л.","date":"1 июня · с друзьями · 3 ночи","score":"4,6","text":"Приехали раньше времени и оставили вещи до заселения. Сотрудники подсказали, куда можно сходить поблизости. Комната аккуратная, постель удобная. Хотелось бы чуть больше места для небольших вещей в ванной.","tags":["Сервис","Номера"],"reply":"Виктория, спасибо! Пожелание по хранению в ванной передали управляющему."},
  {"name":"Андрей Б.","date":"29 мая · один · 1 ночь","score":"2,8","text":"Впечатление испортило долгое ожидание при заезде. В номере обнаружил недостаточно тщательно убранную поверхность стола. После обращения всё исправили, но хотелось бы обойтись без этого.","tags":["Чистота","Сервис"],"reply":"Андрей, приносим извинения. Обсудили ситуацию с сотрудниками и усилили проверку подготовки номеров."},
@@ -108,14 +113,13 @@ export function hotelReviews(id:string):HotelReview[]{
  const photoCounts=[3,2,0,0,1,0,0,2,0,3,0,1,0,0,2,0,0,3,0,1,0,0,2,0,0];
  return reviews.map((review,index)=>({...review,photos:review.photos??Array.from({length:Math.min(['Юлия А.','Лидия Ц.'].includes(review.name)?3:photoCounts[index],photos.length)},(_,offset)=>photos[(index+offset)%photos.length])}));
 }
-export function hotelReviewHighlights(id:string){return hotelReviewTags(id).filter(tag=>tag!=='Все').slice(0,3).map(tag=>tag.toLocaleLowerCase('ru-RU')).join(', ');}
 export function hotelReviewTags(id:string){return ['Все',...new Set(hotelReviews(id).flatMap(r=>r.tags))];}
 
 // Short summaries of the prototype's positive review examples.
 export function hotelReviewPraise(id:string){
- if(id==='orbit-sea')return 'завтраки, спа и близость к морю';
+ if(id==='orbit-sea')return 'завтраки, спа и\u00a0близость к\u00a0морю';
  if(hotelSearchSource(id))return '';
  const labels:Record<string,string>={'Еда':'питание','Тишина':'спокойную атмосферу','Номера':'комфортные номера','Спа':'спа','Транспорт':'удобное расположение','Бассейн':'бассейн','Сервис':'внимательный персонал','Чистота':'чистоту','Расположение':'расположение','Завтрак':'завтраки'};
  const points=[...new Set(hotelReviews(id).filter(r=>Number(r.score.replace(',','.'))>=4.5).flatMap(r=>r.tags).map(tag=>labels[tag]).filter(Boolean))].slice(0,3);
- return points.length>1?points.slice(0,-1).join(', ')+' и '+points[points.length-1]:points[0]||'';
+ return points.length>1?points.slice(0,-1).join(', ')+' и\u00a0'+points[points.length-1]:points[0]||'';
 }
