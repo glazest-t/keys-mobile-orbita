@@ -1,4 +1,5 @@
 import {visibleBooking} from './bookingShare.ts';
+import {normalizeQuery} from './filterSchema.ts';
 import {basicHotelPreferences,hotelPreferenceFeatures} from './hotelPreferences.ts';
 import {catalog,type Commerce} from './model.ts';
 import type {discoveryOffers} from './offers.ts';
@@ -10,6 +11,17 @@ export function stayedHotelIds(commerce:Commerce,owner:string|null){
  const completed=commerce.bookings.filter(b=>b.owner===owner&&b.draft.bookingFor!=='other'&&
   b.operation.status==='confirmed'&&b.stay?.status==='checked_out'&&visibleBooking(commerce,owner,b));
  return new Set(completed.map(b=>b.draft.hotelId));
+}
+
+/** Keep the Sochi demo badge local to the visible results, separate from booking history. */
+export function resultStayIds(commerce:Commerce,owner:string|null,shown:ReturnType<typeof discoveryOffers>){
+ const stayed=stayedHotelIds(commerce,owner);
+ if(normalizeQuery(commerce.search.city)!=='сочи'||!shown.length||shown.some(({h})=>stayed.has(h.id)))return stayed;
+ const eligible=new Set(shown.filter(({h})=>h.city==='Сочи').map(({h})=>h.id));
+ // Use catalogue order so changing the sort doesn't move the badge to a different hotel.
+ const example=eligible.has('lighthouse-sochi')?'lighthouse-sochi':catalog.hotels.find(h=>eligible.has(h.id))?.id;
+ if(example)stayed.add(example);
+ return stayed;
 }
 
 function hotelProfile(hotel:Hotel){

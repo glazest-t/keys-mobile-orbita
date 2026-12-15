@@ -21,7 +21,7 @@ import {HotelStarsBadge} from './HotelStarsBadge';
 import {HotelOfferRail} from './HotelOfferRail';
 import {ratePrice} from './friendlyRate';
 import {appliedSpecialOffers,type discoveryOffers} from './offers';
-import {stayedHotelIds} from './stayRecommendations';
+import {resultStayIds} from './stayRecommendations';
 import {bonusFilterGroup,featuredSpecialOffer,groupValues,normalizeFilters,token,updateSearchOptions} from './filterSchema';
 import {specialOfferArtwork} from './specialOffers';
 import {tripIdeaCollectionKey,tripIdeaPhoto,tripIdeasFor} from './tripIdeas';
@@ -49,7 +49,7 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
  const visibleHotels=visibleIds?hotels.filter(({h})=>visibleIds.includes(h.id)):hotels;
  const focused=isDesktop&&focus?.key===searchKey?visibleHotels.find(({h})=>h.id===focus.id):undefined;
  const shown=visibleHotels;
- const stayedIds=stayedHotelIds(commerce,owner);
+ const stayedIds=resultStayIds(commerce,owner,shown);
  const hotDiscounts=commerce.collection==='discount'||groupValues(filters,bonusFilterGroup).includes('Горячие скидки');
  const discounted=!hotDiscounts&&shown.length>=discountRailPosition?shown
   .map(offer=>({offer,...ratePrice(offer.q)}))

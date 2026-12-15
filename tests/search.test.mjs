@@ -6,6 +6,35 @@ import assert from 'node:assert/strict';
 import {applySwipePreferences} from '../app/src/booking/swipePreferences.ts';
 import {initialCommerce,searchHotels,startDraft,quoteDraft,ensureAccount} from '../app/src/booking/model.ts';
 import {compactDates,rememberSearch,destinationSuggestions,collectionSearch,validDateRange} from '../app/src/booking/search.ts';
+import {discoveryOffers} from '../app/src/booking/offers.ts';
+import {resultStayIds,stayedHotelIds} from '../app/src/booking/stayRecommendations.ts';
+import {historyFixture} from '../app/src/profile/historyDemo.ts';
+
+test('Сочи показывает пример проживания среди доступных отелей без добавления брони',()=>{
+ const owner='+79001234567',state=ensureAccount(initialCommerce(),owner);
+ const results=discoveryOffers(state,owner);
+ assert.equal(state.search.city,'Сочи');
+ assert.deepEqual([...resultStayIds(state,owner,results)],['lighthouse-sochi']);
+ assert.deepEqual([...resultStayIds(state,owner,results.toReversed())],['lighthouse-sochi']);
+ const filtered={...state,searchFilters:['Звездность отеля: 5 звёзд']};
+ const visible=discoveryOffers(filtered,owner);
+ assert.ok(visible.length&&!visible.some(({h})=>h.id==='lighthouse-sochi'));
+ const badges=resultStayIds(filtered,owner,visible);
+ assert.equal(badges.size,1);
+ assert.ok(visible.some(({h})=>badges.has(h.id)));
+ assert.equal(resultStayIds(state,owner,[]).size,0);
+ assert.equal(stayedHotelIds(state,owner).size,0);
+ assert.equal(state.bookings.length,0);
+});
+
+test('Завершённая поездка в выдаче имеет приоритет, в других городах нет демоотметок',()=>{
+ const owner='+79001234567',state=ensureAccount(initialCommerce(),owner);
+ const withStay={...state,bookings:[historyFixture(owner,'pine-sochi','KEYS-102','past')]};
+ assert.deepEqual([...resultStayIds(withStay,owner,discoveryOffers(withStay,owner))],['pine-sochi']);
+ const moscow={...state,search:{...state.search,city:'Москва'}};
+ assert.equal(resultStayIds(moscow,owner,discoveryOffers(moscow,owner)).size,0);
+});
+
 test('Диапазон дат в поиске сохраняет компактный формат без точек',()=>{
  assert.equal(compactDates({checkIn:'2026-11-12',checkOut:'2026-11-19'}),'12–19 нояб');
  assert.equal(compactDates({checkIn:'2026-11-26',checkOut:'2026-12-03'}),'26 нояб — 3 дек');
