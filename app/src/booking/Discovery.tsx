@@ -17,7 +17,6 @@ import {SearchResultsLoading,SearchMapLoading} from './SearchResultsLoading';
 import {hotelHighlight as getHotelHighlight,hotelVisual} from './presentation';
 export {toggleFavorite as toggleSaved} from './FavoriteSaving';
 import {HotelResultCard} from './HotelResultCard';
-import stickerOutline from './art/hotel-sticker-outline.html?raw';
 import {HotelStarsBadge} from './HotelStarsBadge';
 import {HotelOfferRail} from './HotelOfferRail';
 import {ratePrice} from './friendlyRate';
@@ -92,7 +91,6 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
   specialOffers={appliedSpecialOffers(commerce,h.id,q)} {...{commerce,owner,setCommerce}}
   onOpen={()=>onOpen(h.id,q.rateId)} details={<GuestStyleMatch hotelId={h.id} commerce={commerce} owner={owner} offer={q}/>}/>);
  const results=<>
-  <span aria-hidden="true" style={{position:'absolute',width:0,height:0}} dangerouslySetInnerHTML={{__html:stickerOutline}}/>
   {cards.slice(0,discountRailPosition)}
   <HotelOfferRail id="results-special-offers" title={discountRailTitle} offers={discounted} highlightForHotel={hotelHighlight} stayedIds={stayedIds}
    location="city-center" {...{commerce,owner,setCommerce}} onOpen={openRailHotel}/>

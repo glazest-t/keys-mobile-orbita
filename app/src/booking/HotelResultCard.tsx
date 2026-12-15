@@ -31,9 +31,7 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
   {stayBadge}
   <div className="discovery-photo">
    <HotelCardPhotos name={h.name} photos={v.photos} onOpen={onOpen} showArrows={photoNavigation} allowPhotoDrag={!photoNavigation}
-    sticker={sticker&&<span className="hotel-card-highlight" id={highlightId} data-extended={sticker.length>23||undefined}>
-     <span aria-hidden="true" data-outline={sticker}/>{sticker}
-    </span>}/>
+    sticker={sticker&&<span className="hotel-card-highlight" id={highlightId} data-extended={sticker.length>23||undefined}>{sticker}</span>}/>
    {location==='photo'&&<span className="hotel-photo-city"><Icon name="pin" size={16} inheritColor/><span>{h.city}</span></span>}
    {!!specialOffers?.length&&<HotelSpecialOfferMarker offers={specialOffers}/>}
    <SavedButton hotelId={h.id} saved={!!commerce.savedHotels?.[owner||'guest']?.includes(h.id)} onClick={()=>setCommerce(s=>toggleFavorite(s,owner,h.id))}/>
