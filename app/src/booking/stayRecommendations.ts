@@ -5,6 +5,12 @@ import type {discoveryOffers} from './offers.ts';
 import {hotelFacets} from './searchFacets.ts';
 
 type Hotel=typeof catalog.hotels[number];
+export function stayedHotelIds(commerce:Commerce,owner:string|null){
+ if(!owner)return new Set<string>();
+ const completed=commerce.bookings.filter(b=>b.owner===owner&&b.draft.bookingFor!=='other'&&
+  b.operation.status==='confirmed'&&b.stay?.status==='checked_out'&&visibleBooking(commerce,owner,b));
+ return new Set(completed.map(b=>b.draft.hotelId));
+}
 
 function hotelProfile(hotel:Hotel){
  const basic=basicHotelPreferences(hotel.id);
@@ -21,8 +27,7 @@ function similarity(a:ReturnType<typeof hotelProfile>,b:ReturnType<typeof hotelP
 
 export function similarStayOffers(commerce:Commerce,owner:string|null,offers:ReturnType<typeof discoveryOffers>,featuredIds:ReadonlySet<string>){
  if(!owner)return [];
- const stayedIds=new Set(commerce.bookings.filter(b=>b.owner===owner&&b.operation.status==='confirmed'&&
-  b.stay?.status==='checked_out'&&visibleBooking(commerce,owner,b)).map(b=>b.draft.hotelId));
+ const stayedIds=stayedHotelIds(commerce,owner);
  if(!stayedIds.size)return [];
  const pastHotels=catalog.hotels.filter(h=>stayedIds.has(h.id)).map(hotelProfile);
  if(!pastHotels.length)return [];

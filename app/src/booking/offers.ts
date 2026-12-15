@@ -60,20 +60,23 @@ export function appliedSpecialOffers(commerce:Commerce,hotelId:string,quote:Book
   .filter(offer=>matchesHotelFilter(options,hotelId,bonusFilterGroup,offer.title,quote.rateId));
 }
 export function searchPlanThemes(commerce:Commerce,owner:string|null){
+ if(getPrototypeVariant()==='november')return [];
  const options=normalizeSpecialOfferCollection(commerce);
  return options.collection==='friendly'||options.collection==='discount'||tripIdeaCollection(options.collection)||selectedSpecialOffers(options.searchFilters||[]).length?[]:commerce.swipePreferences?.[owner||'guest']?.themes||[];
 }
 export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle=false}:{rankByStyle?:boolean}={}){
  commerce=normalizeSpecialOfferCollection(commerce);
- if(getPrototypeVariant()==='november')commerce={...commerce,searchDistrict:undefined,searchFilters:commerce.searchFilters?.filter(f=>!f.startsWith('Сеть отеля: '))};
+ const november=getPrototypeVariant()==='november';
+ if(november)commerce={...commerce,searchDistrict:undefined,searchFilters:commerce.searchFilters?.filter(f=>!f.startsWith('Сеть отеля: '))};
  const filters=appliedOfferFilters(commerce),range=priceRange(commerce),sort=sortKey(commerce.searchSort);
  const featuredOffers=selectedSpecialOffers(filters);
  const tripIdea=tripIdeaCollection(commerce.collection);
  const discounted=commerce.collection==='discount';
  const sortByDiscount=featuredOffers.some(offer=>offer.id==='special-discount')&&groupValues(filters,bonusFilterGroup).length===1;
  if(priceError(range))return [];
- const themes=rankByStyle?searchPlanThemes(commerce,owner):[];
- const includeStyleExamples=rankByStyle&&!!commerce.swipePreferences?.[owner||'guest']?.themes.length;
+ const useSavedStyle=!november&&rankByStyle;
+ const themes=useSavedStyle?searchPlanThemes(commerce,owner):[];
+ const includeStyleExamples=useSavedStyle&&!!commerce.swipePreferences?.[owner||'guest']?.themes.length;
  const compareRates=themes.length>0||commerce.search.childrenAges.length>0;
  const hotels=searchHotels(commerce,{includeStyleExamples,themes}).flatMap(h=>{
   const visual=hotelVisual(h.id),district=commerce.searchDistrict;
@@ -102,7 +105,7 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
   if(sort==='stars-asc'||sort==='stars-desc')return compareNumber(av.stars<0?NaN:av.stars,bv.stars<0?NaN:bv.stars,sort==='stars-desc');
   if(sort==='reviews-desc')return compareNumber(av.rating,bv.rating,true)||compareNumber(av.reviews,bv.reviews,true);
   if(sortByDiscount)return promotionBasisPoints(b.h.id)-promotionBasisPoints(a.h.id);
-  return sort==='recommended'&&owner?swipePreferenceScore(commerce,owner,b.h.id)-swipePreferenceScore(commerce,owner,a.h.id):0;
+  return !november&&sort==='recommended'&&owner?swipePreferenceScore(commerce,owner,b.h.id)-swipePreferenceScore(commerce,owner,a.h.id):0;
  });
  return hotels;
 }

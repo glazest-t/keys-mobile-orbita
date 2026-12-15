@@ -5,7 +5,7 @@ import {travelPlanHeart} from './travelPlansArtwork';
 import {usePrototypeCopy} from '../usePrototypeText';
 import {SortSheet} from './SortSheet';
 import {useNovember} from '../usePrototypeVariant';
-import {useState,type Dispatch,type SetStateAction} from 'react';
+import {useEffect,useState,type Dispatch,type SetStateAction} from 'react';
 import {BottomSheet,Carousel} from '../mobile';
 import {Icon} from '../ui';
 import type {Commerce} from './model';
@@ -17,7 +17,8 @@ export function SearchFilterRail({commerce,setCommerce,owner,map=false,getResult
  const styleLabel=usePrototypeCopy('Мой стиль','Под мои планы');
  const [editingStyle,setEditingStyle]=useState(false);
  const styleOwner=owner||'guest',styleThemes=commerce.swipePreferences?.[styleOwner]?.themes||[];
- const canEditStyle=!!owner||hasGuestProfile;
+ const canEditStyle=!november&&(!!owner||hasGuestProfile);
+ useEffect(()=>{if(november)setEditingStyle(false);},[november]);
  const [sheet,setSheet]=useState<'filters'|'sort'|'district'|null>(null),filters=normalizeFilters(commerce.searchFilters).filter(f=>!november||!f.startsWith('Сеть отеля: ')),sort=sortKey(commerce.searchSort),count=filterCount(commerce),districts=districtsFor(commerce,owner),district=commerce.searchDistrict?.city===commerce.search.city?commerce.searchDistrict.name:undefined;
  const featuredOffer=showSpecialOfferBanner?featuredSpecialOffer(filters):undefined;
  const bannerFilter=featuredOffer?token(bonusFilterGroup,featuredOffer.title):undefined;

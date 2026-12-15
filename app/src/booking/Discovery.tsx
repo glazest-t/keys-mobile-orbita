@@ -8,26 +8,37 @@ import {DesktopFilters} from './Filters';
 import {SearchFilterRail} from './SearchFilterRail';
 import {useState,type Dispatch,type SetStateAction,type ReactNode} from 'react';
 import {Button,Empty,Icon} from '../ui';
+import {usePrototypeText} from '../usePrototypeText';
+import {selectPrototypeText} from '../prototypeText';
 import {type Commerce,formatMoney} from './model';
 import {clearFilters} from './Filters';
 import {useSearchResults} from './useSearchResults';
 import {SearchResultsLoading,SearchMapLoading} from './SearchResultsLoading';
-import {hotelVisual} from './presentation';
+import {hotelHighlight as getHotelHighlight,hotelVisual} from './presentation';
 export {toggleFavorite as toggleSaved} from './FavoriteSaving';
 import {HotelResultCard} from './HotelResultCard';
+import {HotelStarsBadge} from './HotelStarsBadge';
+import {HotelOfferRail} from './HotelOfferRail';
 import {ratePrice} from './friendlyRate';
-import {appliedSpecialOffers} from './offers';
-import {bonusFilterGroup,featuredSpecialOffer,normalizeFilters,token,updateSearchOptions} from './filterSchema';
+import {appliedSpecialOffers,type discoveryOffers} from './offers';
+import {stayedHotelIds} from './stayRecommendations';
+import {bonusFilterGroup,featuredSpecialOffer,groupValues,normalizeFilters,token,updateSearchOptions} from './filterSchema';
 import {specialOfferArtwork} from './specialOffers';
 import {tripIdeaCollectionKey,tripIdeaPhoto,tripIdeasFor} from './tripIdeas';
 import './special-offers.css';
 import './trip-ideas.css';
 export {SavedButton} from './SavedHotelButton';
 
+const discountRailPosition=5;
+const resultsRailLimit=10;
+
 export function SourceMap({items,onSelect,expanded=false,onExpand,selected,onHover,onPreviewDismiss,onVisibleChange,preview}:{items:{id:string;price:number;discountPercent?:number}[];onSelect:(id:string)=>void;expanded?:boolean;onExpand?:()=>void;selected?:string;onHover?:(id:string)=>void;onPreviewDismiss?:()=>void;onVisibleChange?:(ids:string[])=>void;preview?:ReactNode}){
  return <div className={'source-map '+(expanded?'expanded':'')} aria-label="Карта отелей"><HotelMap items={items} includeDemoLocations selected={selected} onSelect={onSelect} onHover={onHover} onPreviewDismiss={onPreviewDismiss} onVisibleChange={onVisibleChange} preview={preview} interactive={expanded||isDesktop}/>{onExpand&&<button className="map-expand" onClick={onExpand}><Icon name="map" size={16}/>{expanded?'Списком':'Развернуть карту'}</button>}</div>;
 }
 export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap,searchHeader}:{searchHeader?:ReactNode;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;owner:string|null;onOpen:(id:string,rateId?:string)=>void;onEdit:(s:string)=>void;onMap:(id?:string)=>void}){
+ const textMode=usePrototypeText();
+ const discountRailTitle=selectPrototypeText(textMode,'Спецпредложения','Выгодные предложения');
+ const hotelHighlight=(id:string)=>getHotelHighlight(id,textMode);
  const filters=commerce.searchFilters||[];
  const {hotels,loading,error,retry}=useSearchResults(commerce,owner);
  const searchKey=JSON.stringify([commerce.search,hotels.map(({h,q})=>[h.id,q.cashDueMinor])]);
@@ -38,6 +49,14 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
  const visibleHotels=visibleIds?hotels.filter(({h})=>visibleIds.includes(h.id)):hotels;
  const focused=isDesktop&&focus?.key===searchKey?visibleHotels.find(({h})=>h.id===focus.id):undefined;
  const shown=visibleHotels;
+ const stayedIds=stayedHotelIds(commerce,owner);
+ const hotDiscounts=commerce.collection==='discount'||groupValues(filters,bonusFilterGroup).includes('Горячие скидки');
+ const discounted=!hotDiscounts&&shown.length>=discountRailPosition?shown
+  .map(offer=>({offer,...ratePrice(offer.q)}))
+  .filter(offer=>offer.discountMinor>0)
+  .sort((a,b)=>b.percent-a.percent||b.discountMinor-a.discountMinor)
+  .slice(0,resultsRailLimit).map(({offer})=>offer):[];
+ const openRailHotel=({h,q}:ReturnType<typeof discoveryOffers>[number])=>onOpen(h.id,q.rateId);
  const selectHotel=(id:string)=>setFocus({key:searchKey,id});
  const resetMap=()=>{setView(null);setFocus(null);setResetViewKey(v=>v+1);};
  const featuredOffer=featuredSpecialOffer(filters);
@@ -66,10 +85,20 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
   <img src={specialOfferArtwork(featuredOffer.art)} alt="" width={560} height={560} decoding="async" draggable={false}/>
  </section>;
  const previewPrice=focused&&ratePrice(focused.q);
- const preview=focused&&previewPrice&&<div className="desktop-map-preview"><button className="desktop-map-preview-open" onClick={()=>onOpen(focused.h.id,focused.q.rateId)} aria-label={`Открыть отель ${focused.h.name}`}><img src={hotelVisual(focused.h.id).photos[0]} alt=""/><span><strong>{focused.h.name}</strong><span className="desktop-map-preview-rating"><RatingBadge value={hotelVisual(focused.h.id).rating}/><small>{hotelVisual(focused.h.id).reviews} отзывов</small></span><span className="desktop-map-preview-price"><b>{formatMoney(focused.q.cashDueMinor)}</b>{previewPrice.discountMinor>0&&<><s>{formatMoney(previewPrice.baseMinor)}</s><span className={'desktop-map-preview-discount'+(previewPrice.friendly?' friendly-discount':'')} aria-label={`Скидка ${previewPrice.percent}%`}>−{previewPrice.percent}%</span></>}</span></span></button></div>;
+ const preview=focused&&previewPrice&&<div className="desktop-map-preview"><button className="desktop-map-preview-open" onClick={()=>onOpen(focused.h.id,focused.q.rateId)} aria-label={`Открыть отель ${focused.h.name}`}><img src={hotelVisual(focused.h.id).photos[0]} alt=""/><span><strong>{focused.h.name}</strong><HotelStarsBadge stars={hotelVisual(focused.h.id).stars}/><span className="desktop-map-preview-rating"><RatingBadge value={hotelVisual(focused.h.id).rating}/><small>{hotelVisual(focused.h.id).reviews} отзывов</small></span><span className="desktop-map-preview-price"><b>{formatMoney(focused.q.cashDueMinor)}</b>{previewPrice.discountMinor>0&&<><s>{formatMoney(previewPrice.baseMinor)}</s><span className={'desktop-map-preview-discount'+(previewPrice.friendly?' friendly-discount':'')} aria-label={`Скидка ${previewPrice.percent}%`}>−{previewPrice.percent}%</span></>}</span></span></button></div>;
  const map=hotels.length>0&&<SourceMap key={`${searchKey}:${resetViewKey}`} selected={focused?.h.id} preview={preview} onPreviewDismiss={isDesktop?()=>setFocus(null):undefined} onHover={isDesktop?selectHotel:undefined} onVisibleChange={isDesktop?ids=>setView({key:searchKey,ids}):undefined} items={hotels.map(v=>({id:v.h.id,price:v.q.cashDueMinor,discountPercent:v.q.baseLodgingMinor?Math.round(v.q.hotelDiscountMinor/v.q.baseLodgingMinor*100):0}))} onSelect={isDesktop?selectHotel:onMap} onExpand={()=>onMap()}/>;
- const cards=<>{shown.map(({h,q})=><HotelResultCard key={h.id} hotelId={h.id} quote={q} specialOffers={appliedSpecialOffers(commerce,h.id,q)} commerce={commerce} owner={owner} setCommerce={setCommerce} onOpen={()=>onOpen(h.id,q.rateId)} details={<GuestStyleMatch hotelId={h.id} commerce={commerce} owner={owner} offer={q}/>}/>)}{isDesktop&&hotels.length>0&&!shown.length&&<Empty icon="map" title="В этой области нет отелей" action={<Button variant="secondary" onClick={resetMap}>Показать все отели</Button>}>Отдалите или переместите карту.</Empty>}{!hotels.length&&<Empty icon="nav-search" title="Нет вариантов" action={<><DialogActions><Button onClick={()=>{setCommerce(clearFilters);}}>Сбросить фильтры</Button><Button variant="secondary" onClick={()=>onEdit('dates')}>Изменить даты</Button></DialogActions></>}>Попробуйте изменить фильтры или даты.</Empty>}</>;
- const content=loading?<SearchResultsLoading mobile={!isDesktop}/>:error?<Empty icon="nav-search" title={novemberEditorialText("Т-0728", "Не удалось загрузить отели", "Не удалось загрузить варианты")} action={<Button onClick={retry}>Попробовать снова</Button>}>Повторите поиск.</Empty>:cards;
+ const cards=shown.map(({h,q})=><HotelResultCard key={h.id} hotelId={h.id} quote={q} highlight={hotelHighlight(h.id)} stayedHere={stayedIds.has(h.id)}
+  specialOffers={appliedSpecialOffers(commerce,h.id,q)} {...{commerce,owner,setCommerce}}
+  onOpen={()=>onOpen(h.id,q.rateId)} details={<GuestStyleMatch hotelId={h.id} commerce={commerce} owner={owner} offer={q}/>}/>);
+ const results=<>
+  {cards.slice(0,discountRailPosition)}
+  <HotelOfferRail id="results-special-offers" title={discountRailTitle} offers={discounted} highlightForHotel={hotelHighlight} stayedIds={stayedIds}
+   location="city-center" {...{commerce,owner,setCommerce}} onOpen={openRailHotel}/>
+  {cards.slice(discountRailPosition)}
+  {isDesktop&&hotels.length>0&&!shown.length&&<Empty icon="map" title="В этой области нет отелей" action={<Button variant="secondary" onClick={resetMap}>Показать все отели</Button>}>Отдалите или переместите карту.</Empty>}
+  {!hotels.length&&<Empty icon="nav-search" title="Нет вариантов" action={<DialogActions><Button onClick={()=>{setCommerce(clearFilters);}}>Сбросить фильтры</Button><Button variant="secondary" onClick={()=>onEdit('dates')}>Изменить даты</Button></DialogActions>}>Попробуйте изменить фильтры или даты.</Empty>}
+ </>;
+ const content=loading?<SearchResultsLoading mobile={!isDesktop}/>:error?<Empty icon="nav-search" title={novemberEditorialText("Т-0728", "Не удалось загрузить отели", "Не удалось загрузить варианты")} action={<Button onClick={retry}>Попробовать снова</Button>}>Повторите поиск.</Empty>:results;
  if(isDesktop)return <div className="desktop-results-layout">{searchHeader}<DesktopFilters commerce={commerce} setCommerce={setCommerce} owner={owner}/><section className="desktop-results-list" aria-label="Найденные отели" aria-busy={loading}><SearchFilterRail commerce={commerce} setCommerce={setCommerce} owner={owner} showSpecialOfferBanner/>{visibleIds!==null&&<div className="desktop-map-results-status" aria-live="polite"><span>В области карты: {shown.length}</span><button className="text-action" onClick={resetMap}>Показать все</button></div>}{banner}{offerBanner}{content}</section><aside className="desktop-results-map" aria-label="Отели на карте">{loading?<SearchMapLoading/>:map||<div className="desktop-map-empty"><Icon outline name="map" size={32}/><p>На карте пока нет отелей<br/>по выбранным условиям</p></div>}</aside></div>;
  return <div className="discovery-results" aria-busy={loading}>{banner}{!loading&&map}{offerBanner}{content}</div>;
 }

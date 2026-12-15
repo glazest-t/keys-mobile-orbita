@@ -3,6 +3,7 @@ import {preferenceIllustrationFor} from './preferenceIllustrations';
 import {queenBedLabel,roomAreaGroup} from './filterSchema';
 import type {BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {usePrototypeCopy,usePrototypeText} from '../usePrototypeText';
+import {useNovember} from '../usePrototypeVariant';
 import {useGuestProfile} from '../useGuestProfile';
 import {Carousel} from '../mobile';
 import {Icon} from '../ui';
@@ -36,8 +37,8 @@ export function GuestStyleReasonIcon({feature,size}:{feature:string;size:number}
 }
 
 export function useGuestStyleMatch({hotelId,commerce,owner,offer,hidePromotions}:GuestStyleMatchProps){
- const enabled=useGuestProfile(),mode=usePrototypeText();
- if(!enabled)return null;
+ const enabled=useGuestProfile(),mode=usePrototypeText(),november=useNovember();
+ if(november||!enabled)return null;
  const themes=commerce.swipePreferences?.[owner||'guest']?.themes||[];
  const {percent}=travelStyleMatch(hotelId,themes);
  if(percent===null)return null;

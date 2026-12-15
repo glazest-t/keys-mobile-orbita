@@ -60,7 +60,10 @@ function screen(id:string):FlowScreen{if(isDesktop&&id==='guest')id='checkout';r
 function RoomsHeader(){const ctx=useBooking();return <div className="rooms-fixed-header"><FlowHeader page="rooms"/><RoomFilterBar commerce={ctx.commerce} setCommerce={ctx.setCommerce} owner={ctx.user?.phone||null} disabled={ctx.busy}/></div>;}
 function HotelPreferencesEditor(){
  const {commerce,setCommerce,user}=useBooking(),flow=useFlow(),actor=user?.phone||'guest';
+ const november=useNovember();
  const [selected,setSelected]=useState(()=>[...(commerce.swipePreferences?.[actor]?.themes||[])]);
+ useEffect(()=>{if(november)flow.pop();},[november]);
+ if(november)return null;
  return <SwipePreferences selected={selected} onChange={setSelected} saveMode backLabel="Назад к отелю" onClose={()=>flow.pop()} onContinue={()=>{setCommerce(s=>applySwipePreferences(s,actor,selected));flow.pop();}}/>;
 }
 function FlowHeader({page}:{page:string}){const {busy,onClose,edit,commerce}=useBooking(),flow=useFlow();

@@ -1,4 +1,7 @@
 import editorial from '../../../spec/hotel-editorial.json' with {type:'json'};
+import highlights from '../../../spec/hotel-highlights.json' with {type:'json'};
+import type {PrototypeText} from '../prototypeText.ts';
+import {hotelDistanceToCityCenterMeters} from '../maps/locations.ts';
 import {addedVisuals,hotelSearchSource} from './searchFacets.ts';
 import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 // Visual content follows «Все экраны». Prices, inventory and all bookings remain demo data.
@@ -6,15 +9,32 @@ import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 // Source: https://mantera.ru/upload/iblock/085/k3rkzcqoh8t9b345pyoiz36iafe9ouro.jpg
 export const MANTERA_COVER='/assets/hotels/mantera-lobby.jpg';
 const asset=(name:string)=>'/brand/assets/assets/'+name;
-export const visuals:Record<string,{styles:string[];location:string;address:string;distance:string;stars:number;rating:number;reviews:number;amenities:string[];photos:string[];description:string}>={
+type HotelVisual={styles:string[];location:string;address:string;distance:string;distanceToCenter?:string;stars:number;rating:number;reviews:number;amenities:string[];photos:string[];description:string};
+export const visuals:Record<string,HotelVisual>={
  'orbit-sea':{styles:["Тихое место", "У моря", "Спа", "С детьми", "Гастро"],location:'Сочи · Сириус',address:'Голубая улица, 1а',distance:'200 м до моря',stars:5,rating:4.8,reviews:214,amenities:['Завтрак','Бассейн','Спа','Ресторан','Парковка','Wi-Fi','Рабочее место'],photos:[MANTERA_COVER,asset('next-trip.jpg'),asset('maidens-premium-king.jpg'),asset('room-suite-2.jpg')],description:'Курорт на первой линии: свой пляж, спа с термами и четыре ресторана.'},
  'pine-sochi':{styles:["Тихое место", "С детьми"],location:'Сочи',address:'Курортный район',distance:'6 км до центра',stars:4,rating:4.7,reviews:168,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:[asset('maidens-premium-king.jpg'),asset('room-suite-2.jpg')],description:'Спокойный отдых среди зелени. Просторные номера и завтраки в ресторане.'},
- 'lighthouse-sochi':{styles:["У моря", "Дизайн", "С детьми", "Гастро"],location:'Сочи',address:'Приморский район',distance:'400 м до моря',stars:4,rating:4.9,reviews:96,amenities:['Завтрак','Бассейн','Ресторан','Wi-Fi'],photos:[asset('next-trip.jpg'),asset('room-suite-2.jpg')],description:'Светлые номера рядом с морем. Бассейн и прогулки по набережной.'},
+ 'lighthouse-sochi':{styles:["У моря", "Дизайн", "С детьми", "Гастро"],location:'Сочи',address:'Приморский район',distance:'400 м до моря',distanceToCenter:'1,2 км до центра',stars:4,rating:4.9,reviews:96,amenities:['Завтрак','Бассейн','Ресторан','Wi-Fi'],photos:[asset('next-trip.jpg'),asset('room-suite-2.jpg')],description:'Светлые номера рядом с морем. Бассейн и прогулки по набережной.'},
  'orbit-city':{styles:["Дизайн", "Спа"],location:'Москва',address:'Центральный район',distance:'В центре города',stars:5,rating:4.8,reviews:112,amenities:['Завтрак','Спа','Wi-Fi'],photos:[asset('maidens-hotel.jpg')],description:'Отель для знакомства с городом и деловых поездок.'},
- 'orbit-forest':{styles:["Тихое место", "С детьми"],location:'Санкт-Петербург',address:'Курортный район',distance:'Рядом с парком',stars:4,rating:4.7,reviews:84,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:[asset('room-suite-2.jpg')],description:'Семейный отдых рядом с парком и прогулочными маршрутами.'},
+ 'orbit-forest':{styles:["Тихое место", "С детьми"],location:'Санкт-Петербург',address:'Курортный район',distance:'Рядом с парком',distanceToCenter:'34 км до центра',stars:4,rating:4.7,reviews:84,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:[asset('room-suite-2.jpg')],description:'Семейный отдых рядом с парком и прогулочными маршрутами.'},
 };
 Object.assign(visuals,addedVisuals);
-export const hotelVisual=(id:string)=>tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
+export const hotelVisual=(id:string):HotelVisual=>tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
+export function hotelCenterDistance(id:string,city:string){
+ const {distance,distanceToCenter}=hotelVisual(id);
+ const caption=distanceToCenter??(distance.includes('центр')?distance:undefined);
+ if(caption)return caption.replace(/(\d) (км|м)/u,'$1\u00a0$2');
+ const meters=hotelDistanceToCityCenterMeters(id,city);
+ if(meters===undefined)return '';
+ const rounded=Math.round(meters/100)*100;
+ if(rounded===0)return 'В центре города';
+ const value=rounded<1000?`${rounded}\u00a0м`:`${(rounded/1000).toLocaleString('ru-RU',{maximumFractionDigits:1})}\u00a0км`;
+ return `≈\u00a0${value} до центра`;
+}
+const hotelHighlights:Partial<Record<string,string|Record<PrototypeText,string>>>=highlights;
+export function hotelHighlight(id:string,mode:PrototypeText){
+ const label=hotelHighlights[id];
+ return typeof label==='object'?label[mode]:label;
+}
 export function hotelStarLabel(stars:number|undefined){
  if(stars===undefined||!Number.isInteger(stars)||stars<1||stars>5)return null;
  return `${stars} ${stars===1?'звезда':stars<5?'звезды':'звёзд'}`;

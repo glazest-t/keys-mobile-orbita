@@ -24,7 +24,7 @@ import {savePriceWatch,watchKey} from '../booking/priceWatch';
 import {roomOffers,selectRoomRate} from '../booking/roomOffers';
 import {saveSwipePreferences} from '../booking/swipePreferences';
 import {freeTextDraft,saveFreeText} from '../booking/preferences';
-export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStayHotelId?:string;rateId?:string;loyalty?:boolean;lodgingPriceMinor?:number;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
+export type CatalogueScene={id:string;title:string;group:string;route:string;fullOnly?:boolean;trip?:string;pastStays?:{hotelId:string;dates?:{checkIn:string;checkOut:string}}[];rateId?:string;loyalty?:boolean;lodgingPriceMinor?:number;bookingSummary?:BookingSummaryExample;step?:string;role?:string;sheet?:string;launch?:boolean;device?:string;biometric?:string;onboarding?:number;styleStudy?:{city:string;themes:string[]};actions?:{text?:string;selector?:string;contains?:string}[];[key:string]:unknown};
 export const catalogueScene:CatalogueScene|null=typeof location==='undefined'?null:(scenes as CatalogueScene[]).find(s=>s.id===new URLSearchParams(location.search).get('catalogue'))||null;
 export type CatalogueFixture={state:State;commerce:Commerce};
 export async function createCatalogueFixture(scene:CatalogueScene):Promise<CatalogueFixture>{
@@ -36,10 +36,10 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  let commerce=scene.loyalty===false
   ?ensureAccount(initial,owner,{hotelLoyalty:false})
   :activateTripScenario(initial,owner,(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
- if(scene.pastStayHotelId){
-  const pastStay=historyFixture(owner,scene.pastStayHotelId,'KEYS-102','past');
-  commerce={...commerce,bookings:[...commerce.bookings,pastStay],payment:{
-   ...commerce.payment,operations:{...commerce.payment.operations,[pastStay.operation.id]:pastStay.operation},
+ if(scene.pastStays?.length){
+  const pastStays=scene.pastStays.map(({hotelId,dates},index)=>historyFixture(owner,hotelId,`KEYS-${102+index}`,'past',now,dates));
+  commerce={...commerce,bookings:[...commerce.bookings,...pastStays],payment:{
+   ...commerce.payment,operations:{...commerce.payment.operations,...Object.fromEntries(pastStays.map(stay=>[stay.operation.id,stay.operation]))},
   }};
  }
  if(isDesktop&&(scene.nearbyDates||['booking-hotel','results'].includes(scene.id))){

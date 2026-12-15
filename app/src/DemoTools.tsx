@@ -15,7 +15,7 @@ import {useDemoIntegrations,toggleDemoIntegration} from './demoIntegrations';
 import {useDemoSearchLoading,setDemoSearchLoading} from './demoSearchLoading';
 import {prototypeVersionUrl} from './prototypeVersion';
 import {setPrototypeVariant} from './prototypeVariant';
-import {usePrototypeVariant} from './usePrototypeVariant';
+import {useNovember,usePrototypeVariant} from './usePrototypeVariant';
 import {useEffect,useRef,type ReactNode} from 'react';
 import {Icon} from './ui';
 import './prototype-edition-notice.css';
@@ -67,6 +67,8 @@ function IconSettings(){
 
 function GuestProfileSettings(){
  const enabled=useGuestProfile();
+ const november=useNovember();
+ if(november)return null;
  return <details data-demo-keep-open><summary>Профиль гостя<span className="demo-setting-value">{enabled?'Есть':'Нет'}</span></summary><div className="demo-compact-body"><div className="demo-variant-options" role="group" aria-label="Профиль гостя"><button type="button" aria-pressed={enabled} onClick={()=>setGuestProfile(true)}>Есть профиль гостя</button><button type="button" aria-pressed={!enabled} onClick={()=>setGuestProfile(false)}>Нет профиля гостя</button></div></div></details>;
 }
 

@@ -189,10 +189,16 @@
     "id": "results",
     "title": "Выдача отелей",
     "group": "Поиск и подбор",
-    "route": "results"
+    "route": "results",
+    "pastStays": [
+      {"hotelId": "terraces-sochi", "dates": {"checkIn": "2026-12-06", "checkOut": "2026-12-08"}},
+      {"hotelId": "pine-sochi", "dates": {"checkIn": "2026-10-25", "checkOut": "2026-10-28"}},
+      {"hotelId": "lighthouse-sochi", "dates": {"checkIn": "2026-10-10", "checkOut": "2026-10-12"}}
+    ]
   },
   {
     "id": "results-style-sochi",
+    "fullOnly": true,
     "title": "Сочи · Мой стиль",
     "group": "Исследование выдачи",
     "route": "results",
@@ -206,6 +212,7 @@
   },
   {
     "id": "results-style-moscow",
+    "fullOnly": true,
     "title": "Москва · Мой стиль",
     "group": "Исследование выдачи",
     "route": "results",
@@ -219,6 +226,7 @@
   },
   {
     "id": "results-style-petersburg",
+    "fullOnly": true,
     "title": "Санкт-Петербург · Мой стиль",
     "group": "Исследование выдачи",
     "route": "results",
@@ -232,6 +240,7 @@
   },
   {
     "id": "results-style-kazan",
+    "fullOnly": true,
     "title": "Казань · Мой стиль",
     "group": "Исследование выдачи",
     "route": "results",
@@ -245,6 +254,7 @@
   },
   {
     "id": "results-style-kaliningrad",
+    "fullOnly": true,
     "title": "Калининград · Мой стиль",
     "group": "Исследование выдачи",
     "route": "results",
@@ -258,6 +268,7 @@
   },
   {
     "id": "results-style-altai",
+    "fullOnly": true,
     "title": "Алтай · Мой стиль",
     "group": "Исследование выдачи",
     "route": "results",
@@ -351,7 +362,7 @@
     "route": "booking-flow",
     "step": "hotel",
     "rateId": "sea-standard-breakfast",
-    "pastStayHotelId": "orbit-sea",
+    "pastStays": [{"hotelId": "orbit-sea"}],
     "loyalty": true,
     "actions": [{ "selector": ".hotel-price-card button" }]
   },
@@ -1413,6 +1424,7 @@
   },
   {
     "id": "find-first-style",
+    "fullOnly": true,
     "title": "Первый поиск · Ваш стиль",
     "group": "Поиск и подбор",
     "route": "find",

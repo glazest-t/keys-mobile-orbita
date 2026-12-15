@@ -17,7 +17,7 @@ const view=(service:BookingService)=>bookingAddOnDetails(service.id)!;
 export function DesktopBookingServices({commerce,setCommerce,disabled=false,catalogue=false}:{commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;disabled?:boolean;catalogue?:boolean}){
  const november=useNovember();
  const [opened,setOpened]=useState<string|null>(null),draft=commerce.draft!;
- const {preferred,other}=prioritizeBookingServices(availableBookingAddOns(draft),draft.travelPlanThemes);
+ const {preferred,other}=prioritizeBookingServices(availableBookingAddOns(draft),november?undefined:draft.travelPlanThemes);
  const services=[...preferred,...other];
  const service=services.find(s=>s.id===opened),selected=!!service&&draft.services.includes(service.id);
  const info=service?view(service):null;

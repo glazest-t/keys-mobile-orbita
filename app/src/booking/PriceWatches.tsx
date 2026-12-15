@@ -6,6 +6,7 @@ import {Button,Empty,Icon,Switch} from '../ui';
 import {PriceWatchEditor} from './HotelSheets';
 import {priceWatchEntries,removePriceWatch,setWatchActive} from './priceWatch';
 import {catalog,formatMoney,type Commerce} from './model';
+import {HotelStarsBadge} from './HotelStarsBadge';
 import {hotelVisual} from './presentation';
 import './details.css';
 import './price-watches.css';
@@ -25,7 +26,7 @@ export function PriceWatches({initialEditKey,previewChange=null,onExitPreview,co
  {entries.length>0&&<Carousel className="watch-mode" contentClassName="filter-tabs" ariaLabel="Состояние отслеживания">{(['active','paused'] as const).map(t=><button key={t} aria-pressed={tab===t} className={'filter-chip '+(tab===t?'selected':'')} onClick={()=>{setTab(t);setError('');}}>{t==='active'?'Активные':'На паузе'} · {t==='active'?active.length:paused.length}</button>)}</Carousel>}
  {error&&!sheet&&<p className="field-error" role="alert">{error}</p>}
  {shown.map((e,index)=>{const h=catalog.hotels.find(h=>h.id===e.draft.hotelId)!,room=catalog.rooms.find(r=>r.id===e.draft.roomId)!,original=previewChange?e.currentMinor??e.watch.priceMinor:e.watch.priceMinor,delta=previewChange==='up'||(previewChange==='compare'&&(index%2===1||shown.length===1))?550000:-550000,current=e.currentMinor!==null&&previewChange&&e.currentMinor+delta>0?e.currentMinor+delta:e.currentMinor,changed=current!==null&&current!==original;return <article className="watch-card" key={e.key}>
-  <div className="watch-card-heading"><button className="watch-hotel k-surface-action" disabled={!!e.unavailable} onClick={()=>{onExitPreview?.();onOpen(e.key);}}><img src={hotelVisual(h.id).photos[0]} alt=""/><span><strong>{h.name}</strong><small>{room.title}</small></span></button><button type="button" className="watch-remove k-icon-button" aria-label={`Удалить наблюдение: ${h.name}`} onClick={()=>open(e.key,'delete')}><Icon name="trash" size={18} inheritColor/></button></div>
+  <div className="watch-card-heading"><button className="watch-hotel k-surface-action" disabled={!!e.unavailable} onClick={()=>{onExitPreview?.();onOpen(e.key);}}><img src={hotelVisual(h.id).photos[0]} alt=""/><span><strong>{h.name}</strong><HotelStarsBadge stars={hotelVisual(h.id).stars}/><small>{room.title}</small></span></button><button type="button" className="watch-remove k-icon-button" aria-label={`Удалить наблюдение: ${h.name}`} onClick={()=>open(e.key,'delete')}><Icon name="trash" size={18} inheritColor/></button></div>
   <div className="watch-card-footer"><button className="watch-card-price k-surface-action" aria-label={`Изменить условие: ${h.name}`} title="Настроить отслеживание цены" onClick={()=>open(e.key,'edit')}>
    {changed&&<span className="watch-price-history"><del aria-label="Прежняя цена">{formatMoney(original)}</del><span className={'watch-price-delta '+(current!<original?'down':'up')} aria-label={`Цена ${current!<original?'снизилась':'выросла'} на ${formatMoney(Math.abs(current!-original))}`}>{current!<original?'↓':'↑'} {formatMoney(Math.abs(current!-original))}</span></span>}
    <strong className={changed&&current!<original?'decreased':''} aria-label={changed?'Новая цена':'Цена проживания'}>{current===null?'Недоступно':formatMoney(current)}</strong>

@@ -1,9 +1,9 @@
-import {hotelStarLabel,visuals} from './presentation';
+import {visuals} from './presentation';
+import {HotelStarsBadge} from './HotelStarsBadge';
 
 export function DestinationSuggestionTitle({title,hotelId}:{title:string;hotelId?:string}){
- const stars=hotelId?hotelStarLabel(visuals[hotelId]?.stars):null;
  return <span className="destination-suggestion-title">
   <span>{title}</span>
-  {stars&&<b className="hotel-star-badge">{stars}</b>}
+  {hotelId&&<HotelStarsBadge stars={visuals[hotelId]?.stars}/>}
  </span>;
 }

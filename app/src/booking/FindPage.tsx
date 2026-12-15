@@ -1,4 +1,4 @@
-import {useMemo,type Dispatch,type ReactNode,type SetStateAction} from 'react';
+import {useMemo,type Dispatch,type SetStateAction} from 'react';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {entryEditorialText} from '../entryEditorialText.ts';
 import {isDesktop} from '../desktop/surface';
@@ -16,9 +16,9 @@ import {Carousel} from '../mobile';
 import {Button,Icon} from '../ui';
 import {catalog,formatMoney,hotelPhoto,initialCommerce,searchError,type Commerce,type Search} from './model';
 import {clearFilters,discoveryOffers,publicNightlyPricesByCity} from './offers';
-import {HotelResultCard} from './HotelResultCard';
+import {HotelStarsBadge} from './HotelStarsBadge';
+import {HotelOfferRail} from './HotelOfferRail';
 import {similarStayOffers} from './stayRecommendations';
-import {DesktopCarouselNavigation} from './DesktopCarouselNavigation';
 import {hotelVisual} from './presentation';
 import {compactDates,guestCountLabel} from './search';
 import swipeArt from './art/swipe.html?raw';
@@ -59,6 +59,8 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
   const similar=similarStayOffers(commerce,owner,offers,new Set(top.map(({h})=>h.id)));
   return {search,top,similar};
  },[commerce,owner]);
+ const openFeaturedHotel=({h,q}:ReturnType<typeof discoveryOffers>[number])=>
+  onOpen(h.id,q.rateId,{...featuredHotels.search,city:h.city});
  const offerCards=specialOffers.map(offer=><button type="button" className="find-offer-card" key={offer.id} data-offer={offer.art} onClick={()=>onCollection(offer.id)}>
   <span className="find-offer-copy"><strong>{offer.title}</strong><span>{offer.description}</span></span>
   <img className="find-offer-art" src={specialOfferArtwork(offer.art)} alt="" width="560" height="560" loading="lazy" decoding="async" draggable={false}/>
@@ -73,13 +75,13 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
  </button>)}</Carousel></section>}
  {!november&&<><button type="button" className="find-swipe" onClick={onSwipe} aria-label="Подбор по свайпу"><div><small>Ищете вдохновение?</small><h2>Подбор по свайпу</h2><p>Смахивайте отели — запомним, что нравится</p><span className="k-button primary" aria-hidden="true">Начать<Icon name="chevron-right" size={16}/></span></div><div className="find-source-art" aria-hidden="true" dangerouslySetInnerHTML={{__html:swipeArt}}/></button>
  <button type="button" className="find-hot-deals" onClick={()=>onCollection('discount')} aria-label="Горячие скидки: от 10% на проживание — смотреть отели"><span className="find-deals-copy"><strong>Горячие<br/>скидки</strong><small>От 10% на проживание</small><span className="find-deals-action">Смотреть отели</span></span><img className="find-deals-ticket" src="/brand/illustrations/hot-deals-ticket.png" alt="" width="140" height="108" draggable={false}/></button></>}
- {!!commerce.viewedHotels?.length&&<section className="find-section"><h2 className="find-recent-heading">Вы недавно смотрели</h2><Carousel ariaLabel="Просмотренные отели" contentClassName="viewed-hotels">{commerce.viewedHotels.map(id=>catalog.hotels.find(h=>h.id===id)).filter(h=>!!h).map(h=><button key={h.id} onClick={()=>onOpen(h.id)}><img src={hotelPhoto(h.id)} alt=""/><strong>{h.name}</strong><small>{h.city}</small></button>)}</Carousel></section>}
+ {!!commerce.viewedHotels?.length&&<section className="find-section"><h2 className="find-recent-heading">Вы недавно смотрели</h2><Carousel ariaLabel="Просмотренные отели" contentClassName="viewed-hotels">{commerce.viewedHotels.map(id=>catalog.hotels.find(h=>h.id===id)).filter(h=>!!h).map(h=><button key={h.id} onClick={()=>onOpen(h.id)}><img src={hotelPhoto(h.id)} alt=""/><strong>{h.name}</strong><span className="hotel-card-meta"><HotelStarsBadge stars={hotelVisual(h.id).stars}/><small>{h.city}</small></span></button>)}</Carousel></section>}
  {showTripIdeas?<FindTripIdeas key={specialOffersMode} illustrated={specialOffersMode==='variant-3'} onCollection={onCollection}/>:<section className="find-section find-feature-section find-offers" aria-labelledby="find-offers-title">
   <h2 id="find-offers-title">Спецпредложения</h2>
   {isDesktop?<div className="find-offer-track">{offerCards}</div>:<Carousel ariaLabel="Баннеры спецпредложений" contentClassName="find-offer-track">{offerCards}</Carousel>}
  </section>}
- <FindHotelSection id="find-similar-hotels" title="Похожие на отели из ваших поездок"
-  offers={featuredHotels.similar} search={featuredHotels.search} {...{commerce,owner,setCommerce,onOpen}}/>
+ <HotelOfferRail id="find-similar-hotels" title="Похожие на отели из ваших поездок"
+  offers={featuredHotels.similar} {...{commerce,owner,setCommerce}} onOpen={openFeaturedHotel}/>
  <section className="find-section find-feature-section find-cities" aria-labelledby="find-cities-title">
   <h2 id="find-cities-title">{selectPrototypeText(copy,'Популярные города','Популярные направления по выгодным ценам')}</h2>
   <div className="find-city-grid">
@@ -98,7 +100,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
    })}
   </div>
  </section>
- <section className={isDesktop?'find-preferences-banner':'find-preferences-banner find-offer-card find-offer-card-wide'} aria-labelledby="find-preferences-title">
+ {!november&&<section className={isDesktop?'find-preferences-banner':'find-preferences-banner find-offer-card find-offer-card-wide'} aria-labelledby="find-preferences-title">
   <div className={isDesktop?'find-preferences-copy':'find-offer-copy'}>
    <h2 id="find-preferences-title">Что важно в вашем отеле?</h2>
    <p>Подберём отели под ваши планы.</p>
@@ -109,39 +111,14 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
   </div>
   {!isDesktop&&preferencesArrow}
   <button type="button" className="find-preferences-action" aria-label="Настроить предпочтения" onClick={onOpenPlans}/>
- </section>
- <FindHotelSection id="find-top-hotels" title={selectPrototypeText(copy,'Топ отелей','Топ популярных отелей')}
-  offers={featuredHotels.top} search={featuredHotels.search} {...{commerce,owner,setCommerce,onOpen}}>
+ </section>}
+ <HotelOfferRail id="find-top-hotels" title={selectPrototypeText(copy,'Топ отелей','Топ популярных отелей')}
+  offers={featuredHotels.top} {...{commerce,owner,setCommerce}} onOpen={openFeaturedHotel}>
   <p className="find-top-rating"><span>Рейтинг выше</span><strong>{topHotelRatingLabel}</strong></p>
   <p className="find-top-criteria">{selectPrototypeText(copy,
    'На ваши даты сначала показываем отели с самыми высокими оценками гостей. При равных оценках — те, где проживание дешевле.',
    'Отели с высокими оценками гостей и хорошим соотношением цены и качества.'
   )}</p>
- </FindHotelSection>
+ </HotelOfferRail>
  </div>;
-}
-
-function FindHotelSection({id,title,offers,search,commerce,owner,setCommerce,onOpen,children}:{
- id:string;title:string;offers:ReturnType<typeof discoveryOffers>;search:Search;
- commerce:Commerce;owner:string|null;setCommerce:Dispatch<SetStateAction<Commerce>>;
- onOpen:(id:string,rateId?:string,search?:Search)=>void;children?:ReactNode;
-}){
- if(!offers.length)return null;
- const content=<>
-  <header className="find-hotel-heading">
-   <h2 id={`${id}-title`}>{title}</h2>
-   {children}
-  </header>
-  <Carousel className="find-hotel-rail" contentClassName="find-hotel-track">
-   {offers.map(({h,q})=><HotelResultCard key={h.id} hotelId={h.id} quote={q} commerce={commerce}
-    owner={owner} setCommerce={setCommerce} photoNavigation cityOnPhoto
-    onOpen={()=>onOpen(h.id,q.rateId,{...search,city:h.city})}/>)}
-  </Carousel>
- </>;
- return <section className={'find-section find-feature-section '+id} aria-labelledby={`${id}-title`}>
-  {isDesktop?<DesktopCarouselNavigation className="find-hotel-navigation" previousLabel="Предыдущие отели"
-   nextLabel="Следующие отели" itemCount={offers.length} hideUnavailable>
-   {content}
-  </DesktopCarouselNavigation>:content}
- </section>;
 }

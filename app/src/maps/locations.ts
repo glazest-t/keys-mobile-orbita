@@ -26,6 +26,20 @@ const cityCenters:Record<string,Coordinates> = {
  'Алтай':[85.8483,51.79],
 };
 export const cityCenter = (city:string):Coordinates => cityCenters[city] || cityCenters['Москва'];
+
+export function hotelDistanceToCityCenterMeters(id:string,city:string){
+ const coordinates=hotelSearchCoordinates(id),center=cityCenters[city];
+ if(!coordinates||!center||city==='Алтай')return undefined;
+ const radians=Math.PI/180;
+ const [longitude,latitude]=coordinates;
+ const [centerLongitude,centerLatitude]=center;
+ const latitudeDelta=(latitude-centerLatitude)*radians;
+ const longitudeDelta=(longitude-centerLongitude)*radians;
+ const a=Math.sin(latitudeDelta/2)**2+
+  Math.cos(latitude*radians)*Math.cos(centerLatitude*radians)*Math.sin(longitudeDelta/2)**2;
+ return 2*6_371_000*Math.asin(Math.min(1,Math.sqrt(a)));
+}
+
 const demoStreets=['Тенистая аллея','Курортный проезд','Садовая аллея'];
 const visualLocations=facets.visuals as Record<string,{distance:string}>;
 

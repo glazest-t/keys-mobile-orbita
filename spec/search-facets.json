@@ -227,6 +227,50 @@
         "Оплата на месте"
       ]
     },
+    "terraces-sochi": {
+      "type": "Гостиница",
+      "district": "Адлерский",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Завтрак",
+        "Бассейн",
+        "Камера хранения"
+      ],
+      "booking": [
+        "Можно с детьми"
+      ],
+      "parking": [],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "shady-courtyard-sochi": {
+      "type": "Гостиница",
+      "district": "Хостинский",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Зона отдыха",
+        "Завтрак",
+        "Камера хранения"
+      ],
+      "booking": [
+        "Можно с детьми"
+      ],
+      "parking": [],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
     "kazan-city": {
       "type": "Гостиница",
       "district": "Вахитовский",
@@ -2943,6 +2987,37 @@
       ],
       "kitchen": false
     },
+    "terraces-sochi-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Балкон"
+      ],
+      "kitchen": false
+    },
+    "shady-courtyard-sochi-room": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "amenities": [
+        "Ванная комната в номере",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник"
+      ],
+      "kitchen": false
+    },
     "sea-deluxe": {
       "beds": [
         "Одна двуспальная",
@@ -5249,6 +5324,53 @@
     }
   },
   "visuals": {
+    "terraces-sochi": {
+      "styles": [
+        "У моря",
+        "С детьми"
+      ],
+      "location": "Сочи",
+      "address": "Адлерский район",
+      "distance": "350 м до моря",
+      "stars": 4,
+      "rating": 4.8,
+      "reviews": 137,
+      "amenities": [
+        "Wi-Fi",
+        "Завтрак",
+        "Бассейн",
+        "Камера хранения"
+      ],
+      "photos": [
+        "/brand/ideas/covers/terrace.webp",
+        "/brand/ideas/covers/pool.webp",
+        "/brand/assets/assets/room-suite-2.jpg"
+      ],
+      "description": "Гостиница с открытым бассейном и террасой. До пляжа можно дойти пешком."
+    },
+    "shady-courtyard-sochi": {
+      "styles": [
+        "Тихое место",
+        "На природе"
+      ],
+      "location": "Сочи",
+      "address": "Хостинский район",
+      "distance": "7,4 км до центра",
+      "stars": 3,
+      "rating": 4.7,
+      "reviews": 82,
+      "amenities": [
+        "Wi-Fi",
+        "Зона отдыха",
+        "Завтрак",
+        "Камера хранения"
+      ],
+      "photos": [
+        "/assets/trip-ideas/date-1.jpg",
+        "/assets/trip-ideas/date-3.jpg"
+      ],
+      "description": "Небольшая гостиница с садом и тихими номерами. По утрам в кафе подают завтрак."
+    },
     "nizhny-demo-river": {
       "styles": [
         "В центре",

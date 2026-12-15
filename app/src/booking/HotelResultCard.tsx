@@ -1,34 +1,48 @@
 import type {Dispatch,SetStateAction,ReactNode} from 'react';
 import type {BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {catalog,formatMoney,type Commerce} from './model';
-import {hotelVisual} from './presentation';
+import {hotelCenterDistance,hotelVisual} from './presentation';
 import {HotelCardPhotos} from './HotelCardPhotos';
 import {SavedButton} from './SavedHotelButton';
 import {toggleFavorite} from './FavoriteSaving';
 import {RatingBadge} from './RatingBadge';
 import {HotelCardPrice} from './HotelCardPrice';
+import {HotelStarsBadge} from './HotelStarsBadge';
 import {Icon} from '../ui';
+import {usePrototypeCopy} from '../usePrototypeText';
 import {HotelSpecialOfferMarker} from './HotelSpecialOfferMarker';
 import type {SpecialOffer} from './specialOffers';
 
 /** Shared search-result card: assistant results use the same photos, favorite action, rating and price. */
-export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOpen,startingNightlyMinor,details,specialOffers,photoNavigation=false,cityOnPhoto=false}:{
+export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOpen,startingNightlyMinor,details,specialOffers,photoNavigation=false,location='details',highlight,stayedHere=false}:{
  hotelId:string;quote?:BookingQuote;commerce:Commerce;owner:string|null;setCommerce:Dispatch<SetStateAction<Commerce>>;
- onOpen:()=>void;startingNightlyMinor?:number;details?:ReactNode;specialOffers?:readonly SpecialOffer[];photoNavigation?:boolean;cityOnPhoto?:boolean;
+ onOpen:()=>void;startingNightlyMinor?:number;details?:ReactNode;specialOffers?:readonly SpecialOffer[];photoNavigation?:boolean;location?:'details'|'photo'|'city-center';highlight?:string;stayedHere?:boolean;
 }){
+ const stayedLabel=usePrototypeCopy('Вы тут проживали','Вы уже здесь жили');
  const h=catalog.hotels.find(h=>h.id===hotelId);if(!h)return null;const v=hotelVisual(h.id);
+ const feature=stayedHere?undefined:highlight;
+ const distance=location==='city-center'?hotelCenterDistance(h.id,h.city):v.distance===feature?'':v.distance;
+ const address=<><Icon name="pin" size={14}/>{h.city}{distance&&` · ${distance}`}</>;
+ const stars=<HotelStarsBadge stars={v.stars}/>;
+ const stayBadge=stayedHere&&<span className="hotel-card-stayed"><Icon name="bed" size={14} inheritColor/>{stayedLabel}</span>;
+ const heading=location==='photo'?<div className="hotel-rail-card-heading"><h2>{h.name}</h2>{stars}</div>:<h2>{h.name}</h2>;
  return <article className="hotel-list-card" data-hotel-id={h.id}>
+  {stayBadge}
   <div className="discovery-photo">
    <HotelCardPhotos name={h.name} photos={v.photos} onOpen={onOpen} showArrows={photoNavigation} allowPhotoDrag={!photoNavigation}/>
-   {cityOnPhoto&&<span className="hotel-photo-city"><Icon name="pin" size={16} inheritColor/><span>{h.city}</span></span>}
+   {location==='photo'&&<span className="hotel-photo-city"><Icon name="pin" size={16} inheritColor/><span>{h.city}</span></span>}
    {!!specialOffers?.length&&<HotelSpecialOfferMarker offers={specialOffers}/>}
    <SavedButton hotelId={h.id} saved={!!commerce.savedHotels?.[owner||'guest']?.includes(h.id)} onClick={()=>setCommerce(s=>toggleFavorite(s,owner,h.id))}/>
   </div>
   <button className="hotel-list-card-info" onClick={onOpen}>
-   <h2>{h.name}</h2>
+   {heading}
+   {location!=='photo'&&<p className="hotel-card-meta">
+    {stars}
+    <span className="hotel-card-address">{address}</span>
+   </p>}
+   {feature&&<span className="hotel-card-highlight">{feature}</span>}
    {q&&<HotelCardPrice quote={q}/>}
    {!q&&startingNightlyMinor!==undefined&&<div className="discovery-price"><strong>от {formatMoney(startingNightlyMinor)}</strong><small className="hotel-starting-price-note">за ночь · ориентир</small></div>}
-   {!cityOnPhoto&&<p><Icon name="pin" size={14}/>{h.city}{v.distance&&` · ${v.distance}`}</p>}
    <div className="discovery-rating"><RatingBadge value={v.rating}/><span>{v.reviews} отзывов</span></div>
   </button>
   {details}

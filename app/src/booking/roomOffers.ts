@@ -1,4 +1,5 @@
 import {activeRoomFilters,type RoomSelectionFilters} from './roomFilters.ts';
+import {getPrototypeVariant} from '../prototypeVariant.ts';
 import {roomVisual} from './roomVisuals.ts';
 import {canBookRate} from './rateAccess.ts';
 import {mealLabel,hotelFacets,roomFacets,matchesBedType} from './searchFacets.ts';
@@ -61,6 +62,7 @@ export function roomQuote(state:Commerce,owner:string|null,rateId:string){
  return quoteDraft({...state,draft:{...state.draft,roomId:rate.roomId,rateId,services:[],usePoints:false}},owner);
 }
 function roomPlanThemes(draft:Draft){
+ if(getPrototypeVariant()==='november')return prioritizeFamilyPlan([],draft.search.childrenAges.length);
  const current=travelPlanRate(draft.rateId);
  return prioritizeFamilyPlan(draft.travelPlanThemes??(current?[current.categoryId]:[]),draft.search.childrenAges.length);
 }
@@ -72,7 +74,7 @@ export function roomOffers(state:Commerce,owner:string|null,filters:RoomFilters=
  if(selected?.cancellations.length&&!selected.cancellations.includes(free?'free':'penalty'))return [];
  if(filters.payment!=='any'&&!roomPaymentMethods.includes(filters.payment))return [];
  const themes=roomPlanThemes(d);
- const includeOtherPlans=filters.includeOtherPlans&&themes.length>0;
+ const includeOtherPlans=filters.includeOtherPlans&&themes.length>0&&getPrototypeVariant()!=='november';
  const acceptsChildren=!themes.length||!d.search.childrenAges.length||hotelFacets(d.hotelId)?.booking.includes('Можно с детьми');
  const priority=(roomId:string)=>{
   const plan=travelPlanForRoom(roomId);
@@ -91,9 +93,10 @@ export function roomOffers(state:Commerce,owner:string|null,filters:RoomFilters=
  .filter(({rate,quote})=>!themes.length||rate.id===d.rateId||matchesSearchPrice(state,quote))})).filter(r=>r.rates.length);
 }
 export function groupedRoomOffers(state:Commerce,owner:string|null){
+ const november=getPrototypeVariant()==='november';
  const themes=state.draft?roomPlanThemes(state.draft):[];
  const offers=roomOffers(state,owner,{...emptyRoomFilters,selection:activeRoomFilters(state),includeOtherPlans:true});
- if(!themes.length)return {matching:offers,other:[]};
+ if(november||!themes.length)return {matching:offers,other:[]};
  const matching:typeof offers=[],other:typeof offers=[];
  for(const {room,rates} of offers){
   const preferred:typeof rates=[],alternatives:typeof rates=[];

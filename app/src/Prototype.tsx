@@ -197,8 +197,8 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const codeExpired=!!state.request&&now>=state.request.expiresAt;
  useEffect(()=>{
   if(user?.phone!==firstSearchOwner.current)firstSearchOwner.current=null;
-  if(styleSearch&&(route!=='find'||(user?.phone||'guest')!==styleSearch.owner))setStyleSearch(null);
- },[route,user?.phone,styleSearch]);
+  if(styleSearch&&(november||route!=='find'||(user?.phone||'guest')!==styleSearch.owner))setStyleSearch(null);
+ },[november,route,user?.phone,styleSearch]);
  useEffect(()=>{if(route!=='price-watches')setWatchEditKey('');},[route]);
  const recoverAccess=()=>{if(!user)return;setAccessLocked(false);setSheet(null);setPhone(user.phone.slice(2));setCode('');setState(s=>({...s,activePhone:null,request:null,verifiedPhone:null,hotelierOnboarding:false,hotelierTourTarget:undefined,securityRecoveryPhone:user.phone,returnTo:'profile-security'}));go('phone',true);};
  const preference=route==='wish-search'?freeTextDraft(commerce,user?.phone||'guest'):preferenceDraft(commerce,user?.phone||'guest');
@@ -309,7 +309,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  function submitSearch(value:RecentSearch=commerce.search,hotelId?:string){
   const validation=searchError(value);
   if(validation)return validation;
-  if(route==='find'&&user?.travelStyleIntro==='pending'&&firstSearchOwner.current===user.phone){
+  if(!november&&route==='find'&&user?.travelStyleIntro==='pending'&&firstSearchOwner.current===user.phone){
    const owner=user.phone;
    firstSearchOwner.current=null;
    setState(s=>({...s,users:{...s.users,[owner]:{...s.users[owner],travelStyleIntro:'seen'}}}));
@@ -623,7 +623,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   {footer&&<footer className="app-footer" style={{bottom:insets.bottomInset}}>{footer}</footer>}
   {isTab&&!sheet&&!hotelierInfo&&!insets.isKeyboardVisible&&<nav className="bottom-navigation" aria-label="Главные разделы" style={{bottom:insets.bottomInset+18,'--active-tab':tabs.findIndex(t=>t[0]===tabRoute)} as CSSProperties}><span className="nav-active-pill" aria-hidden="true"/>{tabs.map(([id,label,icon])=><button key={id} aria-current={tabRoute===id?'page':undefined} className={tabRoute===id?'active':''} onClick={()=>selectTab(id)}><span className="nav-icon" aria-hidden="true" style={{maskImage:`url(${iconAsset(icon)})`}}/><span>{label}</span></button>)}</nav>}
   </div>}
-  {route==='find'&&styleSearch&&(user?.phone||'guest')===styleSearch.owner&&<GuestStyleEditor
+  {!november&&route==='find'&&styleSearch&&(user?.phone||'guest')===styleSearch.owner&&<GuestStyleEditor
    themes={commerce.swipePreferences?.[styleSearch.owner]?.themes||[]}
    onSave={finishSearchStyle} onClose={()=>finishSearchStyle()}
    backLabel={styleSearch.fromBanner?'Назад к поиску':'Пропустить настройку стиля'}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {resolveGuestProfile} from '../app/src/demoGuestProfile.ts';
 import {travelStyleMatch,applySwipePreferences} from '../app/src/booking/swipePreferences.ts';
 import {catalog,initialCommerce} from '../app/src/booking/model.ts';
-import {discoveryOffers} from '../app/src/booking/offers.ts';
+import {discoveryOffers,searchPlanThemes} from '../app/src/booking/offers.ts';
 import {travelStyleReasonItems} from '../app/src/booking/travelStyleReasons.ts';
 import {popularCities} from '../app/src/booking/search.ts';
 
@@ -72,6 +72,26 @@ test('Style examples offer real filter combinations and explain the selected rat
  const stars=travelStyleReasonItems(spa.h.id,themes,'',{commerce:{...filtered,searchFilters:filtered.searchFilters.slice(2)},offer:spa.q});
  assert.ok(stars.some(reason=>reason.text==='5 звёзд'));
  assert.ok(!stars.some(reason=>reason.text==='4 звезды'));
+});
+
+test('November ignores saved plans for search without deleting them',()=>{
+ const owner='guest';
+ const initial=initialCommerce();
+ const state=applySwipePreferences({...initial,search:{...initial.search,city:'Сочи'}},owner,['spa']);
+ const location={href:'https://example.test/?variant=november'};
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'location');
+ const options={rankByStyle:true};
+ Object.defineProperty(globalThis,'location',{configurable:true,value:location});
+ try{
+  assert.deepEqual(searchPlanThemes(state,owner),[]);
+  assert.deepEqual(discoveryOffers(state,owner,options),discoveryOffers({...state,swipePreferences:{}},owner,options));
+  location.href='https://example.test/?variant=full';
+  assert.deepEqual(searchPlanThemes(state,owner),['spa']);
+  assert.ok(discoveryOffers(state,owner,options).some(({h})=>h.styleExample));
+ }finally{
+  if(previous)Object.defineProperty(globalThis,'location',previous);
+  else delete globalThis.location;
+ }
 });
 
 test('Compact reasons follow selected matches, omit unrelated praise and stay within three phrases',async()=>{
