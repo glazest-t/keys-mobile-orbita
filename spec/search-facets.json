@@ -5466,8 +5466,9 @@
         "Завтрак"
       ],
       "photos": [
-        "/brand/assets/assets/maidens-hotel.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-city.webp",
+        "/assets/hotels/kazan/kazan-city-room.webp",
+        "/assets/hotels/kazan/kazan-city-lobby.webp"
       ],
       "description": "Гостиница в районе Вахитовский."
     },
@@ -5488,8 +5489,9 @@
         "Можно с питомцем"
       ],
       "photos": [
-        "/brand/assets/assets/room-suite-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/kazan/kazan-apartment.webp",
+        "/assets/hotels/kazan/kazan-apartment-bedroom.webp",
+        "/assets/hotels/kazan/kazan-apartment-kitchen.webp"
       ],
       "description": "Квартира в районе Советский."
     },
@@ -5513,8 +5515,9 @@
         "Завтрак"
       ],
       "photos": [
-        "/brand/assets/assets/maidens-premium-king.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-apart.webp",
+        "/assets/hotels/kazan/kazan-apart-bathroom.webp",
+        "/assets/hotels/kazan/kazan-apart-restaurant.webp"
       ],
       "description": "Апарт-отель в районе Вахитовский."
     },
@@ -5537,8 +5540,9 @@
         "Завтрак"
       ],
       "photos": [
-        "/brand/assets/assets/next-trip.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-guest.webp",
+        "/assets/hotels/kazan/kazan-guest-bedroom.webp",
+        "/assets/hotels/kazan/kazan-guest-garden.webp"
       ],
       "description": "Гостевой дом в районе Кировский."
     },
@@ -5559,8 +5563,9 @@
         "Лифт"
       ],
       "photos": [
-        "/brand/assets/assets/maidens-hotel.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-hostel.webp",
+        "/assets/hotels/kazan/kazan-hostel-room.webp",
+        "/assets/hotels/kazan/kazan-hostel-lounge.webp"
       ],
       "description": "Хостел в районе Вахитовский."
     },
@@ -5581,8 +5586,9 @@
         "Можно с питомцем"
       ],
       "photos": [
-        "/brand/assets/assets/room-suite-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/kazan/kazan-country.webp",
+        "/assets/hotels/kazan/kazan-country-lounge.webp",
+        "/assets/hotels/kazan/kazan-country-bedroom.webp"
       ],
       "description": "Загородный дом в районе Советский."
     },
@@ -5608,8 +5614,9 @@
         "Завтрак"
       ],
       "photos": [
-        "/brand/assets/assets/maidens-premium-king.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-camp.webp",
+        "/assets/hotels/kazan/kazan-camp-cabin.webp",
+        "/assets/hotels/kazan/kazan-camp-dinner.webp"
       ],
       "description": "База отдыха в районе Кировский."
     },
@@ -5637,8 +5644,9 @@
         "Завтрак"
       ],
       "photos": [
-        "/brand/assets/assets/next-trip.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-health.webp",
+        "/assets/hotels/kazan/kazan-health-room.webp",
+        "/assets/hotels/kazan/kazan-health-spa.webp"
       ],
       "description": "Санаторий в районе Московский."
     },
@@ -6837,8 +6845,9 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-valo-business-room-3-3.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/kazan/kazan-style-kaban.webp",
+        "/assets/hotels/kazan/kazan-style-kaban-room.webp",
+        "/assets/hotels/kazan/kazan-style-kaban-breakfast.webp"
       ],
       "description": "Семейный отель с игровой комнатой, бассейном и завтраками рядом с озером Кабан."
     },
@@ -6867,8 +6876,9 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/moscow-palmira-business-club-room-2-3.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/kazan/kazan-style-river.webp",
+        "/assets/hotels/kazan/kazan-style-river-pool.webp",
+        "/assets/hotels/kazan/kazan-style-river-sauna.webp"
       ],
       "description": "В отеле есть спа с сауной, бассейн и фитнес-зал. Из номера открывается вид на окрестности."
     },

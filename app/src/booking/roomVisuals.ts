@@ -2,6 +2,7 @@ import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import {importedRoom} from './importedHotels.ts';
 import {roomFacets,roomArea,hotelSearchSource} from './searchFacets.ts';
 import {catalog} from './model.ts';
+import {kazanRoomPhotos} from './kazanRoomPhotos.ts';
 import {demoRoomDetails} from './travelPlanCatalog.ts';
 const photo=(id:string)=>`https://directus.manteratravel.ru/assets/${id}?fit=cover&width=800&quality=80`;
 export type RoomPhoto={src:string;label:string;category:string};
@@ -27,7 +28,7 @@ export function roomVisual(id:string){
  const demo=demoRoomDetails(id);
  if(demo){
   const view=demo.title.includes('видом на море')?'Вид на море':demo.title.includes('видом на горы')?'Вид на горы':demo.title.includes('видом на зелёный двор')?'Вид во двор':'';
-  return {photos:demoRoomPhotos,area:demo.areaSquareMeters,view,floor:'',balcony:demo.equipment.includes('Балкон'),description:demoRoomDescription(),amenities:demo.equipment.map(label=>['check',label])};
+  return {photos:kazanRoomPhotos(id)??demoRoomPhotos,area:demo.areaSquareMeters,view,floor:'',balcony:demo.equipment.includes('Балкон'),description:demoRoomDescription(),amenities:demo.equipment.map(label=>['check',label])};
  }
  const room=catalog.rooms.find(r=>r.id===id)!;
  if(hotelSearchSource(room.hotelId)){
@@ -36,6 +37,6 @@ export function roomVisual(id:string){
  }
  const deluxe=id==='sea-deluxe',suite=id==='sea-suite';
  const photos:RoomPhoto[]=deluxe?deluxePhotos:room.hotelId==='orbit-sea'?(suite?suitePhotos:standardPhotos).map((id,i)=>({src:photo(id),label:`Фото номера · ${i+1}`,category:'Все фото'})):[{src:'/brand/assets/assets/maidens-premium-king.jpg',label:'Спальня',category:'Спальня'},{src:'/brand/assets/assets/room-suite-2.jpg',label:'Интерьер',category:'Интерьер'}];
- if(id.startsWith('kazan-')||catalog.hotels.find(h=>h.id===room.hotelId)?.demoMapCoordinates){const f=roomFacets(id);return {photos,area:roomArea(id),view:'Вид на территорию',floor:'1–4 этаж',balcony:f.amenities.includes('Балкон'),description:room.title,amenities:f.amenities.map(label=>['check',label])};}
+ if(id.startsWith('kazan-')||catalog.hotels.find(h=>h.id===room.hotelId)?.demoMapCoordinates){const f=roomFacets(id);return {photos:kazanRoomPhotos(id)??photos,area:roomArea(id),view:'Вид на территорию',floor:'1–4 этаж',balcony:f.amenities.includes('Балкон'),description:room.title,amenities:f.amenities.map(label=>['check',label])};}
  return {photos,area:roomArea(id),view:deluxe||suite?'Вид на море':id==='sea-standard'?'Вид на горы':'Вид на территорию',floor:suite?'7 этаж':'1–4 этаж',balcony:room.hotelId!=='orbit-city',description:suite?'Спальня и отдельная гостиная, меблированный балкон.':'Светлая спальня, рабочая зона и место для отдыха.',amenities:[['safe','Сейф'],['minibar','Мини-бар по запросу'],['coffee-to-go','Кофемашина и чай'],['wifi','Wi-Fi'],['climate','Кондиционер'],['tv','Телевизор'],['towels','Халаты и тапочки'],['cleaning','Косметика']]};
 }
