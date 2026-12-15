@@ -40,6 +40,17 @@ export function hotelHighlight(id:string,mode:PrototypeText){
  const label=hotelHighlights[id];
  return typeof label==='object'?label[mode]:label;
 }
+/** Break at the nearest word boundary so the sticker can size to its widest line. */
+export function hotelStickerText(label:string){
+ const text=label.replace(/(^| )(в|с|на|под|до) /giu,'$1$2\u00a0').replace('как ','как\u00a0').replace(' —','\u00a0—');
+ if(text.length<18)return text;
+ const middle=(text.length-1)/2;
+ let split=-1;
+ for(let i=0;i<text.length;i++){
+  if(text[i]===' '&&Math.abs(i-middle)<Math.abs(split-middle))split=i;
+ }
+ return split<0?text:text.slice(0,split)+'\n'+text.slice(split+1);
+}
 export function hotelStarLabel(stars:number|undefined){
  if(stars===undefined||!Number.isInteger(stars)||stars<1||stars>5)return null;
  return `${stars} ${stars===1?'звезда':stars<5?'звезды':'звёзд'}`;

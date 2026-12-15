@@ -1,10 +1,11 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {Carousel} from '../mobile';
 import {IconButton} from '../ui';
 
 /** Uses the shared carousel's gesture arbitration and drag-click suppression. */
-export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=0,transientCounter=false,allowPhotoDrag=true}:{
+export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=0,transientCounter=false,allowPhotoDrag=true,sticker}:{
  name:string;photos:string[];onOpen:(index:number)=>void;showArrows?:boolean;photoIndex?:number;transientCounter?:boolean;allowPhotoDrag?:boolean;
+ sticker?:ReactNode;
 }){
  const root=useRef<HTMLDivElement>(null);
  const [active,setActive]=useState(0);
@@ -33,6 +34,7 @@ export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=
   if(track&&Math.round(track.scrollLeft/track.clientWidth)!==photoIndex)
    track.scrollTo({left:photoIndex*track.clientWidth,behavior:'instant'});
  },[allowPhotoDrag,photoIndex]);
+ const counter=(!showArrows||photos.length>1)&&<span className="photo-counter" aria-live="polite" aria-atomic="true">{active+1} / {photos.length}</span>;
  return <div ref={root} className="hotel-card-photos" data-counter-on-scroll={transientCounter||undefined} data-photo-scrolling={scrolling||undefined} onScrollCapture={event=>{
   const track=event.target as HTMLElement;
   if(!track.classList.contains('hotel-photo-carousel')||!track.clientWidth)return;
@@ -53,6 +55,6 @@ export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=
    <IconButton name="chevron-right" mirrored label={`Предыдущее фото: ${name}`} disabled={active===0} onClick={()=>navigate(-1)}/>
    <IconButton name="chevron-right" label={`Следующее фото: ${name}`} disabled={active===photos.length-1} onClick={()=>navigate(1)}/>
   </div>}
-  {(!showArrows||photos.length>1)&&<span className="photo-counter" aria-live="polite" aria-atomic="true">{active+1} / {photos.length}</span>}
+  {sticker?<div className="hotel-photo-footer">{counter}{sticker}</div>:counter}
  </div>;
 }

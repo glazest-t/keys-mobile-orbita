@@ -3,13 +3,42 @@ import assert from 'node:assert/strict';
 import {getPrototypeText} from '../app/src/prototypeText.ts';
 import {setEditorialTextResolver} from '../prototype/domain/editorialText.mjs';
 import {catalog,initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,cancelBooking} from '../app/src/booking/model.ts';
-import {hotelVisual} from '../app/src/booking/presentation.ts';
+import {hotelHighlight,hotelStickerText,hotelVisual} from '../app/src/booking/presentation.ts';
 import {roomVisual} from '../app/src/booking/roomVisuals.ts';
 import {tripDocument} from '../app/src/booking/documents.ts';
 import {restoreTripByNumber,removeTrip,historyTrips} from '../app/src/profile/history.ts';
 import {bookingNumber} from '../app/src/booking/bookingNumber.ts';
 
 const owner='+79001234567';
+test('Особенности отелей в режиме «С редактурой» звучат разговорно и учитывают расположение',()=>{
+ const labels=new Set(catalog.hotels.map(h=>hotelHighlight(h.id,'edited')));
+ assert.deepEqual(labels,new Set([
+  'Прямо в центре','До моря рукой подать','Шикарный вид на город','Горы как на ладони',
+  'Интерьер с изюминкой','Всё под рукой','Отель с историей','Тёплый бассейн',
+  'Детям тут раздолье','Релакс в спа','Утопает в зелени','Метро под боком',
+  'Свой пляж в двух шагах','Завтраки — огонь','Уютно, без суеты','Уютно как дома',
+  'Набережная под боком','Тут рады хвостикам','Ресторан прямо в отеле',
+  'На крыше — терраса','До вокзала рукой подать',
+ ]));
+ assert.equal(hotelHighlight('orbit-city','edited'),'Шикарный вид на город');
+ assert.equal(hotelHighlight('sochi-style-active','edited'),'Горы как на ладони');
+ assert.equal(hotelHighlight('kazan-apartment','edited'),'Уютно как дома');
+ assert.equal(hotelHighlight('orbit-sea','standard'),'Свой пляж');
+ assert.equal(hotelHighlight('pine-sochi','standard'),'Тихое место');
+});
+
+test('Стикер сохраняет короткие фразы целиком и делит длинные по границе слов',()=>{
+ assert.equal(hotelStickerText('Уютно как дома'),'Уютно как\u00a0дома');
+ assert.equal(hotelStickerText('Набережная под боком'),'Набережная\nпод\u00a0боком');
+ assert.equal(hotelStickerText('Свой пляж в двух шагах'),'Свой пляж\nв\u00a0двух шагах');
+ for(const hotel of catalog.hotels)for(const mode of ['standard','edited']){
+  const label=hotelHighlight(hotel.id,mode);
+  const sticker=hotelStickerText(label);
+  assert.equal(sticker.replace(/\s/gu,' '),label.replace(/\s/gu,' '));
+  assert.ok(sticker.split('\n').length<=2);
+ }
+});
+
 test('Edited hotel and room information omits demo captions without changing the original edition',()=>{
  const room=catalog.rooms.find(r=>r.id==='sochi-ozon-1363419811-room');
  try{
