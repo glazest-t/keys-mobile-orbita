@@ -3,7 +3,7 @@ import {hotelFacets} from './searchFacets.ts';
 import {catalog,nights,searchHotels,searchError,type Commerce,type Search} from './model.ts';
 import {minimumEarlyBookingDays,minimumLongStayNights,specialOffer} from './specialOffers.ts';
 import {tripIdeaCollection,tripIdeaSearch} from './tripIdeas.ts';
-import {tripIdeaHotel} from './tripIdeaCatalog.ts';
+import {tripIdeaHotel,tripIdeaInventory} from './tripIdeaCatalog.ts';
 
 const searchDayLabel=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',timeZone:'UTC'});
 
@@ -27,11 +27,28 @@ export function rememberSearch(state:Commerce,value:RecentSearch):Commerce{
  const key=JSON.stringify(search);
  return {...next,recentSearches:[entry,...(state.recentSearches||[]).filter(s=>JSON.stringify(recentSearchQuery(s))!==key)].slice(0,6)};
 }
-export function destinationSuggestions(query:string,state:Commerce){
+export const anyCity='Любой город';
+export function destinationSuggestions(query:string,state:Commerce,inResults=false){
  const q=normalizeQuery(query);
- const cities=catalogCities.filter(city=>!!q&&normalizeQuery(city).includes(q)).map(city=>({id:city,title:city,city,hotelId:undefined as string|undefined,subtitle:cityCount(city)}));
+ if(!q&&!inResults)return [];
  const ideaId=tripIdeaCollection(state.collection)?.id;
- const hotels=q?catalog.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId&&normalizeQuery(h.name+' '+h.city+' '+hotelFacets(h.id)?.district).includes(q)).map(h=>({id:h.id,title:h.name,city:h.city,hotelId:h.id,subtitle:`${hotelFacets(h.id)?.type||'Отель'} · ${h.city}${!state.search.checkIn||!state.search.checkOut||searchHotels({...state,search:{...state.search,city:h.styleExample?h.name:h.city}}).some(v=>v.id===h.id)?'':' · нет мест на эти даты'}`})):[];
+ const collection=inResults&&ideaId?tripIdeaInventory.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId):null;
+ // On focus show the collection's own destinations. A typed city can also be outside it.
+ const destinations=q?catalogCities:collection?[...new Set(collection.map(h=>h.city))]:popularCities;
+ const cities=destinations.filter(city=>normalizeQuery(city).includes(q)).map(city=>{
+  const subtitle=collection?collection.some(h=>h.city===city)?'Город в подборке':'В подборке нет отелей':q?cityCount(city):'';
+  return {id:city,title:city,city,hotelId:undefined as string|undefined,subtitle};
+ });
+ if(inResults&&(!q||q===normalizeQuery(anyCity)))cities.unshift({id:anyCity,title:anyCity,city:anyCity,hotelId:undefined,subtitle:''});
+ if(!q&&!collection)return cities;
+ const matches=catalog.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId&&normalizeQuery([h.name,h.city,hotelFacets(h.id)?.district].join(' ')).includes(q));
+ if(!matches.length)return cities;
+ // Resolve availability once for the entire suggestion list, including hotels selected by name.
+ const available=state.search.checkIn&&state.search.checkOut
+  ?new Set(searchHotels({...state,search:{...state.search,city:anyCity}},{includeStyleExamples:true}).map(h=>h.id))
+  :null;
+ const hotels=matches.map(h=>({id:h.id,title:h.name,city:h.city,hotelId:h.id,
+  subtitle:`${hotelFacets(h.id)?.type||'Отель'} · ${h.city}${available&&!available.has(h.id)?' · нет мест на эти даты':''}`}));
  return [...cities,...hotels];
 }
 function dateAfter(date:string,days:number){
@@ -48,10 +65,10 @@ export function collectionSearch(search:Search,kind:string,today?:string):Search
   const duration=validDates?nights(search):2;
   const checkIn=offer.id==='special-near-dates'?today:offer.id==='special-early-booking'?dateAfter(today,minimumEarlyBookingDays):arrival;
   const stay=offer.id==='special-near-dates'?2:offer.id==='special-long-stay'?Math.max(minimumLongStayNights,duration):duration;
-  return {...search,city:'Любой город',checkIn,checkOut:dateAfter(checkIn,stay)};
+  return {...search,city:anyCity,checkIn,checkOut:dateAfter(checkIn,stay)};
  }
  if(kind==='weekend')return {...search,checkOut:dateAfter(search.checkIn,2)};
- return kind==='anywhere'?{...search,city:'Любой город'}:search;
+ return kind==='anywhere'?{...search,city:anyCity}:search;
 }
 export function validDateRange(search:Search){return searchError({...search,city:search.city||'Город'});}
 

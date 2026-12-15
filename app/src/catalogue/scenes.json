@@ -282,7 +282,7 @@
   },
   {
     "id": "results-edit",
-    "title": "Изменить даты и гостей",
+    "title": "Изменить поиск",
     "group": "Поиск и подбор",
     "route": "search-params"
   },

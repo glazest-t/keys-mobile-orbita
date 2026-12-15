@@ -25,3 +25,18 @@
 /* Floating controls do not reserve space or block map gestures in the gaps. */
 .expanded-results-map>.map-selection{pointer-events:none}
 .expanded-results-map>.map-selection>*{pointer-events:auto}
+
+/* Map/list toggles stay on a white surface over the map in either theme. */
+.map-list-button,.map-expand,.nearby-location-expand{
+ --k-interactive-icon-color:var(--k-action-primary);
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;
+ background:#fff;color:#101320;border:1px solid #e4e7ef;border-radius:999px;
+ box-shadow:0 4px 14px #10132020;font:500 13px/18px var(--k-font-text);white-space:nowrap;cursor:pointer;
+}
+.map-list-button{align-self:center;padding-inline:16px}
+.map-expand,.nearby-location-expand{position:absolute;left:50%;bottom:12px;transform:translateX(-50%)}
+.nearby-location-expand{z-index:2;bottom:14px}
+:is(.map-list-button,.map-expand,.nearby-location-expand):focus-visible{outline:2px solid var(--k-action-primary);outline-offset:3px}
+@media(hover:hover){
+ :is(.map-list-button,.map-expand,.nearby-location-expand):hover{border-color:#b9c9ff;box-shadow:0 5px 16px #10132030}
+}

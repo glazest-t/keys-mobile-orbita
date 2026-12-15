@@ -4,13 +4,13 @@ import {useEffect,useId,useRef,useState} from 'react';
 import {Button,Icon} from '../ui';
 import {Calendar,GuestFields} from '../booking/SearchControls';
 import {catalog,searchError,type Commerce,type Search} from '../booking/model';
-import {compactDates,destinationSuggestions,guestCountLabel,popularCities,validDateRange} from '../booking/search';
+import {anyCity,compactDates,destinationSuggestions,guestCountLabel,popularCities,validDateRange} from '../booking/search';
 import {DestinationSuggestionTitle} from '../booking/DestinationSuggestionTitle';
 
 type Step='city'|'dates'|'guests';
 const titles={city:'Куда поедем?',dates:'Когда планируете поездку?',guests:'Кто едет?'};
 /** Desktop-only, non-modal search. A shared draft survives panel switches and dismissal. */
-export function DesktopSearchBar({commerce,onSearch}:{commerce:Commerce;onSearch:(search:Search,hotelId?:string)=>void}){
+export function DesktopSearchBar({commerce,onSearch,inResults=false}:{commerce:Commerce;onSearch:(search:Search,hotelId?:string)=>void;inResults?:boolean}){
  const [draft,setDraft]=useState<Search>(()=>structuredClone(commerce.search));
  const [step,setStep]=useState<Step|null>(null),[query,setQuery]=useState<string|null>(null),[hotelId,setHotelId]=useState<string>(),[error,setError]=useState('');
  const [maxHeight,setMaxHeight]=useState(560),[guestRight,setGuestRight]=useState(0);
@@ -19,7 +19,7 @@ export function DesktopSearchBar({commerce,onSearch}:{commerce:Commerce;onSearch
  const triggers=useRef<Partial<Record<Exclude<Step,'city'>,HTMLButtonElement|null>>>({}),id=useId();
  const selectedHotel=catalog.hotels.find(h=>h.id===hotelId);
  const searchQuery=query?.trim()??'';
- const suggestions=destinationSuggestions(searchQuery,{...commerce,search:draft});
+ const suggestions=destinationSuggestions(searchQuery,{...commerce,search:draft},inResults);
  useEffect(()=>{setDraft(structuredClone(commerce.search));setHotelId(undefined);setQuery(null);setError('');},[commerce.search]);
  function close(restore=false){
   setStep(null);
@@ -42,7 +42,7 @@ export function DesktopSearchBar({commerce,onSearch}:{commerce:Commerce;onSearch
   return()=>{observer.disconnect();document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);window.removeEventListener('resize',update);window.removeEventListener('scroll',update,true);};
  },[step]);
  function select(city:string,hotel?:string){setDraft(s=>({...s,city}));setHotelId(hotel);setQuery(null);open('dates');}
- function clearDestination(){setQuery(null);setDraft(s=>({...s,city:''}));setHotelId(undefined);}
+ function clearDestination(){setQuery(null);setDraft(s=>({...s,city:inResults?anyCity:''}));setHotelId(undefined);}
  function submit(){
   let value=draft,selected=hotelId;
   if(query!==null){
@@ -56,8 +56,8 @@ export function DesktopSearchBar({commerce,onSearch}:{commerce:Commerce;onSearch
  }
  const destinationPlaceholder=novemberEditorialText('Т-0938','город или название отеля','Город или название места');
  const destinationLabel=entryEditorialText('ДОП-018','Куда','Город или направление');
- const destinationValue=query??(selectedHotel?.name||draft.city);
  const choosingDestination=step==='city';
+ const destinationValue=query??selectedHotel?.name??(inResults&&choosingDestination&&draft.city===anyCity?'':draft.city);
  const fields=[
   {key:'dates' as const,label:'Даты',value:draft.checkIn&&draft.checkOut?compactDates(draft):draft.checkIn?'Выберите дату выезда':'Указать даты',icon:'calendar'},
   {key:'guests' as const,label:'Гости',value:guestCountLabel(draft),icon:'guests'}];
@@ -88,7 +88,7 @@ export function DesktopSearchBar({commerce,onSearch}:{commerce:Commerce;onSearch
        }
        if(e.key==='Enter'&&choosingDestination){
         e.preventDefault();
-        const match=suggestions[0];
+        const match=searchQuery&&suggestions[0];
         if(match)select(match.city,match.hotelId);
         else if(searchQuery)setError('Ничего не найдено. Попробуйте другое название.');
         else if(destinationValue.trim())open('dates');
@@ -106,10 +106,10 @@ export function DesktopSearchBar({commerce,onSearch}:{commerce:Commerce;onSearch
   <Button onClick={submit}><Icon name="nav-search" size={20} inheritColor/>Найти</Button>
   {step&&<div className={'desktop-search-popover desktop-search-popover-'+step} id={id} ref={panel} role="dialog" aria-label={titles[step]} tabIndex={-1} style={{maxHeight,...(step==='guests'?{right:guestRight}: {})}}>
    {step==='city'&&<>
-    <p className="desktop-destination-label">{searchQuery?'Города и отели':'Популярные направления'}</p>
-    <div className="desktop-destination-list">{searchQuery?suggestions.map(s=><button type="button" key={s.id} onClick={()=>select(s.city,s.hotelId)}>
+    <p className="desktop-destination-label">{searchQuery||inResults?'Города и отели':'Популярные направления'}</p>
+    <div className="desktop-destination-list">{searchQuery||inResults?suggestions.map(s=><button type="button" key={s.id} onClick={()=>select(s.city,s.hotelId)}>
       <span className="icon-tile"><Icon outline name={s.hotelId?'room':'pin'} size={22}/></span>
-      <span><strong><DestinationSuggestionTitle title={s.title} hotelId={s.hotelId}/></strong><small>{s.subtitle}</small></span>
+      <span><strong><DestinationSuggestionTitle title={s.title} hotelId={s.hotelId}/></strong>{s.subtitle&&<small>{s.subtitle}</small>}</span>
      </button>):popularCities.map(city=><button type="button" key={city} onClick={()=>select(city)}><span className="icon-tile"><Icon outline name="pin" size={22}/></span><strong>{city}</strong></button>)}</div>
     {searchQuery&&!suggestions.length&&<p>Ничего не нашли. Попробуйте другое название.</p>}</>}
    {step==='dates'&&<Calendar value={draft} visibleMonths={2} onChange={value=>{setDraft(value);setError('');if(value.checkOut){const dateError=validDateRange({...value,adults:1,childrenAges:[]});if(dateError)setError(dateError);else open('guests');}}}/>}

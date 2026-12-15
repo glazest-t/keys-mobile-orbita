@@ -1,9 +1,16 @@
-/* k3 «Выдача · изменить даты и гостей», scoped to the results editor. */
+/* Search results and the date/guest editor for an already selected hotel. */
 .results-query-flow{position:absolute;inset:0;background:var(--k-surface-app,var(--theme-card,#f6f9ff))}
 .results-query-header{height:60px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;background:var(--k-surface-app,var(--theme-card,#f6f9ff))}
 .keys-app .results-query-header h1{font:500 14px/20px Onest;color:var(--theme-secondary,#5a6072);letter-spacing:0;margin:0}
 .results-query-header .header-spacer{width:44px}
 .results-query-content.when-content{gap:10px;padding:4px 16px calc(var(--flow-footer-height) + var(--mobile-safe-area-height,34px) + 24px)}
+.results-destination{position:relative;z-index:3;min-width:0}
+.results-destination .search-journey-input{background:var(--theme-card,#fff);border-radius:16px;padding:0 12px 0 16px;color:var(--theme-link,#2f5bff)}
+.results-destination .search-journey-input:focus-within{border-color:var(--theme-link,#2f5bff)}
+.results-destination input::placeholder{color:var(--theme-secondary,#5a6072);opacity:1}
+.results-destination .search-journey-destinations{position:absolute;inset:calc(100% + 6px) 0 auto;max-height:min(298px,38dvh);overflow-y:auto;overscroll-behavior:contain;gap:2px;background:var(--theme-card,#fff);border:1px solid var(--theme-border,#e4e7ef);border-radius:18px;padding:8px 14px;box-shadow:0 8px 24px #10132017}
+.results-destination .search-journey-destinations>button{flex:none;min-height:44px;padding:2px 0}
+.results-destination .field-error{margin:6px 4px 0}
 .results-query-content .date-calendar{padding:14px 12px;gap:8px}
 .results-query-content .calendar-heading strong{font:500 16px/22px Onest;text-transform:capitalize}
 .results-query-content .calendar-grid{row-gap:2px}

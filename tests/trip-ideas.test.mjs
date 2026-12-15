@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {tripIdeasFor,tripIdeaPrice,tripIdeaCollectionKey,tripIdeaSearch} from '../app/src/booking/tripIdeas.ts';
-import {collectionSearch,rememberSearch} from '../app/src/booking/search.ts';
+import {anyCity,collectionSearch,destinationSuggestions,rememberSearch} from '../app/src/booking/search.ts';
 import {catalog,initialCommerce,quoteDraft,startDraft} from '../app/src/booking/model.ts';
 import {clearFilters,discoveryOffers} from '../app/src/booking/offers.ts';
 
@@ -34,6 +34,26 @@ test('The road-trip offer uses today and two following days in the Moscow time z
  const moment=new Date('2026-12-30T22:30:00Z');
  const {checkIn,checkOut}=tripIdeaSearch(road(moment),moment);
  assert.deepEqual({checkIn,checkOut},{checkIn:'2026-12-31',checkOut:'2027-01-01'});
+});
+
+test('Editing the destination keeps the collection, dates and party together',()=>{
+ const state=initialCommerce();
+ for(const idea of tripIdeasFor()){
+  const collection=tripIdeaCollectionKey(idea.id);
+  const search=collectionSearch(state.search,collection);
+  const results=rememberSearch({...state,collection},search);
+  const options=destinationSuggestions('',results,true);
+  assert.equal(options[0].city,anyCity);
+  assert.deepEqual(options.filter(option=>option.hotelId).map(option=>option.title).sort(),idea.rates.map(rate=>rate.name).sort());
+  const hotel=options.find(option=>option.hotelId);
+  const city=destinationSuggestions(hotel.city,results,true).find(option=>!option.hotelId);
+  const narrowed=rememberSearch(results,{...search,city:city.city});
+  assert.equal(narrowed.collection,collection);
+  assert.deepEqual(narrowed.search,{...search,city:hotel.city});
+  assert.ok(discoveryOffers(narrowed,null).some(({h})=>h.id===hotel.hotelId));
+  assert.ok(destinationSuggestions(hotel.title,narrowed,true).some(option=>option.hotelId===hotel.hotelId));
+  assert.equal(rememberSearch(narrowed,{...search,city:anyCity}).collection,collection);
+ }
 });
 
 test('Every idea opens normal results scoped to its exact hotels and prices',()=>{
