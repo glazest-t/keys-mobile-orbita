@@ -15,9 +15,7 @@ import {isDesktop} from '../desktop/surface';
 import {BookingPaymentStatus} from './BookingPaymentStatus';
 import {isPartiallyPaid} from './bookingBalance';
 import {BookingHotelContacts} from './BookingHotelContacts';
-import {mealLabel,mealIncludesBreakfast} from './searchFacets';
 import {ServiceStatus} from './ServiceStatus';
-import {isBookingBreakfast} from './bookingAddOns';
 import {formatTripDay,tripFacts} from './trip';
 import {serviceTitle} from './serviceSettlement';
 import {requestStatus} from './serviceRequests';
@@ -27,7 +25,7 @@ import {BottomSheet,FlowStack,MobileScroll,useFlow,type FlowScreen} from '../mob
 import {StatusBadge,Button,Icon,Row} from '../ui';
 import {catalog,dateLabel,guestLabel,nights,formatMoney,hotelPhoto,cancellationDeadline,cancellationLabel,cancelBooking,type Booking,type Commerce} from './model';
 import {bookingGuests,wishSummary} from './bookingParty';
-import {rateMealLabel,rateTitle} from './roomOffers';
+import {bookingMealLabel,rateTitle} from './roomOffers';
 import {guestCountLabel} from './search';
 import {CancellationPanel} from './Catalog';
 import {amendmentInput,commitAmendment,previewAmendment,type AmendmentInput,type AmendmentPreview} from './amendment';
@@ -52,6 +50,7 @@ function RecordDocumentsLink({pending,title,onOpen}:{pending:boolean;title:strin
 function RecordDetails({active=true}:{active?:boolean}){
  const ctx=useRecord(),flow=useFlow(),b=ctx.booking,d=b.draft,room=catalog.rooms.find(r=>r.id===d.roomId)!,rate=catalog.rates.find(r=>r.id===d.rateId)!,cancelled=b.operation.status==='cancelled',pending=awaitingPayment(b);
  const fresh=!!ctx.confirmation&&b.operation.status==='confirmed';
+ const meals=bookingMealLabel(rate,d.services);
  const confirmationTools=<BookingConfirmationTools mode="calendar" booking={b} commerce={ctx.commerce} setCommerce={ctx.setCommerce}/>;
  const guests=bookingGuests(d).filter(g=>g.name&&g.surname),wishes=wishSummary(d),canChange=!b.stay&&b.operation.status==='confirmed'&&Date.now()<Date.parse(d.search.checkIn+'T15:00:00+03:00');
  if(!isDesktop)return <TripDetails booking={b} commerce={ctx.commerce} setCommerce={ctx.setCommerce} failNext={ctx.failNext} onPaymentAttempt={ctx.onPaymentAttempt} initialPaymentOpen={ctx.initialPaymentOpen}
@@ -64,7 +63,7 @@ function RecordDetails({active=true}:{active?:boolean}){
  <Section title="Проживание"><InfoRow label="Заезд">{formatTripDay(d.search.checkIn)} · с {tripFacts(b).checkInTime}</InfoRow><InfoRow label="Выезд">{formatTripDay(d.search.checkOut)} · до {tripFacts(b).checkOutTime}</InfoRow><InfoRow label="Срок">{stayLength(d.search)} · {d.search.checkIn.slice(0,4)} год</InfoRow></Section>
  <Section title="Номер и гости"><InfoRow label="Номер">{room.title}</InfoRow>{b.stay&&<InfoRow label="Размещение">{b.stay.roomNumber} · {b.stay.floor} этаж</InfoRow>}<InfoRow label="Гости">{partyLabel(d.search)}</InfoRow><InfoRow label="На имя">{d.contact.name} {d.contact.surname}</InfoRow>{guests.map((g,i)=><InfoRow key={i} label={`Гость ${i+2}`}>{g.name} {g.surname}</InfoRow>)}</Section>
  <div className="record-details-column">
- <Section title={'Тариф «'+rateTitle(rate)+'»'}><InfoRow label="Питание" positive={mealIncludesBreakfast(rate.mealPlan)||d.services.some(isBookingBreakfast)}>{travelPlanRate(rate.id)?rateMealLabel(rate):mealIncludesBreakfast(rate.mealPlan)?mealLabel(rate.mealPlan):d.services.some(isBookingBreakfast)?'Добавлен':'Не включён'}</InfoRow><InfoRow label="Wi-Fi" positive>Включён</InfoRow><CancellationTerms booking={b}/>{travelPlanRate(rate.id)&&<BookingInclusions draft={d}/>}</Section>
+ <Section title={'Тариф «'+rateTitle(rate)+'»'}><InfoRow label="Питание" positive={!!meals}>{meals||'Не включён'}</InfoRow><InfoRow label="Wi-Fi" positive>Включён</InfoRow><CancellationTerms booking={b}/>{travelPlanRate(rate.id)&&<BookingInclusions draft={d}/>}</Section>
  {!pending&&<section className="record-section record-confirmation-documents"><h2>Документы поездки</h2><div className="record-card"><RecordDocumentsLink pending={pending} title="Подтверждение брони" onOpen={()=>flow.push(recordScreen(false,true))}/></div></section>}
  </div>
 

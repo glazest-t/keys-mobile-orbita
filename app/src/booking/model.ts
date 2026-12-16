@@ -67,6 +67,8 @@ export function available(state:Commerce,roomId:string,s:Search,today?:string){
  if(!travelPlanFitsRoom(roomId,s.adults,s.childrenAges.length))return false;
  // Snapshot offers extend the demo catalogue from the date the source was captured.
  if(slot.availableFrom&&s.checkIn<slot.availableFrom)return false;
+ const soldOut=state.demoTripSession?.soldOutNight;
+ if(soldOut?.roomId===roomId&&s.checkIn<=soldOut.date&&soldOut.date<s.checkOut)return false;
  // Availability is a local demo allotment; each confirmed overlapping booking occupies a room.
  const used=state.bookings.filter(b=>b.operation.status==='confirmed'&&b.stay?.status!=='checked_out'&&b.draft.roomId===roomId&&b.draft.search.checkIn<s.checkOut&&b.draft.search.checkOut>s.checkIn).length;
  return slot.remaining>used;

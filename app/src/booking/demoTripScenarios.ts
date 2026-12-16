@@ -17,7 +17,7 @@ export const tripScenarios=[
  {id:'completed',label:'После выезда',hint:'Завершённая поездка и отзыв'},
 ] as const;
 export type TripScenario=typeof tripScenarios[number]['id'];
-export type DemoTripSession={owner:string;original:Commerce};
+export type DemoTripSession={owner:string;original:Commerce;soldOutNight?:{roomId:string;date:string}};
 /** A separate, replaceable fixture; original bookings and balances are restored verbatim. */
 export function activateTripScenario(s:Commerce,owner:string,scenario:TripScenario,id:string,now=Date.now(),dates:Pick<Search,'checkIn'|'checkOut'>=demoStayDates):Commerce{
  if(!owner||!id||!tripScenarios.some(v=>v.id===scenario))throw Error('Выберите сценарий поездки');
@@ -42,7 +42,13 @@ export function activateTripScenario(s:Commerce,owner:string,scenario:TripScenar
   if(scenario==='completed')next=confirmCheckout(next,owner,id,id+'-checkout',now);
   next={...next,draft:null};
  }
- return {...next,demoTripSession:{owner,original}};
+ const session:DemoTripSession={owner,original};
+ if(scenario==='upcoming'){
+  // Extending by one night is possible. The following night is sold out for this room.
+  const {roomId,search}=next.bookings[0].draft;
+  session.soldOutNight={roomId,date:new Date(Date.parse(search.checkOut)+86_400_000).toISOString().slice(0,10)};
+ }
+ return {...next,demoTripSession:session};
 }
 export function restoreTripData(s:Commerce):Commerce{return s.demoTripSession?.original||s;}
 export function activeTripScenario(s:Commerce,owner:string,now=Date.now()):TripScenario|null{

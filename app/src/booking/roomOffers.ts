@@ -8,7 +8,7 @@ import {trimGuests} from './bookingParty.ts';
 import {available,cancellationDeadline,quoteDraft,type Commerce,type Draft,type Search} from './model.ts';
 import {catalogRoomsByHotel,catalogRatesByRoom,catalogRateById,catalogIncludedServices,prioritizeFamilyPlan,travelPlanRate,travelPlanForRoom,travelPlanServiceText,travelPlanBreakfast,type CatalogRate} from './travelPlanCatalog.ts';
 import {amenityIcon} from './amenityIcons.ts';
-import {bookingServiceIncludedInRate} from './bookingAddOns.ts';
+import {bookingAddOnDetails,bookingServiceIncludedInRate} from './bookingAddOns.ts';
 import {calculatePayment,type Quote} from '../../../prototype/domain/payment.mjs';
 import {programWallets} from '../rewards/loyalty.ts';
 
@@ -28,6 +28,14 @@ export function rateMealLabel(rate:CatalogRate){
  if(breakfast)return breakfast.title+(breakfast.allowance?.frequency==='per_stay'?' · 1 раз за проживание':'');
  if(travelPlanRate(rate.id)?.includedServiceIds.includes('dinner-two'))return 'Ужин для двоих · 1 раз за проживание';
  return mealLabel(rate.mealPlan);
+}
+export function bookingMealLabel(rate:CatalogRate,services:string[]){
+ const meals=services.filter(id=>!bookingServiceIncludedInRate(id,rate.id)).map(id=>bookingAddOnDetails(id)?.kind);
+ const breakfast=meals.includes('breakfast'),dinner=meals.includes('dinner');
+ const included=rate.mealPlan!=='none'||travelPlanRate(rate.id)?.includedServiceIds.includes('dinner-two');
+ if(!breakfast&&!dinner)return included?rateMealLabel(rate):undefined;
+ const added=breakfast&&dinner?'Добавлены завтрак и ужин':breakfast?'Добавлен завтрак':'Добавлен ужин';
+ return included?rateMealLabel(rate)+' · '+added:added;
 }
 export function includedRoomServices(roomId:string){
  const services=[{icon:'cleaning',title:'Уборка номера'}];

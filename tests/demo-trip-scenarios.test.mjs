@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCommerce,ensureAccount,decodeCommerce,cancellationPreview,nights} from '../app/src/booking/model.ts';
 import {activateTripScenario,restoreTripData,activeTripScenario,tripScenarios} from '../app/src/booking/demoTripScenarios.ts';
-import {amendmentInput,previewAmendment} from '../app/src/booking/amendment.ts';
+import {amendmentAddOns,amendmentServiceOptions,amendmentInput,AmendmentRoomUnavailableError,previewAmendment} from '../app/src/booking/amendment.ts';
 import {historyTrips} from '../app/src/profile/history.ts';
 import {keyAccess} from '../app/src/booking/stay.ts';
 import {checkoutDay,stayBill} from '../app/src/booking/stayBill.ts';
@@ -20,6 +20,31 @@ test('Все сценарии независимы и дают согласов�
   if(id==='departure')assert.equal(checkoutDay(b,now),true);
   if(id==='completed'){assert.equal(b.stay.status,'checked_out');assert.equal(stayBill(b).due,0);assert.equal(b.review,undefined);}
  }
+});
+test('До заезда недоступные услуги видны с причиной, но их нельзя добавить в расчёт',()=>{
+ const state=activateTripScenario(initialCommerce(),owner,'upcoming','demo-services',now);
+ const b=state.bookings[0],input=amendmentInput(b),at=new Date(now).toISOString();
+ const {locked}=amendmentServiceOptions(b);
+ assert.deepEqual(locked.map(item=>item.id).sort(),['sea-dinner','sea-transfer']);
+ for(const {id} of locked){
+  assert.ok(!amendmentAddOns(b).some(item=>item.id===id));
+  assert.throws(()=>previewAmendment(state,owner,b.id,{...input,services:['sea-spa',id]},at),/Услуга недоступна/);
+ }
+ const preview=previewAmendment(state,owner,b.id,{...input,services:['sea-spa']},at);
+ assert.equal(preview.extraPaid,480000);
+ assert.deepEqual(b.draft.services,[]);
+});
+test('Занятая ночь мешает продлить бронь, но в этот день можно выехать',()=>{
+ const state=activateTripScenario(initialCommerce(),owner,'upcoming','demo-dates',now);
+ const booking=state.bookings[0],input=amendmentInput(booking),at=new Date(now).toISOString();
+ const preview=(checkIn,checkOut)=>previewAmendment(state,owner,booking.id,{...input,search:{...input.search,checkIn,checkOut}},at);
+ const before=structuredClone(state);
+ assert.doesNotThrow(()=>preview('2026-11-13','2026-11-16'));
+ assert.throws(()=>preview('2026-11-13','2026-11-17'),AmendmentRoomUnavailableError);
+ assert.throws(()=>preview('2026-11-16','2026-11-17'),AmendmentRoomUnavailableError);
+ assert.doesNotThrow(()=>preview('2026-11-17','2026-11-18'));
+ assert.throws(()=>preview('2026-11-13','2026-12-15'),/30 ночей/);
+ assert.deepEqual(state,before);
 });
 test('Предстоящую демобронь можно изменить и отменить после исходной даты заезда',()=>{
  const later='2026-12-03T19:00:00Z';

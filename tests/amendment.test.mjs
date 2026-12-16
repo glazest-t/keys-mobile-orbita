@@ -1,9 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog,initialCommerce,ensureAccount,startDraft,quoteDraft,commitBooking,cancelBooking,decodeCommerce} from '../app/src/booking/model.ts';
-import {previewAmendment,commitAmendment} from '../app/src/booking/amendment.ts';
+import {bookingMealLabel} from '../app/src/booking/roomOffers.ts';
+import {tripFacts} from '../app/src/booking/trip.ts';
+import {stayBill} from '../app/src/booking/stayBill.ts';
+import {settleTimeServiceAtHotel} from '../app/src/booking/serviceSettlement.ts';
+import {amendmentInput,amendmentAddOns,amendmentServiceOptions,previewAmendment,commitAmendment} from '../app/src/booking/amendment.ts';
 const owner='+79001234567',now='2026-10-22T12:00:00Z';
-function fixture(method='online',points=true,services=[]){let s=ensureAccount(initialCommerce(),owner);s.search={...s.search,checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2};s=startDraft(s,'orbit-sea','amend-test');s.draft={...s.draft,contact:{name:'Анна',surname:'Примерова',phone:owner,email:'anna@example.test'},method,usePoints:points,services,additionalGuest:{name:'Иван',surname:'Примеров'},stayWishes:{options:['Тихий номер'],note:'Подальше от лифта'}};return commitBooking(s,owner,quoteDraft(s,owner),'success',now);}
+function fixture(method='online',points=true,services=[],hotelId='orbit-sea'){let s=ensureAccount(initialCommerce(),owner);s.search={...s.search,checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2};s=startDraft(s,hotelId,'amend-test');s.draft={...s.draft,contact:{name:'Анна',surname:'Примерова',phone:owner,email:'anna@example.test'},method,usePoints:points,services,additionalGuest:{name:'Иван',surname:'Примеров'},stayWishes:{options:['Тихий номер'],note:'Подальше от лифта'}};return commitBooking(s,owner,quoteDraft(s,owner),'success',now);}
 const input=(s,patch={})=>({search:{...s.bookings[0].draft.search,...patch},services:[...s.bookings[0].draft.services]});
 test('Продление: предварительный расчёт не меняет бронь; отказ атомарен; повтор списывает только разницу один раз',()=>{
  const s=fixture(),before=structuredClone(s),p=previewAmendment(s,owner,'amend-test',input(s,{checkOut:'2026-11-16'}),now);
@@ -80,4 +84,125 @@ test('Подтверждение защищено от устаревшей ве
  assert.throws(()=>commitAmendment(s,owner,p,'atomic','failure',now),/Исходная бронь/);assert.deepEqual(s,before);
  const revised={...s,bookings:s.bookings.map(b=>({...b,revision:2}))};assert.throws(()=>commitAmendment(revised,owner,p,'stale','success',now),/уже изменилась/);
  const next=commitAmendment(s,owner,p,'atomic','success',now);assert.equal(next.bookings[0].draft.contact.name,'Мария');assert.equal(next.bookings[0].draft.search.checkOut,'2026-11-16');assert.equal(commitAmendment(next,owner,p,'atomic','success',now),next);
+});
+test('Услуги добавляются вместе только после подтверждения, без повторного списания и потери скидок',()=>{
+ const s=fixture('online',true,['sea-transfer']),b=s.bookings[0],before=structuredClone(s);
+ const i=input(s);
+ i.services.push('sea-breakfast','sea-spa','sea-breakfast');
+ const p=previewAmendment(s,owner,b.id,i,now);
+ assert.deepEqual(p.input.services,['sea-transfer','sea-breakfast','sea-spa']);
+ assert.equal(p.extraPaid,2*2*150000+480000);
+ assert.equal(p.quote.lodgingMinor,b.quote.lodgingMinor);
+ assert.deepEqual(p.quote.applied,b.quote.applied);
+ assert.deepEqual(p.quote.discountSteps,b.quote.discountSteps);
+ assert.throws(()=>commitAmendment(s,owner,p,'extras','failure',now),/Доплата не прошла/);
+ assert.deepEqual(s,before);
+ const changed=commitAmendment(s,owner,p,'extras','success',now);
+ const saved=decodeCommerce(JSON.stringify(changed)).bookings[0];
+ assert.deepEqual(saved.draft.services,p.input.services);
+ assert.equal(saved.operation.paidCashMinor,b.operation.paidCashMinor+p.extraPaid);
+ assert.deepEqual(amendmentAddOns(saved).map(item=>item.id),['sea-dinner']);
+ assert.equal(bookingMealLabel(catalog.rates.find(r=>r.id===saved.draft.rateId),saved.draft.services),'Добавлен завтрак');
+ assert.equal(commitAmendment(changed,owner,p,'extras','success',now),changed);
+});
+test('Для каждого объекта видны причины недоступности услуг даже после заказа всех дополнений',()=>{
+ for(const hotel of catalog.hotels){
+  const rate=catalog.rates.find(r=>r.hotelId===hotel.id);
+  assert.ok(rate,hotel.id);
+  const draft={hotelId:hotel.id,rateId:rate.id,services:[],search:{adults:2,childrenAges:[]}};
+  const {available,locked}=amendmentServiceOptions({draft});
+  assert.equal(locked.length,2,hotel.id);
+  assert.ok(locked.every(item=>item.unavailableReason.trim()&&!available.some(s=>s.id===item.id)),hotel.id);
+  draft.services=catalog.services.filter(s=>s.hotelId===hotel.id).map(s=>s.id);
+  const allBooked=amendmentServiceOptions({draft});
+  assert.equal(allBooked.available.length,0);
+  assert.equal(allBooked.locked.length,2);
+  assert.ok(allBooked.locked.every(item=>!draft.services.includes(item.id)),hotel.id);
+ }
+});
+test('В обычной брони на двоих можно добавить ужин, а закрытые услуги не попадают в расчёт',()=>{
+ const s=fixture(),b=s.bookings[0],{available,locked}=amendmentServiceOptions(b);
+ assert.ok(available.some(item=>item.id==='sea-dinner'));
+ assert.ok(locked.some(item=>item.id==='sea-transfer'));
+ for(const {id} of locked){
+  assert.throws(()=>previewAmendment(s,owner,b.id,{...input(s),services:[id]},now),/Услуга недоступна/);
+ }
+});
+test('В изменении брони доступны услуги выбранного объекта, в том числе с оплатой при заезде',()=>{
+ const s=fixture('at_hotel',false,[],'pine-sochi'),b=s.bookings[0];
+ const service=amendmentAddOns(b).find(item=>item.id==='add-on-pine-sochi-guide');
+ const p=previewAmendment(s,owner,b.id,{...input(s),services:[service.id]},now);
+ assert.equal(p.extraPaid,0);
+ assert.equal(p.dueAtHotel,b.operation.dueAtHotelMinor+service.unitPriceMinor);
+ assert.throws(()=>previewAmendment(s,owner,b.id,{...input(s),services:['sea-spa']},now),/Услуга недоступна/);
+});
+test('Нельзя удалить оплаченную услугу или добавить завтрак поверх тарифа и отдельного заказа',()=>{
+ const s=fixture('online',false,['sea-transfer']),b=s.bookings[0];
+ const rateId='sea-standard-breakfast',i={...input(s),services:['sea-transfer','sea-breakfast']};
+ assert.ok(!amendmentAddOns(b,rateId).some(item=>item.id==='sea-breakfast'));
+ assert.throws(()=>previewAmendment(s,owner,b.id,{...i,rateId},now),/Услуга недоступна/);
+ assert.throws(()=>previewAmendment(s,owner,b.id,{...i,services:[]},now),/услуги/i);
+ b.serviceRequests=[{kind:'breakfast',mode:'buffet',date:'2026-11-14',status:'confirmed',settlement:'at_hotel'}];
+ assert.throws(()=>previewAmendment(s,owner,b.id,i,now),/Услуга недоступна/);
+ b.serviceRequests[0].status='cancelled';
+ assert.doesNotThrow(()=>previewAmendment(s,owner,b.id,i,now));
+});
+function previewTimes(s,arrival,departure,extra={}){
+ const b=s.bookings[0];
+ return previewAmendment(s,owner,b.id,{...amendmentInput(b),stayTimes:{arrival,departure},...extra},now);
+}
+test('Бесплатные часы сохраняются вместе с датами и не меняют оплату или список услуг',()=>{
+ const s=fixture('online',true,['sea-breakfast']),b=s.bookings[0];
+ const p=previewTimes(s,'17:00','11:00',{search:{...b.draft.search,checkIn:'2026-11-14',checkOut:'2026-11-16'}});
+ assert.equal(p.extraPaid,0);assert.equal(p.totalMinor,b.quote.orderTotalMinor);
+ const changed=commitAmendment(s,owner,p,'time-free','success',now);
+ const saved=decodeCommerce(JSON.stringify(changed)).bookings[0];
+ assert.equal(saved.draft.search.checkIn,'2026-11-14');
+ assert.equal(tripFacts(saved).checkInTime,'17:00');
+ assert.equal(tripFacts(saved).checkOutTime,'11:00');
+ assert.deepEqual(saved.draft.services,['sea-breakfast']);
+ assert.equal(stayBill(saved).due,0);
+});
+test('Ранний заезд и поздний выезд оплачиваются на месте, остальные услуги сохраняются одной операцией',()=>{
+ const s=fixture(),original=structuredClone(s);
+ const p=previewTimes(s,'10:00','18:00',{services:['sea-spa']});
+ assert.equal(p.extraPaid,480000);
+ assert.equal(p.totalMinor,p.previousTotalMinor+480000+250000+600000);
+ assert.throws(()=>commitAmendment(s,owner,p,'combined','failure',now),/Доплата не прошла/);
+ assert.deepEqual(s,original);
+ const amended=commitAmendment(s,owner,p,'combined','success',now);
+ assert.equal(commitAmendment(amended,owner,p,'combined','success',now),amended);
+ const b=amended.bookings[0];
+ assert.equal(tripFacts(b).checkInTime,'10:00');assert.equal(tripFacts(b).checkOutTime,'18:00');
+ assert.equal(stayBill(b).due,850000);assert.equal(stayBill(b).total,p.totalMinor);
+ assert.deepEqual(b.draft.services,['sea-spa']);
+ assert.deepEqual(amendmentInput(b).stayTimes,{arrival:'10:00',departure:'18:00'});
+ const second=previewTimes(amended,'09:00','12:00');
+ assert.equal(second.previousTotalMinor,p.totalMinor);assert.equal(second.totalMinor,p.totalMinor-600000);
+ const moved=commitAmendment(amended,owner,second,'move','success',now).bookings[0];
+ assert.equal(stayBill(moved).due,250000);assert.equal(stayBill(moved).charges.length,1);
+ assert.equal(tripFacts(moved).checkInTime,'09:00');assert.equal(tripFacts(moved).checkOutTime,'12:00');
+});
+test('Нельзя выбрать недоступный час или перезаписать оплаченный в отеле заказ',()=>{
+ const s=fixture();
+ assert.throws(()=>previewTimes(s,'03:00','12:00'),/время заезда/);
+ assert.throws(()=>previewTimes(s,'15:00','17:00'),/время выезда/);
+ const early=previewTimes(s,'09:00','12:00');
+ const next=commitAmendment(s,owner,early,'early-order','success',now);
+ const paid=settleTimeServiceAtHotel(next,owner,'amend-test',next.bookings[0].serviceRequests[0].id);
+ assert.throws(()=>previewTimes(paid,'15:00','12:00'),/время заезда/);
+ s.bookings[0].timeServiceAvailability={arrival:false};
+ assert.throws(()=>commitAmendment(s,owner,early,'changed-options','success',now),/время заезда/);
+});
+test('Время из исходной брони редактируется без второго заказа, при возврате к стандартному есть перерасчёт',()=>{
+ const s=fixture('online',false,['sea-early','sea-late','sea-transfer']);
+ const p=previewTimes(s,'11:00','16:00');
+ assert.equal(p.extraPaid,0);assert.equal(p.timeOrders.length,0);
+ const moved=commitAmendment(s,owner,p,'new-hours','success',now);
+ assert.equal(tripFacts(moved.bookings[0]).checkOutTime,'16:00');
+ const restored=previewTimes(moved,'15:00','12:00');
+ assert.equal(restored.refund,550000);
+ const saved=commitAmendment(moved,owner,restored,'restore-hours','success',now).bookings[0];
+ assert.deepEqual(saved.draft.services,['sea-transfer']);
+ assert.equal(tripFacts(saved).checkInTime,'15:00');assert.equal(tripFacts(saved).checkOutTime,'12:00');
 });
