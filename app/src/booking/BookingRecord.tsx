@@ -23,7 +23,7 @@ import {TripDocuments,TripDocumentsFooter,DocumentMailSheet} from './TripDocumen
 import {createContext,useContext,useEffect,useRef,useState,type Dispatch,type SetStateAction,type ReactNode} from 'react';
 import {BottomSheet,FlowStack,MobileScroll,useFlow,type FlowScreen} from '../mobile';
 import {StatusBadge,Button,Icon,Row} from '../ui';
-import {catalog,dateLabel,guestLabel,nights,formatMoney,hotelPhoto,cancellationDeadline,cancellationLabel,cancelBooking,type Booking,type Commerce} from './model';
+import {catalog,dateLabel,guestLabel,nights,hotelPhoto,cancellationDeadline,cancellationLabel,cancelBooking,type Booking,type Commerce} from './model';
 import {bookingGuests,wishSummary} from './bookingParty';
 import {bookingMealLabel,rateTitle} from './roomOffers';
 import {guestCountLabel} from './search';
@@ -68,7 +68,6 @@ function RecordDetails({active=true}:{active?:boolean}){
  </div>
 
  {wishes&&<Section title="Пожелания к проживанию"><p className="record-wishes">{wishes}</p><small className="record-muted">Отель учтёт пожелания при наличии возможности.</small></Section>}
- {!!b.changes?.length&&<Section title="Изменения брони">{b.changes.map(c=><div className="record-change" key={c.id}><span>{new Date(c.at).toLocaleDateString('ru-RU')}</span><small>{c.paidMinor?`Доплачено ${formatMoney(c.paidMinor)}`:c.refundMinor?`Возврат ${formatMoney(c.refundMinor)}`:'Изменения сохранены'}{c.returnedHotelPoints+c.returnedKeysPoints>0?` · возвращено ${c.returnedHotelPoints+c.returnedKeysPoints} баллов`:''}</small></div>)}</Section>}
  </div><aside className="record-payment-column" aria-label="Оплата бронирования"><BookingPaymentSummary booking={b} commerce={ctx.commerce} setCommerce={ctx.setCommerce} failNext={ctx.failNext} onPaymentAttempt={ctx.onPaymentAttempt} initialPaymentOpen={ctx.initialPaymentOpen}/></aside></div>
  <div className="record-actions">{fresh?<><div className="booking-confirmation-actions"><Button onClick={ctx.onBack}>{editorialText("РШ-079", "К поездке", "Открыть поездку")}</Button>{confirmationTools}{canChange&&<Button variant="secondary" onClick={()=>ctx.sheet('cancel')}>{editorialText("РШ-077", "Отменить бронирование", "Отменить бронь")}</Button>}</div></>:<>{canChange&&<><DialogActions><Button variant="secondary" onClick={()=>{ctx.startEdit();flow.push(recordScreen(true));}}><Icon name="edit" size={20} inheritColor/>Изменить бронь</Button><Button variant="ghost" className="record-cancel" onClick={()=>ctx.sheet('cancel')}>{editorialText("РШ-077", "Отменить бронирование", "Отменить бронь")}</Button></DialogActions></>}{cancelled&&<Button onClick={ctx.onSearch}>Найти другую поездку</Button>}</>}</div></>;
 }

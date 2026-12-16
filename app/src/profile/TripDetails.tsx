@@ -12,7 +12,7 @@ import {travelPlanRate} from '../booking/travelPlanCatalog';
 import {wishSummary} from '../booking/bookingParty';
 import {Button,Icon,Row} from '../ui';
 import {BookingHotelContacts} from '../booking/BookingHotelContacts';
-import {catalog,formatMoney,guestLabel,hotelPhoto,type Booking,type Commerce} from '../booking/model';
+import {catalog,guestLabel,hotelPhoto,type Booking,type Commerce} from '../booking/model';
 import {bookingMealLabel,rateMealLabel,rateTitle} from '../booking/roomOffers';
 import {tripFacts} from '../booking/trip';
 import {HistoryStatus} from './HistoryTimeline';
@@ -34,7 +34,6 @@ export function TripDetails({booking:b,commerce,setCommerce,onBooking,onRepeat,o
  const contacts=<section className="trip-detail-panel trip-detail-contacts"><h2>{editorialText("РШ-047", "Контакты отеля", "Контакты")}</h2><BookingHotelContacts hotelId={b.draft.hotelId}/></section>;
  const terms=!isDesktop&&<section className="trip-detail-panel trip-detail-terms"><h2>Условия проживания</h2><div className="trip-detail-money"><div><span>Питание</span><strong>{rate&&(bookingMealLabel(rate,b.draft.services)||rateMealLabel(rate))}</strong></div><div><span>Wi-Fi</span><strong>Включён</strong></div></div><CancellationTerms booking={b}/>{travelPlanRate(rate?.id)&&<BookingInclusions draft={b.draft}/>}</section>;
  const wishes=!isDesktop&&wishSummary(b.draft)&&<section className="trip-detail-panel trip-detail-wishes"><h2>Пожелания к проживанию</h2><p>{wishSummary(b.draft)}</p><p>{editorialText("РШ-053", "Отель учтёт пожелания при наличии возможности.", "Пожелания будут учтены по возможности")}</p></section>;
- const changes=!isDesktop&&!!b.changes?.length&&<section className="trip-detail-panel trip-detail-changes"><h2>Изменения брони</h2>{b.changes.map(c=><div key={c.id}><p>{new Date(c.at).toLocaleDateString('ru-RU')}</p><p>{c.paidMinor?`Доплачено ${formatMoney(c.paidMinor)}`:c.refundMinor?`Возврат ${formatMoney(c.refundMinor)}`:'Изменения сохранены'}{c.returnedHotelPoints+c.returnedKeysPoints>0?editorialText(c.paidMinor?"РШ-055":c.refundMinor?"РШ-057":"РШ-059", ` · возвращено ${c.returnedHotelPoints+c.returnedKeysPoints} баллов`, ` · Возвращено ${c.returnedHotelPoints+c.returnedKeysPoints} баллов`):''}</p></div>)}</section>;
  const review=completed&&!cancelled&&(onReview||b.review)&&<section className={`trip-detail-panel trip-detail-review${b.review?' trip-detail-review-saved':''}`}><div><h2>{editorialText("РШ-061", "Ваш отзыв", "Как всё прошло?")}</h2>{b.review?<p className="trip-detail-rating"><Icon name="review" size={18}/>{b.review.rating} из 5</p>:<p>{editorialText("РШ-063", "Поделитесь впечатлениями о проживании.", "Поделитесь впечатлениями о проживании")}</p>}</div>{onReview&&<Button variant="secondary" onClick={onReview}>{b.review?'Посмотреть отзыв':'Оценить проживание'}</Button>}</section>;
  const payment=<BookingPaymentSummary booking={b} commerce={commerce} setCommerce={setCommerce} failNext={failNext} onPaymentAttempt={onPaymentAttempt} initialPaymentOpen={initialPaymentOpen}>
     {!isDesktop&&b.operation.status==='confirmed'&&!completed&&<BookingReward quote={b.quote}/>}
@@ -45,6 +44,6 @@ export function TripDetails({booking:b,commerce,setCommerce,onBooking,onRepeat,o
  const pageBottomActions=bottomActions||(!isDesktop&&b.operation.status==='awaiting_payment'&&<PendingCancellationButton booking={b} commerce={commerce} setCommerce={setCommerce}/>);
  const pendingFooter=!isDesktop&&b.operation.status==='awaiting_payment'&&<PendingPaymentFooter booking={b} commerce={commerce} setCommerce={setCommerce} failNext={failNext} onPaymentAttempt={onPaymentAttempt} initialOpen={initialPaymentOpen}/>;
  // Mobile DOM order matches the visual reading and keyboard navigation order.
- if(!isDesktop)return <div className="desktop-trip-detail mobile-trip-detail">{overview}{contacts}{terms}{payment}{wishes}{changes}{review}{documents}{pageBottomActions&&<div className="trip-detail-bottom-actions">{pageBottomActions}</div>}{remove}{pendingFooter}{stickyActions&&<TripDetailsActions>{stickyActions}</TripDetailsActions>}</div>;
+ if(!isDesktop)return <div className="desktop-trip-detail mobile-trip-detail">{overview}{contacts}{terms}{payment}{wishes}{review}{documents}{pageBottomActions&&<div className="trip-detail-bottom-actions">{pageBottomActions}</div>}{remove}{pendingFooter}{stickyActions&&<TripDetailsActions>{stickyActions}</TripDetailsActions>}</div>;
  return <div className="desktop-trip-detail"><div className="trip-detail-main">{overview}{contacts}{review}</div><aside className="trip-detail-side" aria-label="Оплата и действия">{payment}{documents}{pageBottomActions&&<div className="record-actions">{pageBottomActions}</div>}{remove}</aside>{pendingFooter}</div>;
 }
