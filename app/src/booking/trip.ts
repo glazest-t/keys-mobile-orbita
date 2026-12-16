@@ -17,6 +17,7 @@ export function selectedTrip(state:Commerce,owner:string){
  const active=ownTrips(state,owner).filter(b=>(b.operation.status==='confirmed'||b.operation.status==='awaiting_payment')&&b.stay?.status!=='checked_out');
  const completed=ownTrips(state,owner).filter(b=>b.stay?.status==='checked_out');return active.find(b=>b.id===state.selectedBooking)||completed.find(b=>b.id===state.selectedBooking)||active[0]||completed.at(-1);
 }
+export const formatTripDay=(date:string)=>new Date(date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 export function formatTripCardDate(value:string,keepMonthPeriod=false){
  const label=new Date(value+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
  return keepMonthPeriod?label:label.replace(/\.$/,'');

@@ -18,7 +18,7 @@ import {BookingHotelContacts} from './BookingHotelContacts';
 import {mealLabel,mealIncludesBreakfast} from './searchFacets';
 import {ServiceStatus} from './ServiceStatus';
 import {isBookingBreakfast} from './bookingAddOns';
-import {tripFacts} from './trip';
+import {formatTripDay,tripFacts} from './trip';
 import {serviceTitle} from './serviceSettlement';
 import {requestStatus} from './serviceRequests';
 import {TripDocuments,TripDocumentsFooter,DocumentMailSheet} from './TripDocuments';
@@ -33,13 +33,12 @@ import {CancellationPanel} from './Catalog';
 import {amendmentInput,commitAmendment,previewAmendment,type AmendmentInput,type AmendmentPreview} from './amendment';
 import './record.css';
 
-type Props={initialPaymentOpen?:boolean;confirmation?:boolean;initialDocuments?:boolean;initialEdit?:boolean;booking:Booking;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;onBack:()=>void;onSearch:()=>void;failNext:boolean;onPaymentAttempt:()=>void};
+type Props={onToast:(message:string)=>void;initialPaymentOpen?:boolean;confirmation?:boolean;initialDocuments?:boolean;initialEdit?:boolean;booking:Booking;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;onBack:()=>void;onSearch:()=>void;failNext:boolean;onPaymentAttempt:()=>void};
 type Sheet='cancel'|'documents-email'|null;
 type RecordContext=Props&{form:AmendmentInput;setForm:Dispatch<SetStateAction<AmendmentInput>>;preview:AmendmentPreview|null;calculationError:string;error:string;busy:boolean;changed:boolean;sheet:(s:Sheet)=>void;startEdit:()=>void;save:()=>Promise<boolean>};
 const Context=createContext<RecordContext|null>(null);
 const useRecord=()=>useContext(Context)!;
 const inputFrom=amendmentInput;
-const shortDate=(date:string)=>new Date(date+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
 const stayLength=(search:Booking['draft']['search'])=>{const n=nights(search),form=new Intl.PluralRules('ru').select(n);return `${n} ${form==='one'?'ночь':form==='few'?'ночи':'ночей'}`;};
 const partyLabel=(search:Booking['draft']['search'])=>`${search.adults} ${search.adults===1?'взрослый':'взрослых'}${search.childrenAges.length?` · ${search.childrenAges.length} ${search.childrenAges.length===1?'ребёнок':search.childrenAges.length<5?'ребёнка':'детей'}`:''}`;
 function recordScreen(edit=false,documents=false):FlowScreen{const id=documents?'trip-documents-'+crypto.randomUUID():edit?'change-booking-'+crypto.randomUUID():'booking-details';return {id,headerHeight:0,footerHeight:documents?154:0,footer:documents?()=> <DocumentsFooter/>:undefined,render:()=> <RecordPage edit={edit} documents={documents} screenId={id}/>};}
@@ -62,7 +61,7 @@ function RecordDetails({active=true}:{active?:boolean}){
   resources={<RecordDocumentsLink pending={pending} title="Документы поездки" onOpen={()=>flow.push(recordScreen(false,true))}/>}/>;
  return <><div className="record-card record-number"><span><small>Номер брони</small><strong>№ {bookingNumber(b)}</strong></span>{pending?<AwaitingPaymentStatus/>:<StatusBadge tone={cancelled?'neutral':'success'} icon={cancelled?'close':'check'}>{cancelled?'Отменена':b.stay?.status==='checked_out'?'Завершена':b.stay?'Проживание':'Подтверждена'}</StatusBadge>}</div><HotelSummary booking={b}/>
  <div className="record-details-layout"><div className="record-information-column">
- <Section title="Проживание"><InfoRow label="Заезд">{shortDate(d.search.checkIn)} · с {tripFacts(b).checkInTime}</InfoRow><InfoRow label="Выезд">{shortDate(d.search.checkOut)} · до {tripFacts(b).checkOutTime}</InfoRow><InfoRow label="Срок">{stayLength(d.search)} · {d.search.checkIn.slice(0,4)} год</InfoRow></Section>
+ <Section title="Проживание"><InfoRow label="Заезд">{formatTripDay(d.search.checkIn)} · с {tripFacts(b).checkInTime}</InfoRow><InfoRow label="Выезд">{formatTripDay(d.search.checkOut)} · до {tripFacts(b).checkOutTime}</InfoRow><InfoRow label="Срок">{stayLength(d.search)} · {d.search.checkIn.slice(0,4)} год</InfoRow></Section>
  <Section title="Номер и гости"><InfoRow label="Номер">{room.title}</InfoRow>{b.stay&&<InfoRow label="Размещение">{b.stay.roomNumber} · {b.stay.floor} этаж</InfoRow>}<InfoRow label="Гости">{partyLabel(d.search)}</InfoRow><InfoRow label="На имя">{d.contact.name} {d.contact.surname}</InfoRow>{guests.map((g,i)=><InfoRow key={i} label={`Гость ${i+2}`}>{g.name} {g.surname}</InfoRow>)}</Section>
  <div className="record-details-column">
  <Section title={'Тариф «'+rateTitle(rate)+'»'}><InfoRow label="Питание" positive={mealIncludesBreakfast(rate.mealPlan)||d.services.some(isBookingBreakfast)}>{travelPlanRate(rate.id)?rateMealLabel(rate):mealIncludesBreakfast(rate.mealPlan)?mealLabel(rate.mealPlan):d.services.some(isBookingBreakfast)?'Добавлен':'Не включён'}</InfoRow><InfoRow label="Wi-Fi" positive>Включён</InfoRow><CancellationTerms booking={b}/>{travelPlanRate(rate.id)&&<BookingInclusions draft={d}/>}</Section>
@@ -86,5 +85,5 @@ export function BookingRecord(props:Props){
  const save=async()=>{if(lock.current||!preview||!changed)return false;lock.current=true;setBusy(true);setError('');const expected=preview,requestId=request.current;
   try{const fail=expected.extraPaid>0&&props.failNext;if(expected.extraPaid>0){props.onPaymentAttempt();await new Promise(resolve=>setTimeout(resolve,800));}if(!alive.current)return false;const current=latest.current;if(current.booking.id!==expected.bookingId||current.booking.owner!==props.booking.owner)throw Error(editorialText("РШ-084", "Откройте бронь заново", "Откройте бронь заново и проверьте изменения"));current.setCommerce(commitAmendment(current.commerce,props.booking.owner,expected,requestId,fail?'failure':'success'));return true;}catch(e){if(alive.current)setError((e as Error).message);return false;}finally{lock.current=false;if(alive.current)setBusy(false);}};
  const ctx={...props,form,setForm,preview,calculationError,error,busy,changed,sheet:setSheet,startEdit:()=>{setForm(inputFrom(props.booking));setError('');request.current=crypto.randomUUID();},save};
- return <Context.Provider value={ctx}><div className="record-flow"><FlowStack initial={recordScreen(!awaitingPayment(props.booking)&&props.initialEdit,!awaitingPayment(props.booking)&&props.initialDocuments)}/></div><DocumentMailSheet booking={props.booking} open={sheet==='documents-email'} onClose={()=>setSheet(null)}/><BottomSheet open={!!sheet&&sheet!=='documents-email'} onOpenChange={open=>{if(!open)setSheet(null);}} title={editorialText("РШ-085", "Отменить бронирование?", "Отменить бронь?")} snap={.75}><div className="sheet-body record-cancellation">{sheet==='cancel'?<CancellationPanel booking={props.booking} onClose={()=>setSheet(null)} onConfirm={()=>{props.setCommerce(cancelBooking(props.commerce,props.booking.owner,props.booking.id));setSheet(null);}}/>:null}</div></BottomSheet></Context.Provider>;
+ return <Context.Provider value={ctx}><div className="record-flow"><FlowStack initial={recordScreen(!awaitingPayment(props.booking)&&props.initialEdit,!awaitingPayment(props.booking)&&props.initialDocuments)}/></div><DocumentMailSheet onSent={()=>props.onToast('Документы отправлены на почту')} booking={props.booking} open={sheet==='documents-email'} onClose={()=>setSheet(null)}/><BottomSheet open={!!sheet&&sheet!=='documents-email'} onOpenChange={open=>{if(!open)setSheet(null);}} title={editorialText("РШ-085", "Отменить бронирование?", "Отменить бронь?")} snap={.75}><div className="sheet-body record-cancellation">{sheet==='cancel'?<CancellationPanel booking={props.booking} onClose={()=>setSheet(null)} onConfirm={()=>{props.setCommerce(cancelBooking(props.commerce,props.booking.owner,props.booking.id));setSheet(null);}}/>:null}</div></BottomSheet></Context.Provider>;
 }

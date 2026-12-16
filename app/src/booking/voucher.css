@@ -1,0 +1,89 @@
+/* Paper stays white in both themes. Reflow the cells instead of shrinking the type. */
+.voucher{
+ container-type:inline-size;
+ max-width:860px;
+ margin-inline:auto;
+ color-scheme:light;
+ color:#353b43;
+ font:400 14px/1.4 var(--k-font-text);
+ overflow-wrap:anywhere;
+ user-select:text;
+ -webkit-user-select:text;
+}
+.voucher-page{
+ --gutter:7cqi;
+ --grid:#d6dbe0;
+ --sky:#e3edf9;
+ --navy:#155aac;
+ padding:5cqi var(--gutter);
+ border:1px solid var(--theme-border,#e4e7ef);
+ background:white;
+ box-shadow:0 3px 14px #13274b0b;
+}
+.voucher-page+.voucher-page{margin-top:22px}
+.voucher-page span{min-width:0;white-space:pre-line}
+.keys-app .voucher-page :is(h1,h2){margin:0;color:inherit;letter-spacing:normal;font:500 20px/1.25 var(--k-font-text)}
+.voucher-cover,.voucher-footer{display:grid;gap:6px;padding:18px;margin-inline:-16px;background:var(--sky);border-top:3px solid var(--navy)}
+.keys-app .voucher-cover h1{font-size:26px;margin:2px 0}
+.voucher-cover span:nth-child(2){font-weight:650;font-size:17px}
+.voucher-cover bdi{display:inline-block}
+.voucher-cover span{text-wrap:pretty}
+.voucher-page hr{border:0;border-top:1.5px dashed #aab3be;margin:22px 0}
+.keys-app .voucher-page .voucher-label{margin:20px 0 8px;font-size:14px;font-weight:700;text-transform:uppercase}
+.keys-app .voucher-page .voucher-hotel{color:var(--navy);font-weight:650}
+.keys-app .voucher-page :is(.voucher-heading,.voucher-hotel){margin-bottom:12px}
+.voucher-notice{margin:14px 0 6px;font-weight:600}
+.voucher-text{margin:8px 0 12px}
+.voucher-field+.voucher-text{margin-block:24px}
+.voucher-contact,.voucher-field,.voucher-cost,.voucher-stay{display:grid;grid-template-columns:30% 1fr}
+.voucher-contact{padding:2px 0}
+.voucher-contact span+span,.voucher-field span+span{font-weight:500}
+.voucher-cost{grid-template-columns:40% 32% 28%}
+.voucher-cost span:last-child{text-align:right}
+.voucher-stay{grid-template-columns:repeat(2,1.65fr) repeat(3,1fr);background:#f1f3f5}
+.voucher-stay strong{display:block;font-weight:650}
+.voucher-page :is(.voucher-field,.voucher-stay,.voucher-cost,.voucher-total,.voucher-balance,.voucher-room){
+ border:1px solid var(--grid);
+ margin-top:-1px;
+}
+.voucher-page :is(.voucher-field,.voucher-cost,.voucher-stay) span{padding:6px 12px}
+.voucher-stay span+span{border-left:1px solid var(--grid)}
+.voucher-total,.voucher-balance,.voucher-room{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;background:#f1f3f5;font-weight:600}
+.voucher-total{background:var(--sky);font-size:16px}
+.voucher-balance span+span{font-weight:400;text-align:right}
+.voucher-page .voucher-field+.voucher-room{margin-top:14px}
+.voucher-room span+span,.voucher-total span+span{flex:none}
+.voucher-page img{display:block;width:100%;height:auto;margin-top:16px;border:1px solid var(--grid)}
+.voucher-footer{margin-top:22px;border:0;background:#f0f2f4;color:#515966;gap:2px}
+.voucher-footer span:first-child{font-weight:600}
+.voucher-footer span:last-child{margin-top:8px}
+
+@container (max-width:620px){
+ .voucher-page{--gutter:16px;padding-block:16px}
+ .voucher-cover,.voucher-footer{margin-inline:0;padding:14px}
+ .keys-app .voucher-cover h1{font-size:21px}
+ .voucher-cover span:nth-child(2),.voucher-total{font-size:15px}
+ .keys-app .voucher-page :is(.voucher-heading,.voucher-hotel){font-size:18px}
+ .voucher-stay{grid-template-columns:repeat(6,1fr)}
+ .voucher-stay span{grid-column:span 2}
+ .voucher-stay span:nth-child(-n+2){grid-column:span 3;border-bottom:1px solid var(--grid)}
+ .voucher-stay span:nth-child(3){border-left:0}
+ .voucher-page :is(.voucher-field,.voucher-cost,.voucher-stay) span{padding:6px 8px}
+ .voucher-contact,.voucher-field{grid-template-columns:40% 1fr}
+ .voucher-contact{column-gap:4px}
+ .voucher-cost{grid-template-columns:1fr auto}
+ .voucher-cost span:first-child{grid-column:1/-1;font-weight:500;padding-bottom:0}
+ .voucher-page hr{margin:18px 0}
+}
+@container (max-width:415px){
+ .voucher-page{padding:12px}
+ .voucher-contact,.voucher-field{grid-template-columns:1fr}
+ .voucher-contact span:first-child,.voucher-field span:first-child{color:#566372;font-size:13px}
+ .voucher-contact{padding:4px 0}
+ .voucher-page .voucher-field span:first-child{padding-bottom:0}
+ .voucher-page .voucher-field span+span{padding-top:2px}
+ .voucher-cover{padding:12px}
+ .voucher-page .voucher-room{flex-wrap:wrap;gap:4px}
+ .voucher-page .voucher-stay span{padding:6px}
+ .voucher-stay span:nth-child(n+3){text-align:center}
+}

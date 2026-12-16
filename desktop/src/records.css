@@ -20,16 +20,25 @@
 .desktop-app .desktop-flow:is([data-step^="change-booking-"],[data-step="stay-review"],[data-step="stay-problem"],[data-step^="trip-documents-"],[data-step^="document-"]){max-width:880px}
 .desktop-app .desktop-flow:is([data-step^="change-booking-"],[data-step="stay-review"],[data-step="stay-problem"],[data-step="stay-bill"],[data-step^="trip-documents-"],[data-step^="document-"])>.desktop-flow-layout{display:block}
 .desktop-app .desktop-flow:is([data-step^="change-booking-"],[data-step="stay-review"],[data-step="stay-problem"],[data-step="stay-bill"],[data-step^="trip-documents-"],[data-step^="document-"]) .desktop-flow-footer{position:relative;inset:auto;margin-top:24px;background:transparent;border:0;border-top:1px solid var(--k-border-subtle);border-radius:0;padding:24px 0 0}
-.desktop-app .desktop-flow-footer .record-footer,
-.desktop-app .desktop-flow-footer .review-footer,
-.desktop-app .desktop-flow-footer .document-footer{align-items:flex-end}
 .desktop-app .desktop-flow-footer :is(.record-footer,.review-footer,.document-footer,.bill-footer)>.k-button{width:auto;min-width:280px}
 .desktop-app .record-edit,.desktop-app .stay-review-content,.desktop-app .document-preview{padding:0!important;max-width:none}
 .desktop-app .stay-review-content{display:flex;flex-direction:column;gap:24px}
 .desktop-app .review-comment textarea{min-height:160px}
 .desktop-app .document-list-actions{position:relative;inset:auto;display:flex;flex-direction:row;flex-wrap:wrap;gap:16px;justify-content:flex-end;padding:0;background:transparent}
 .desktop-app .document-list-actions>.k-button{width:auto}
-.desktop-app .document-paper{padding:32px}
+.desktop-app .document-paper{gap:24px;font:400 16px/24px var(--k-font-text)}
+.desktop-app .document-paper .record-card{padding:24px;gap:16px}
+.desktop-app .document-brand{font-size:20px;line-height:26px}
+.desktop-app .document-stay h1{font-size:24px;line-height:32px;letter-spacing:-.5px}
+.desktop-app .document-stay .document-hotel{font-size:18px;line-height:26px}
+.desktop-app .document-meta{font-size:14px;line-height:22px}
+.desktop-app .document-section h2{font-size:18px;line-height:26px}
+@media(min-width:900px){
+ .desktop-app .document-paper{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+ .desktop-app .document-summary{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ .desktop-app .document-heading{grid-column:1/-1}
+ .desktop-app .document-meta{align-self:end}
+}
 .desktop-modal .payment-choice-track{width:100%;gap:12px}
 .desktop-modal .payment-choice{flex:1;min-width:0;width:auto}
 .desktop-modal .service-action-footer{padding-left:0;padding-right:0}
@@ -39,6 +48,10 @@
 }
 .desktop-app .desktop-flow:is([data-step^="change-booking-"],[data-step="stay-review"],[data-step="stay-problem"],[data-step="stay-bill"],[data-step^="trip-documents-"],[data-step^="document-"]){margin-left:auto;margin-right:auto;width:calc(100% - 64px)}
 .desktop-app .desktop-flow-footer :is(.record-footer,.review-footer,.document-footer,.bill-footer){position:relative;inset:auto;background:transparent;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:16px;align-items:flex-end}
+.desktop-app .document-header-action{display:flex;align-items:center;gap:12px;margin-left:auto}
+.desktop-app .document-header-action .k-button{width:auto;min-width:174px}
+.desktop-app .record-details-header .document-header-action .k-button .k-icon{color:inherit!important}
+.desktop-app .document-header-action .field-error{max-width:280px;margin:0;text-align:right}
 .desktop-app .desktop-flow-footer .record-footer>.field-error{align-self:stretch}
 .desktop-app .desktop-flow-footer :is(.record-footer,.review-footer,.document-footer,.bill-footer){border:0}
 .desktop-app .review-footer:after{display:none}
