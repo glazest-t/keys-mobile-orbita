@@ -9,7 +9,7 @@ import {catalog,type Booking,type Commerce} from './model.ts';
 import {isBookingBreakfast} from './bookingAddOns.ts';
 
 export type ChatAction='hotel'|'breakfast'|'services'|'route'|'guide';
-export type TripMessage={id:string;text:string;at:string;role?:'guest'|'assistant';replyState?:'pending'|'answered';replyTo?:string;action?:ChatAction};
+export type TripMessage=import('./hotelAgent.ts').AgentAnswer & {id:string;at:string;role?:'guest'|'assistant'|'staff';replyState?:'pending'|'answered';replyTo?:string};
 export function ownTrips(state:Commerce,owner:string){
  return state.bookings.filter(b=>visibleBooking(state,owner,b)).sort((a,b)=>a.draft.search.checkIn.localeCompare(b.draft.search.checkIn)||a.createdAt.localeCompare(b.createdAt));
 }

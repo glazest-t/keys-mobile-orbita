@@ -1,3 +1,5 @@
+import {agentExamples} from '../booking/hotelAgent';
+import {sendTripMessage} from '../booking/trip';
 import type {BookingSummaryExample} from '../booking/BookingSummary';
 import {getPrototypeText,selectPrototypeText} from '../prototypeText';
 import {isDesktop} from '../desktop/surface';
@@ -32,10 +34,12 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  let state:State={...initialState(),onboarded:true,activePhone:owner,users:{[owner]:{phone:owner,name:'Татьяна',travelers:[{...blankTraveler('primary'),primary:true,name:'Татьяна',surname:'Соколова',phone:owner,email:'tatyana@example.test',birthDate:'1992-04-18',citizenship:'Россия'},{...blankTraveler('companion'),name:'Иван',surname:'Соколов',phone:'+79990000002',email:'ivan@example.test'}]}}};
  const initial=initialCommerce();
  const now=Date.now();
+ const agent=scene.id==='trip-chat'&&typeof location!=='undefined'&&agentExamples.find(example=>example.id===new URLSearchParams(location.search).get('agent'));
  const futureDates=['record-cancel','hotel-route'].includes(scene.id)?{checkIn:new Date(now+7*86400000).toISOString().slice(0,10),checkOut:new Date(now+9*86400000).toISOString().slice(0,10)}:undefined;
  let commerce=scene.loyalty===false
   ?ensureAccount(initial,owner,{hotelLoyalty:false})
-  :activateTripScenario(initial,owner,(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
+  :activateTripScenario(initial,owner,agent?'upcoming':(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
+ if(agent)commerce=sendTripMessage(commerce,owner,'catalogue-booking',agent.question,'agent-'+agent.id);
  if(scene.pastStays?.length){
   const pastStays=scene.pastStays.map(({hotelId,dates},index)=>historyFixture(owner,hotelId,`KEYS-${102+index}`,'past',now,dates));
   commerce={...commerce,bookings:[...commerce.bookings,...pastStays],payment:{

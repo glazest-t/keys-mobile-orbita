@@ -10,8 +10,10 @@ import {chatThreads,replyToChat,threadKey,threadMessages,type ChatTarget} from '
 import './chat-list.css';
 export const isChatRoute=(route:string)=>route==='chat-new'||route.startsWith('hotel-chat/');
 export function ChatReplies({commerce:s,setCommerce,actor}:{commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;actor:string}){
- const thread=chatThreads(s,actor).find(t=>threadMessages(s,actor,t).some(m=>m.replyState==='pending')),pending=thread&&threadMessages(s,actor,thread).find(m=>m.replyState==='pending');
- useEffect(()=>{if(!thread||!pending)return;const timer=setTimeout(()=>setCommerce(s=>{try{return replyToChat(s,actor,thread,pending.id);}catch{return s;}}),interactionMotion.chatReplyMs);return()=>clearTimeout(timer);},[actor,thread&&threadKey(thread),pending?.id,setCommerce]);
+ const thread=chatThreads(s,actor).find(t=>threadMessages(s,actor,t).some(m=>m.replyState==='pending'));
+ const messages=thread?threadMessages(s,actor,thread):[];
+ const pending=messages.find(m=>m.handoff==='waiting'&&m.replyState==='pending')||messages.find(m=>m.replyState==='pending');
+ useEffect(()=>{if(!thread||!pending)return;const timer=setTimeout(()=>setCommerce(s=>{try{return replyToChat(s,actor,thread,pending.id);}catch{return s;}}),pending.handoff==='waiting'?3200:interactionMotion.chatReplyMs);return()=>clearTimeout(timer);},[actor,thread&&threadKey(thread),pending?.id,setCommerce]);
  return null;
 }
 export function ChatList({commerce:s,setCommerce,owner,newChat,onOpen,onAssistant}:{commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;owner:string;newChat?:boolean;onOpen:(target:ChatTarget)=>void;onAssistant:()=>void}){

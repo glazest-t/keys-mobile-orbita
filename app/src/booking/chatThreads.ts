@@ -1,3 +1,4 @@
+import {answerMessages,requestsStaff,waitingForStaff} from './hotelAgent.ts';
 import {catalog,dateLabel,type Commerce} from './model.ts';
 import {canManageBooking} from './bookingShare.ts';
 import {sendTripMessage,type TripMessage} from './trip.ts';
@@ -24,14 +25,18 @@ export function sendChatMessage(s:Commerce,actor:string,t:ChatTarget,text:string
 }
 export function replyToChat(s:Commerce,actor:string,t:ChatTarget,messageId:string,at=new Date().toISOString()):Commerce{
  validate(s,actor,t);if(t.bookingId)return replyToTripMessage(s,actor,t.bookingId,messageId,at);
- const conversation=s.hotelConversations?.[actor]?.[t.hotelId],message=conversation?.messages.find(m=>m.id===messageId);
- if(!conversation||!message||message.role==='assistant'||message.replyState!=='pending'||conversation.messages.some(m=>m.replyTo===messageId))return s;
- const q=message.text.toLocaleLowerCase('ru-RU'),hotel=hotelVisual(t.hotelId);
- const text=/сотрудник|оператор|человек|администратор/.test(q)?'Запрос на подключение сотрудника создан. Пока ожидаете, я могу подсказать информацию об отеле.':/адрес|добра|маршрут|где отель/.test(q)?`Отель находится здесь: ${hotel.location}, ${hotel.address}. Подробнее о расположении — в карточке отеля.`:/завтрак|питани/.test(q)?'Тарифы с завтраком и варианты питания доступны в карточке отеля. Выберите даты, чтобы посмотреть предложения.':/заезд|выезд|засел|номер|цен|брони/.test(q)?'Номера, тарифы и доступное время заезда и выезда можно посмотреть при выборе дат в карточке отеля.':'Помогу с информацией об отеле. Расположение, удобства, фотографии и доступные номера собраны в его карточке.';
- const action=/сотрудник|оператор|человек|администратор/.test(q)?undefined:'hotel' as const;
- return {...s,hotelConversations:{...s.hotelConversations,[actor]:{...s.hotelConversations![actor],[t.hotelId]:{...conversation,messages:[...conversation.messages.map(m=>m.id===messageId?{...m,replyState:'answered' as const}:m),{id:'assistant:'+messageId,text,at,role:'assistant',replyTo:messageId,action}]}}}};
+ const conversation=s.hotelConversations?.[actor]?.[t.hotelId];
+ if(!conversation)return s;
+ const messages=answerMessages(conversation.messages,messageId,at,question=>{
+  const q=question.toLocaleLowerCase('ru-RU'),hotel=hotelVisual(t.hotelId);
+  if(requestsStaff(q))return waitingForStaff(q);
+  const text=/адрес|добра|маршрут|где отель/.test(q)?`Отель находится здесь: ${hotel.location}, ${hotel.address}. Подробнее о расположении — в карточке отеля.`:/завтрак|питани/.test(q)?'Тарифы с завтраком и варианты питания доступны в карточке отеля. Выберите даты, чтобы посмотреть предложения.':/заезд|выезд|засел|номер|цен|брони/.test(q)?'Номера, тарифы и доступное время заезда и выезда можно посмотреть при выборе дат в карточке отеля.':'Помогу с информацией об отеле. Расположение, удобства, фотографии и доступные номера собраны в его карточке.';
+  return {text,action:'hotel'};
+ });
+ if(messages===conversation.messages)return s;
+ return {...s,hotelConversations:{...s.hotelConversations,[actor]:{...s.hotelConversations![actor],[t.hotelId]:{...conversation,messages}}}};
 }
-export function unreadChat(s:Commerce,actor:string,t:ChatTarget){const messages=threadMessages(s,actor,t),read=s.chatReads?.[actor]?.[threadKey(t)],index=messages.findIndex(m=>m.id===read);return messages.slice(index+1).filter(m=>m.role==='assistant').length;}
+export function unreadChat(s:Commerce,actor:string,t:ChatTarget){const messages=threadMessages(s,actor,t),read=s.chatReads?.[actor]?.[threadKey(t)],index=messages.findIndex(m=>m.id===read);return messages.slice(index+1).filter(m=>m.role==='assistant'||m.role==='staff').length;}
 export function readChat(s:Commerce,actor:string,t:ChatTarget):Commerce{const last=threadMessages(s,actor,t).at(-1);if(!last||s.chatReads?.[actor]?.[threadKey(t)]===last.id)return s;return {...s,chatReads:{...s.chatReads,[actor]:{...s.chatReads?.[actor],[threadKey(t)]:last.id}}};}
 export function chatThreads(s:Commerce,actor:string,now=new Date()){
  const today=now.toLocaleDateString('en-CA');

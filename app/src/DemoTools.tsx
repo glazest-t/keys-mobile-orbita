@@ -16,6 +16,7 @@ import {useDemoSearchLoading,setDemoSearchLoading} from './demoSearchLoading';
 import {prototypeVersionUrl} from './prototypeVersion';
 import {setPrototypeVariant} from './prototypeVariant';
 import {useNovember,usePrototypeVariant} from './usePrototypeVariant';
+import {agentExamples} from './booking/hotelAgent';
 import {useEffect,useRef,type ReactNode} from 'react';
 import {Icon} from './ui';
 import './prototype-edition-notice.css';
@@ -94,16 +95,60 @@ function IntegrationSettings(){
  return <details className="demo-integration-settings"><summary>Возможности интеграций</summary><div className="demo-integration-options" role="group" aria-label="Возможности интеграций">{([['room','Без номера'],['key','Без ключа'],['wifi','Без Wi-Fi']] as const).map(([id,label])=><button key={id} type="button" aria-pressed={!capabilities[id]} onClick={()=>toggleDemoIntegration(id)}>{label}</button>)}</div><small>Можно включить несколько ограничений одновременно.</small></details>;
 }
 
+function AgentSettings({showExit}:{showExit:boolean}){
+ const url=new URL(location.href);
+ const current=url.searchParams.get('catalogue')==='trip-chat'?agentExamples.find(e=>e.id===url.searchParams.get('agent')):undefined;
+ const exampleUrl=(value?:string)=>{
+  const next=new URL(location.pathname,location.origin);
+  for(const key of ['variant','text','icons','theme','guestProfile','nearbyPlaces','specialOffers']){
+   const setting=url.searchParams.get(key);
+   if(setting)next.searchParams.set(key,setting);
+  }
+  if(value){
+   next.searchParams.set('catalogue','trip-chat');
+   next.searchParams.set('agent',value);
+   next.hash='trip-chat';
+  }
+  return next.href;
+ };
+ return <details className="demo-agent-controls">
+  <summary>ИИ-агент</summary>
+  <div className="demo-agent-panel">
+   <h3>Чат с отелем</h3>
+   <p>Выберите пример ответа. Каждый откроется в отдельном диалоге с Mantera Resort &amp; Congress.</p>
+   <div className="demo-agent-examples">
+    {agentExamples.map(example=><a key={example.id} href={exampleUrl(example.id)} aria-current={current===example?'page':undefined}>
+     <span><b>{example.label}</b><small>{example.question}</small></span>
+     <Icon name={current===example?'check':'chevron-right'} size={18} inheritColor/>
+    </a>)}
+   </div>
+   {showExit&&current&&<a href={exampleUrl()} className="demo-return">Выйти из примера</a>}
+  </div>
+ </details>;
+}
+
 /** Demonstration controls live outside the product and stay closed until requested. */
 export function DemoTools({children,primaryControls,desktop=false,floating=false}:{children:ReactNode;primaryControls:ReactNode;desktop?:boolean;floating?:boolean}){
  const dialog=useRef<HTMLDialogElement>(null);
  const close=()=>{dialog.current?.close();window.dispatchEvent(new Event('keys-demo-tools-close'));};
- if(desktop&&!floating)return <aside id="desktop-demo-tools" className="demo-tools" aria-label="Инструменты демонстрации"><PrototypeVersion desktop/>{primaryControls}<div className="demo-compact-controls" role="group" aria-label="Дополнительные настройки"><ThemeSettings/><TextSettings/><IconSettings/><GuestProfileSettings/><SpecialOffersSettings/><NearbyPlacesSettings/><IntegrationSettings/><SearchLoadingSetting onPreview={close}/><HistoryLoadingSetting onPreview={close}/>{children}</div></aside>;
+ const sidebar=desktop&&!floating;
+ const controls=<>
+  <PrototypeVersion desktop={desktop}/>
+  {primaryControls}
+  <AgentSettings showExit={sidebar}/>
+  <div className="demo-compact-controls" role="group" aria-label="Дополнительные настройки">
+   <ThemeSettings/><TextSettings/><IconSettings/><GuestProfileSettings/><SpecialOffersSettings/><NearbyPlacesSettings/><IntegrationSettings/>
+   <SearchLoadingSetting onPreview={close}/><HistoryLoadingSetting onPreview={close}/>
+   {!sidebar&&new URLSearchParams(location.search).has('catalogue')&&<a className="demo-return" href="?review=mobile#trips">Выйти из примера</a>}
+   {children}
+  </div>
+ </>;
+ if(sidebar)return <aside id="desktop-demo-tools" className="demo-tools" aria-label="Инструменты демонстрации">{controls}</aside>;
  return <div className="demo-launcher">
   <button className="demo-launch-button" aria-label="Открыть настройки прототипа" aria-haspopup="dialog" onClick={()=>dialog.current?.showModal()}><Icon name="settings" size={16} inheritColor/><span>Сценарии</span></button>
   <dialog ref={dialog} className="demo-tools demo-tools-dialog" aria-labelledby="demo-tools-title" onClick={e=>{if(e.target===e.currentTarget)close();}}>
    <header className="demo-tools-heading"><h2 id="demo-tools-title">Настройки прототипа</h2><button aria-label="Закрыть настройки" onClick={close}><Icon name="close" size={20} inheritColor/></button></header>
-   <div className="demo-tools-content" onClick={e=>{const target=(e.target as Element).closest('button,a');if(target&&!target.closest('.biometric-demo-controls,.demo-variant,.demo-search-loading,.demo-integration-settings,.demo-empty-trip-settings,[data-demo-keep-open]'))close();}}><PrototypeVersion desktop={desktop}/>{primaryControls}<div className="demo-compact-controls" role="group" aria-label="Дополнительные настройки"><ThemeSettings/><TextSettings/><IconSettings/><GuestProfileSettings/><SpecialOffersSettings/><NearbyPlacesSettings/><IntegrationSettings/><SearchLoadingSetting onPreview={close}/><HistoryLoadingSetting onPreview={close}/>{new URLSearchParams(location.search).has('catalogue')&&<a className="demo-return" href="?review=mobile#trips">Выйти из примера</a>}{children}</div></div>
+   <div className="demo-tools-content" onClick={e=>{const target=(e.target as Element).closest('button,a');if(target&&!target.closest('.biometric-demo-controls,.demo-variant,.demo-search-loading,.demo-integration-settings,.demo-empty-trip-settings,[data-demo-keep-open]'))close();}}>{controls}</div>
   </dialog>
  </div>;
 }
