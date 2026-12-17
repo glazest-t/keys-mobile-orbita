@@ -9,7 +9,7 @@ function setup(options={}){const base=ensureAccount(initialCommerce(),owner);bas
 test('Событие -5500 согласует список, отель, тариф и новую бронь; сохранение после reload',()=>{
  const s=setup(),key=watchKey(owner,s.draft),old=quoteDraft(s,owner).lodgingMinor,next=applyPriceEvent(s,owner,key,-550000,'drop');
  assert.equal(priceWatchEntries(next,owner)[0].currentMinor,old-550000);assert.equal(quoteDraft(next,owner).lodgingMinor,old-550000);assert.equal(roomQuote(next,owner,s.draft.rateId).lodgingMinor,old-550000);
- const booking=startWatchBooking(decodeCommerce(JSON.stringify(next)),owner,key,'new');assert.equal(quoteDraft(booking,owner).cashDueMinor,old-550000);assert.equal(next.priceWatches[key].priceMinor,old);assert.deepEqual(next.search,s.search);assert.deepEqual(next.bookings,s.bookings);
+ const booking=startWatchBooking(decodeCommerce(JSON.stringify(next)),owner,key,'new');assert.equal(quoteDraft(booking,owner).lodgingMinor,old-550000);assert.equal(quoteDraft(booking,owner).cashDueMinor,old-550000-610000);assert.equal(next.priceWatches[key].priceMinor,old);assert.deepEqual(next.search,s.search);assert.deepEqual(next.bookings,s.bookings);
 });
 test('Событие идемпотентно, увеличение меняет цену без уведомления',()=>{
  const s=setup(),key=watchKey(owner,s.draft),next=applyPriceEvent(s,owner,key,-550000,'drop');assert.equal(applyPriceEvent(next,owner,key,-550000,'drop'),next);assert.equal(next.priceNotices.length,1);

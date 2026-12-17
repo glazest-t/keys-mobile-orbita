@@ -1,3 +1,4 @@
+import {bookingDay} from './bookingDay.ts';
 import {tripEditorialText} from '../../../prototype/domain/tripEditorialText.mjs';
 import {PendingTrip} from './PendingBooking';
 import {CancelledTrip} from './CancelledTrip';
@@ -39,7 +40,7 @@ export function UpcomingTrip({commerce,setCommerce,failNext,onPaymentAttempt,own
  if(b.operation.status==='awaiting_payment')return <PendingTrip booking={b} commerce={commerce} setCommerce={setCommerce} failNext={failNext} onPaymentAttempt={onPaymentAttempt} onDetails={()=>onDetails(b.id)}/>;
  if(b.operation.status==='cancelled')return <CancelledTrip booking={b} onDetails={()=>onDetails(b.id)} onRepeat={()=>onAction(b.id,'repeat')}/>;
  if(b.stay?.status==='checked_out')return <div className="completed-stay"><CompletedTrip booking={b} balance={commerce.payment.balances['keys:'+owner]||0} onReview={rating=>onReview(b.id,rating)} onDocuments={()=>onAction(b.id,'documents')} onChat={()=>onAction(b.id,'chat')} onFindHotels={()=>onAction(b.id,'find-points-hotels')}/>{active.length>0&&<section className="trip-history"><h2>Предстоящие поездки</h2>{active.map(t=><button key={t.id} onClick={()=>onSelect(t.id)}>{catalog.hotels.find(h=>h.id===t.draft.hotelId)?.name}<Icon name="chevron-right" size={18}/></button>)}</section>}<ProblemSummary booking={b} onOpen={()=>onAction(b.id,'problem')}/></div>;
- const hotel=catalog.hotels.find(h=>h.id===b.draft.hotelId)!,f=tripFacts(b),breakfast=breakfastSummary(b),future=b.draft.search.checkIn>new Date().toLocaleDateString('en-CA');
+ const hotel=catalog.hotels.find(h=>h.id===b.draft.hotelId)!,f=tripFacts(b),breakfast=breakfastSummary(b),future=b.draft.search.checkIn>bookingDay();
  const visual=hotelVisual(hotel.id),address=[visual.location.split(' · ').filter(part=>part!=='Сириус').join(', '),hotelLocation(hotel.id)?.address||visual.address].filter(Boolean).join(', ');
  const openAddress=()=>setAddressHotelId(hotel.id);
  const routeButton=<Button variant="secondary" className="upcoming-route" onClick={()=>onAction(b.id,'route')}><Icon name="route" size={20} inheritColor/>{tripEditorialText("ПР-016", "Маршрут", "Построить маршрут")}</Button>;

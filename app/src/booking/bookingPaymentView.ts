@@ -46,7 +46,21 @@ export function bookingPaymentView(b:Booking){
  }
  const retained=(b.serviceRequests||[]).reduce((n,r)=>n+(r.operation?.status==='cancelled'?(r.operation.penaltyMinor||0):0),0);
  const serviceRefunds=(b.serviceRequests||[]).reduce((a,r)=>({cash:a.cash+(r.operation?.refundCashMinor||0),points:a.points+(r.operation?.returnedPointsMinor||0)}),{cash:0,points:0});
+ // The booking cancellation includes services cancelled in the same transaction.
+ // Older snapshots lacked the flag. Their combined settlement exceeds the
+ // amount paid on the room operation by the value of those services.
+ const op=b.operation;
+ const combined=(op.refundCashMinor||0)+(op.returnedPointsMinor||0)+(op.penaltyMinor||0)-(op.penaltyDueMinor||0);
+ const legacyAggregate=cancelled&&combined>op.paidCashMinor+op.pointsMinor&&
+  !b.serviceRequests?.some(r=>r.cancelledWithBooking);
+ let refundCash=op.refundCashMinor||0,returnedPoints=op.returnedPointsMinor||0,penalty=op.penaltyMinor||0;
+ for(const r of b.serviceRequests||[]){
+  if(r.cancelledWithBooking||legacyAggregate||r.operation?.status!=='cancelled')continue;
+  refundCash+=r.operation.refundCashMinor||0;
+  returnedPoints+=r.operation.returnedPointsMinor||0;
+  penalty+=r.operation.penaltyMinor||0;
+ }
  const due=cancelled?(b.operation.penaltyDueMinor||0):bill.due;
- return {cancelled,serviceRefunds,refundCash:(b.operation.refundCashMinor||0)+serviceRefunds.cash,returnedPoints:(b.operation.returnedPointsMinor||0)+serviceRefunds.points,penalty:(b.operation.penaltyMinor||0)+retained,groups:[...groups.values()],retained,total:bill.total,cash:bill.cash,points:bill.points,due,serviceDue:bill.due-b.operation.dueAtHotelMinor,serviceTotal:bill.total-b.quote.orderTotalMinor,servicePoints:bill.points-b.operation.pointsMinor,
+ return {cancelled,serviceRefunds,refundCash,returnedPoints,penalty,groups:[...groups.values()],retained,total:bill.total,cash:bill.cash,points:bill.points,due,serviceDue:bill.due-b.operation.dueAtHotelMinor,serviceTotal:bill.total-b.quote.orderTotalMinor,servicePoints:bill.points-b.operation.pointsMinor,
   status:cancelled?'Бронь отменена':due===0?'Оплачено':bill.cash+bill.points>0?'Оплачено частично':'Не оплачено'};
 }

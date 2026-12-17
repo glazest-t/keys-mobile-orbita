@@ -1,3 +1,4 @@
+import {usePrototypeCopy} from '../usePrototypeText';
 import {isDesktop} from '../desktop/surface';
 import {PendingPaymentButton,PendingCancellationButton} from './PendingBooking';
 import {useId,useState,type ReactNode,type Dispatch,type SetStateAction} from 'react';
@@ -34,10 +35,11 @@ function LodgingCostLine({checkIn,nights,amount,discounted}:{checkIn:string;nigh
  </div>;
 }
 function CostLines({draft,quote}:{draft:Draft;quote:BookingQuote}){
+ const subtotal=usePrototypeCopy('Итого по брони',quote.applied.pointsMinor?'До списания баллов':'Итого по брони');
  const {price,services}=bookingCostLines(draft,quote);
  return <><div className="payment-cost-groups"><div className="payment-summary-group"><LodgingCostLine checkIn={draft.search.checkIn} nights={quote.nights} amount={price.baseMinor} discounted={price.discountMinor>0}/>{services.map(s=><MoneyRow key={s.id} label={s.title} detail={s.detail} amount={s.amount}/>)}</div>
  {price.discountMinor>0&&<div className="payment-summary-group"><MoneyRow label={<>{price.friendly?"Friendly Rate":"Скидка на проживание"} <b>−{price.percent}%</b></>} amount={-price.discountMinor} tone="saving"/></div>}</div>
- <MoneyRow label="Итого по брони" detail="Налоги и сборы включены" amount={quote.orderTotalMinor} tone="subtotal"/></>;
+ <MoneyRow label={subtotal} detail="Налоги и сборы включены" amount={quote.orderTotalMinor} tone="subtotal"/></>;
 }
 function PointsLines({quote,extra=0,confirmed=false}:{quote:BookingQuote;extra?:number;confirmed?:boolean}){
  if(!quote.applied.pointsMinor&&!extra)return null;

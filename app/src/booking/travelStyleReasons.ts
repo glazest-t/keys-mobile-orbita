@@ -9,7 +9,7 @@ import type {PrototypeText} from '../prototypeText.ts';
 import {getPrototypeVariant} from '../prototypeVariant.ts';
 import type {BookingQuote} from '../../../prototype/domain/booking.mjs';
 
-type StyleOffer=Pick<BookingQuote,'rateId'|'lodgingMinor'|'nights'>;
+type StyleOffer=Pick<BookingQuote,'rateId'|'cashDueMinor'|'nights'>;
 type StyleReason={feature:string;text:string};
 type StyleSearch={commerce:Commerce;offer:StyleOffer;hidePromotions?:boolean};
 
@@ -74,7 +74,7 @@ function offerFilterReasons(hotelId:string,{commerce,offer,hidePromotions}:Style
   if(hidePromotions&&group===bonusFilterGroup&&(value==='Горячие скидки'||specialOffers.some(promotion=>promotion.title===value)))return [];
   const singleFilter={...commerce,searchFilters:[filter]};
   const matches=group==='Питание'
-   ?matchesRate(singleFilter,{...rate,kind:'standard'})
+   ?matchesRate(singleFilter,rate)
    :roomGroups.includes(group)?matchesRoom(singleFilter,rate.roomId):matchesHotelFilter(commerce,hotelId,group,value,rate.id);
   if(!matches)return [];
   const feature=filterFeatures[value]||value;
@@ -87,7 +87,7 @@ function offerFilterReasons(hotelId:string,{commerce,offer,hidePromotions}:Style
  const visual=hotelVisual(hotelId),district=commerce.searchDistrict,range=priceRange(commerce);
  if(commerce.minRating&&visual.rating>=commerce.minRating)reasons.push({feature:'Оценка гостей',text:`Оценка гостей ${visual.rating.toLocaleString('ru-RU')}`});
  if(getPrototypeVariant()!=='november'&&district?.city===commerce.search.city&&hotelFacets(hotelId)?.district===district.name)reasons.push({feature:'Район',text:district.name});
- const price=priceMode(commerce)==='night'?Math.round(offer.lodgingMinor/offer.nights/100)*100:offer.lodgingMinor;
+ const price=priceMode(commerce)==='night'?Math.round(offer.cashDueMinor/offer.nights/100)*100:offer.cashDueMinor;
  if((range.min!==null||range.max!==null)&&price>=(range.min??0)&&(range.max===null||price<=range.max))reasons.push({feature:'Цена',text:'Цена в выбранном диапазоне'});
  return reasons;
 }

@@ -1,6 +1,6 @@
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
-import {catalog,searchError,startDraft,quoteDraft,type Commerce,type Search} from '../booking/model.ts';
+import {catalog,searchError,startDraft,previewBookingQuote,type Commerce,type Search} from '../booking/model.ts';
 import {roomOffers,selectRoomRate} from '../booking/roomOffers.ts';
 import {mealIncludesBreakfast} from '../booking/searchFacets.ts';
 import {hotelVisual} from '../booking/presentation.ts';
@@ -42,7 +42,7 @@ export function interpretFinderTrip(base:FinderTrip,text:string):FinderTrip{
 export function finderSearchCommerce(s:Commerce,trip:FinderTrip):Commerce{return {...s,search:structuredClone(trip.search),searchFilters:[],searchDistrict:undefined,priceRangeMinor:undefined,maxNightly:null,minRating:0,collection:undefined,searchSort:'recommended'};}
 export function finderHotelQuote(s:Commerce,owner:string,hotelId:string,trip:FinderTrip){
  if(!trip.datesSet||!trip.guestsSet||searchError(trip.search))return undefined;
- try{return quoteDraft(startDraft(finderSearchCommerce(s,trip),hotelId,'finder-preview',owner),owner);}catch{return undefined;}
+ try{return previewBookingQuote(startDraft(finderSearchCommerce(s,trip),hotelId,'finder-preview',owner),owner);}catch{return undefined;}
 }
 /** Indicative public catalogue rate only; never passed off as a dated booking quote. */
 export function finderStartingPrice(hotelId:string,trip:FinderTrip):number|undefined{
@@ -59,9 +59,9 @@ export function finderRoomOffers(s:Commerce,owner:string,hotelId:string,trip:Fin
   try{
    const preview=startDraft(finderSearchCommerce(s,trip),hotelId,'finder-rooms',owner);
    return roomOffers(preview,owner).flatMap(({room,rates})=>{
-    const offer=rates.filter(({rate,quote})=>(!breakfast||mealIncludesBreakfast(rate.mealPlan))&&(trip.budgetMinor===null||quote.lodgingMinor/quote.nights<=trip.budgetMinor)).sort((a,b)=>a.quote.lodgingMinor-b.quote.lodgingMinor)[0];
+    const offer=rates.filter(({rate,quote})=>(!breakfast||mealIncludesBreakfast(rate.mealPlan))&&(trip.budgetMinor===null||quote.cashDueMinor/quote.nights<=trip.budgetMinor)).sort((a,b)=>a.quote.cashDueMinor-b.quote.cashDueMinor)[0];
     return offer?[{room,rate:offer.rate,quote:offer.quote,nightlyMinor:offer.rate.nightlyMinor}]:[];
-   }).sort((a,b)=>a.quote.lodgingMinor-b.quote.lodgingMinor).slice(0,2);
+   }).sort((a,b)=>a.quote.cashDueMinor-b.quote.cashDueMinor).slice(0,2);
   }catch{return [];}
  }
  return catalog.rooms.filter(room=>room.hotelId===hotelId&&(!trip.guestsSet||room.maxGuests>=trip.search.adults+trip.search.childrenAges.length)).flatMap(room=>{
@@ -96,7 +96,7 @@ export function finderRecommendation(hotelId:string,trip:FinderTrip){
 export function finderHotels(s:Commerce,owner:string,trip:FinderTrip){
  return catalog.hotels.filter(h=>!tripIdeaHotel(h.id)&&(trip.search.city==='Любой город'||h.city===trip.search.city)).map(h=>({h,matches:finderMatches(h.id,trip),quote:finderHotelQuote(s,owner,h.id,trip)})).filter(o=>{
   if(trip.datesSet&&trip.guestsSet&&!o.quote)return false;
-  if(trip.budgetMinor!==null){const nightly=o.quote?o.quote.lodgingMinor/o.quote.nights:Math.min(...catalog.rates.filter(r=>catalog.rooms.some(room=>room.id===r.roomId&&room.hotelId===o.h.id)&&r.kind==='standard').map(r=>r.nightlyMinor));if(Number.isFinite(nightly)&&nightly>trip.budgetMinor)return false;}
+  if(trip.budgetMinor!==null){const nightly=o.quote?o.quote.cashDueMinor/o.quote.nights:Math.min(...catalog.rates.filter(r=>catalog.rooms.some(room=>room.id===r.roomId&&room.hotelId===o.h.id)&&r.kind==='standard').map(r=>r.nightlyMinor));if(Number.isFinite(nightly)&&nightly>trip.budgetMinor)return false;}
   return true;
  }).sort((a,b)=>b.matches.matched.length-a.matches.matched.length||hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating);
 }
@@ -119,7 +119,7 @@ export function completeFinderReply(s:Commerce,owner:string,chatId:string,messag
   hotelIds=selected.length?selected:previous.hotelIds!.slice(0,/сравни|чем отлич/iu.test(query)?2:1);
   text=hotelIds.map(id=>{const h=catalog.hotels.find(h=>h.id===id)!,v=hotelVisual(id);return `${h.name}\n${v.description}\nУдобства: ${v.amenities.slice(0,6).join(', ')}.`;}).join('\n\n');
  }else{
-  let offers=finderHotels(s,owner,trip);if(/дешевле|подешевле/.test(query))offers.sort((a,b)=>(a.quote?.lodgingMinor||hotelBasePrice(a.h.id))-(b.quote?.lodgingMinor||hotelBasePrice(b.h.id)));
+  let offers=finderHotels(s,owner,trip);if(/дешевле|подешевле/.test(query))offers.sort((a,b)=>(a.quote?.cashDueMinor??hotelBasePrice(a.h.id))-(b.quote?.cashDueMinor??hotelBasePrice(b.h.id)));
   if(/еще варианты|другие варианты/.test(query)&&previous){const seen=new Set(c.messages.flatMap(m=>m.hotelIds||[]));offers=offers.filter(o=>!seen.has(o.h.id));}
   hotelIds=offers.slice(0,3).map(o=>o.h.id);
   text=hotelIds.length?`Вот ${hotelIds.length===1?'вариант':'варианты'}${trip.search.city==='Любой город'?' для вашей поездки':` в городе ${trip.search.city}`}. ${trip.interests.length?'Под карточками — совпадения с пожеланиями и то, что стоит уточнить.':''}`:editorialText('finder-empty','По этим условиям вариантов в каталоге прототипа нет. Попробуйте другой город, даты или бюджет.','По этим условиям ничего не нашли. Попробуйте другой город, даты или бюджет.');

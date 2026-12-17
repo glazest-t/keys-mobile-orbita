@@ -1,3 +1,4 @@
+import {DeferredImage} from '../DeferredImage';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {usePrototypeCopy,usePrototypeText} from '../usePrototypeText';
 import {hotelLoyaltySnapshot} from '../rewards/loyalty';
@@ -24,7 +25,7 @@ import {hotelPreferenceFeatures} from './hotelPreferences';
 import {useState,useEffect,useLayoutEffect,useMemo,useRef,type Dispatch,type SetStateAction,type ReactNode} from 'react';
 import {BottomSheet,Carousel,useMobileDevice} from '../mobile';
 import {Button,Icon,IconButton} from '../ui';
-import {type Commerce,quoteDraft,catalog,formatMoney} from './model';
+import {type Commerce,previewBookingQuote,catalog,formatMoney} from './model';
 import {hotelVisual,type HotelReview,hotelReviewTags} from './presentation';
 import {HotelStarsBadge} from './HotelStarsBadge';
 import {SavedButton,toggleSaved} from './Discovery';
@@ -55,14 +56,15 @@ function DesktopReviewList({children}:{children:ReactNode}){
 
 export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPreferences,rooms,onResults,onPushWatchSaved}:{onPushWatchSaved:(key:string)=>void;onResults?:()=>void;rooms?:ReactNode;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;owner:string|null;onBack:()=>void;onPreferences:()=>void;onDetail:(kind:HotelDetail,nearby?:{initialPlaceId?:string;initialMapOpen?:boolean})=>void}){
  const november=useNovember();
- const d=commerce.draft!,hotel=catalog.hotels.find(h=>h.id===d.hotelId)!,v=hotelVisual(hotel.id),q=quoteDraft(commerce,owner);
+ const d=commerce.draft!,hotel=catalog.hotels.find(h=>h.id===d.hotelId)!,v=hotelVisual(hotel.id),q=previewBookingQuote(commerce,owner);
  const shareUrl=new URL(location.href);shareUrl.search='';shareUrl.searchParams.set('variant','november');shareUrl.searchParams.set('hotel',hotel.id);shareUrl.hash='booking-flow';
  const [shareCopied,setShareCopied]=useState(false);
  const shareHotel=async()=>{if(november&&navigator.share){try{await navigator.share({title:hotel.name,text:[v.location,v.address].join(', '),url:shareUrl.href});return;}catch(e){if((e as Error).name==='AbortError')return;}}setSheet('share');};
  const bestOffer=useMemo(()=>lowestHotelOffer(commerce,owner),[commerce,owner]);
  const price=bestOffer&&ratePrice(bestOffer.quote);
- const bestUsesPoints=!!bestOffer?.withPoints.applied.pointsMinor;
+ const bestUsesPoints=!!bestOffer?.quote.applied.pointsMinor;
  const mode=usePrototypeText();
+ const personalPriceLabel=usePrototypeCopy('Цена для вас',bestUsesPoints?'Цена с баллами':'Цена для вас');
  const featuredStyleHeading=usePrototypeCopy('Мой стиль','Под ваши планы');
  const priceTitle=usePrototypeCopy('Общая скидка','Цена для вас');
  const [photoIndex,setPhotoIndex]=useState(0);
@@ -94,7 +96,7 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const {reviews,reviewOrder,setReviewOrder}=useHotelReviews(hotel.id,tag);
  const reviewCard=(r:HotelReview)=><article className="review-card" key={r.name}><div><span><strong>{r.name}</strong><small>{r.date}</small></span><RatingBadge value={r.score}/></div><ReviewText text={r.text}/><ReviewPhotos photos={r.photos} author={r.name}/>{isDesktop&&r.reply&&<aside className="review-hotel-reply"><strong>Ответ отеля</strong><p>{r.reply}</p></aside>}{!november&&<span className="review-tags">{r.tags.map(t=><span key={t}>{t}</span>)}</span>}</article>;
  const hotelActions=<div><SavedButton hotelId={hotel.id} saved={!!commerce.savedHotels?.[owner||'guest']?.includes(hotel.id)} onClick={()=>setCommerce(s=>toggleSaved(s,owner,hotel.id))}/><IconButton name="share" inheritColor label="Поделиться отелем" onClick={shareHotel}/></div>;
- const hero=<><div ref={heroRef} className="source-hotel-hero" onScrollCapture={event=>{const node=event.target as HTMLElement;if(node.classList.contains('hotel-hero-carousel')&&node.clientWidth)setPhotoIndex(Math.max(0,Math.min(photoPageCount-1,Math.round(node.scrollLeft/node.clientWidth))));}} onKeyDown={event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();changePhoto(event.key==='ArrowRight'?1:-1);}}}><div className={isDesktop?"desktop-hotel-main-photo":undefined} style={isDesktop?undefined:{display:'contents'}}><Carousel className={"hotel-hero-carousel"+(isDesktop?" desktop-hotel-photo-carousel":"")} contentClassName={"hotel-hero-track"+(isDesktop?" desktop-hotel-photo-track":"")} ariaLabel="Фотографии отеля">{v.photos.map((src,index)=><button key={src} className="hero-photo" tabIndex={index===photoIndex?0:-1} onClick={()=>setGalleryPhoto(index)} aria-label={`Открыть фотографии отеля · ${index+1} из ${v.photos.length}`}><img src={src} alt={`${hotel.name} · фото ${index+1}`} draggable={false}/></button>)}</Carousel><div className="hero-actions">{!isDesktop&&<IconButton name="back" inheritColor label={commerce.draft?.returnTo?.startsWith('hotel-chat/')?'Назад в чат':commerce.draft?.returnTo?.startsWith('profile-')?'Назад к истории поездок':commerce.draft?.returnTo?.startsWith('loyalty-program/')?'Назад к программе отеля':commerce.draft?.returnTo==='notifications'?'Назад к уведомлениям':commerce.draft?.returnTo==='price-watches'?'Назад к наблюдениям':d.returnTo==='find'?'Назад к поиску':'Назад к отелям'} onClick={onBack}/>}{!isDesktop&&hotelActions}</div>{isDesktop&&photoPageCount>1&&<div className="desktop-hotel-photo-controls"><IconButton name="chevron-right" mirrored label="Предыдущее фото отеля" onClick={()=>changePhoto(-1)}/><IconButton name="chevron-right" label="Следующее фото отеля" onClick={()=>changePhoto(1)}/></div>}<button className="hero-caption" onClick={()=>isDesktop?setGalleryPhoto(photoIndex):onDetail('gallery')}>{!november&&<span>{photoIndex>0?'Фото отеля':hotel.id==='orbit-sea'?'Главный корпус у моря':'Пространство для отдыха'}</span>}<span><Icon name="camera" size={16}/>{photoIndex+1} / {v.photos.length}</span></button></div>{isDesktop&&v.photos.length>1&&<div className="desktop-hotel-side-photos">{v.photos.slice(1,3).map((src,index)=><button className="hero-photo" key={src+index} onClick={()=>setGalleryPhoto(index+1)} aria-label={`Открыть фотографии отеля · ${index+2} из ${v.photos.length}`}><img src={src} alt={`${hotel.name} · фото ${index+2}`} draggable={false}/></button>)}</div>}</div></>;
+ const hero=<><div ref={heroRef} className="source-hotel-hero" onScrollCapture={event=>{const node=event.target as HTMLElement;if(node.classList.contains('hotel-hero-carousel')&&node.clientWidth)setPhotoIndex(Math.max(0,Math.min(photoPageCount-1,Math.round(node.scrollLeft/node.clientWidth))));}} onKeyDown={event=>{if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();changePhoto(event.key==='ArrowRight'?1:-1);}}}><div className={isDesktop?"desktop-hotel-main-photo":undefined} style={isDesktop?undefined:{display:'contents'}}><Carousel className={"hotel-hero-carousel"+(isDesktop?" desktop-hotel-photo-carousel":"")} contentClassName={"hotel-hero-track"+(isDesktop?" desktop-hotel-photo-track":"")} ariaLabel="Фотографии отеля">{v.photos.map((src,index)=><button key={src} className="hero-photo" tabIndex={index===photoIndex?0:-1} onClick={()=>setGalleryPhoto(index)} aria-label={`Открыть фотографии отеля · ${index+1} из ${v.photos.length}`}><DeferredImage src={src} alt={`${hotel.name} · фото ${index+1}`} draggable={false}/></button>)}</Carousel><div className="hero-actions">{!isDesktop&&<IconButton name="back" inheritColor label={commerce.draft?.returnTo?.startsWith('hotel-chat/')?'Назад в чат':commerce.draft?.returnTo?.startsWith('profile-')?'Назад к истории поездок':commerce.draft?.returnTo?.startsWith('loyalty-program/')?'Назад к программе отеля':commerce.draft?.returnTo==='notifications'?'Назад к уведомлениям':commerce.draft?.returnTo==='price-watches'?'Назад к наблюдениям':d.returnTo==='find'?'Назад к поиску':'Назад к отелям'} onClick={onBack}/>}{!isDesktop&&hotelActions}</div>{isDesktop&&photoPageCount>1&&<div className="desktop-hotel-photo-controls"><IconButton name="chevron-right" mirrored label="Предыдущее фото отеля" onClick={()=>changePhoto(-1)}/><IconButton name="chevron-right" label="Следующее фото отеля" onClick={()=>changePhoto(1)}/></div>}<button className="hero-caption" onClick={()=>isDesktop?setGalleryPhoto(photoIndex):onDetail('gallery')}>{!november&&<span>{photoIndex>0?'Фото отеля':hotel.id==='orbit-sea'?'Главный корпус у моря':'Пространство для отдыха'}</span>}<span><Icon name="camera" size={16}/>{photoIndex+1} / {v.photos.length}</span></button></div>{isDesktop&&v.photos.length>1&&<div className="desktop-hotel-side-photos">{v.photos.slice(1,3).map((src,index)=><button className="hero-photo" key={src+index} onClick={()=>setGalleryPhoto(index+1)} aria-label={`Открыть фотографии отеля · ${index+2} из ${v.photos.length}`}><DeferredImage src={src} alt={`${hotel.name} · фото ${index+2}`} draggable={false}/></button>)}</div>}</div></>;
  const detailLocation=hotelDetailLocation(hotel.id);
  const addressLabel=detailLocation?.demo?(mode==='edited'?detailLocation.address:`${detailLocation.address} · условный адрес`):hotelAddress(hotel.id,hotel.city)||[v.location,v.address].filter(Boolean).join(', ');
  const locationId='hotel-location';
@@ -121,9 +123,9 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const priceBlock=bestOffer&&price&&<section className="hotel-price-card">
   <button type="button" onClick={()=>setSheet('price')}>
    <span>
-    <span className="personal-price"><Icon name="best-price" size={16} inheritColor/>Цена для вас</span>
+    <span className="personal-price"><Icon name="best-price" size={16} inheritColor/>{personalPriceLabel}</span>
     <span className="hotel-price-value">
-     <strong>{formatMoney(bestOffer.withPoints.cashDueMinor)}</strong>
+     <strong>{formatMoney(bestOffer.quote.cashDueMinor)}</strong>
      {!bestUsesPoints&&price.discountMinor>0&&<><b className={price.friendly?'friendly-discount':undefined}>−{price.percent}%</b><s>{formatMoney(price.baseMinor)}</s></>}
     </span>
    </span>

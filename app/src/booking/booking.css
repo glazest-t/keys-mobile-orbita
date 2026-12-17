@@ -341,3 +341,7 @@
 .hotel-list-card-info>p>.k-icon{
  flex:none;margin-block-start:calc((1lh - 14px)/2);--k-interactive-icon-color:currentColor;
 }
+
+.keys-app .discovery-price > .price-with-points{grid-column:1/-1;grid-row:1;text-align:right;font:400 12px/16px Onest;color:var(--k-text-secondary)}
+.keys-app .swipe-source-details .discovery-price > .price-with-points{color:#e6eaff}
+.keys-app .room-tariff:not(.friendly,.loyalty) .room-rate-price .price-with-points{color:var(--k-text-secondary)}

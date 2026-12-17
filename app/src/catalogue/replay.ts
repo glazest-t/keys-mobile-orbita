@@ -18,6 +18,14 @@ export function useCatalogueReplay(){
    if(scene.id==='booking-total'&&document.querySelector('.checkout-cost-details[open]')){
     index++;tries=0;timer=setTimeout(next,200);return;
    }
+   // The desktop list is expanded by design. Only finish when its contents are visible.
+   if(isDesktop&&scene.id==='hotel-amenities'&&action.selector==='.hotel-facilities-all'){
+    const list=document.querySelector<HTMLElement>('.hotel-facilities-card:not([data-compact]) .hotel-facilities-groups');
+    if(list?.querySelector('li')&&list.getBoundingClientRect().width>0){
+     list.scrollIntoView({block:'start',behavior:'instant'});
+     index++;tries=0;timer=setTimeout(next,200);return;
+    }
+   }
    // Desktop filters are already visible in the result sidebar, without a modal trigger.
    if(isDesktop&&scene.id==='filters'&&'text' in action&&action.text==='Фильтры'){
     const panel=document.querySelector<HTMLElement>('.desktop-results-filters');

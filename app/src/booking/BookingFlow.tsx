@@ -19,6 +19,7 @@ import {DesktopBookingServices} from './DesktopBookingServices';
 import {availableBookingAddOns,bookingAddOnDetails,bookingServiceItems,isBookingBreakfast} from './bookingAddOns';
 import {DesktopRoomSearch} from './DesktopRoomSearch';
 import {DesktopBookingSearchEditor} from './DesktopBookingSearchEditor';
+import {visibleBooking} from './bookingShare';
 import {BookingRecord} from './BookingRecord';
 import {isDesktop} from '../desktop/surface';
 import {BookingGuestContact} from './BookingGuestContact';
@@ -42,7 +43,7 @@ import {FlowStack,MobileScroll,BottomSheet,useFlow,useKeyboard, type FlowScreen}
 import {Button,Field,Icon,IconButton,Switch} from '../ui';
 import {type User} from '../state';
 import {enrollHotelProgramAtCheckout,programWallets,hotelLoyaltySnapshot} from '../rewards/loyalty';
-import {catalog,type Commerce,type Draft,quoteDraft,formatMoney,dateLabel,guestLabel,nights,contactErrors,additionalGuestError,commitBooking,available,cancellationLabel} from './model';
+import {catalog,type Commerce,type Draft,previewBookingQuote,quoteDraft,formatMoney,dateLabel,guestLabel,nights,contactErrors,additionalGuestError,commitBooking,available,cancellationLabel} from './model';
 import {DatePicker,GuestPicker} from './SearchControls';
 import {HotelOverview} from './HotelOverview';
 import './booking.css';
@@ -84,17 +85,17 @@ function FlowHeader({page}:{page:string}){const {busy,onClose,edit,commerce}=use
 function BookingProgress({step}:{step:1|2}){if(isDesktop)return <div className="desktop-booking-title"><h1>{novemberEditorialText("Т-0313", "Оформление бронирования", "Данные брони")}</h1></div>;return <BookingSteps step={step} title={step===1?novemberEditorialText("Т-0313", 'Данные бронирования', "Данные брони"):'Подтверждение и оплата'}/>;}
 function ServiceOptions({catalogue=!isDesktop}:{catalogue?:boolean}){const {commerce,setCommerce,busy}=useBooking();return <DesktopBookingServices commerce={commerce} setCommerce={setCommerce} disabled={busy} catalogue={catalogue}/>;}
 
-function Price({children,settlement=true}:{children?:ReactNode;settlement?:boolean}){const {commerce,user}=useBooking();let q;try{q=quoteDraft(commerce,user?.phone||null);}catch(e){return <p role="alert" className="field-error">{(e as Error).message}</p>;}return <DraftPaymentSummary draft={commerce.draft!} quote={q} pointsControl={children} showSettlement={settlement}/>;}
+function Price({children,settlement=true}:{children?:ReactNode;settlement?:boolean}){const {commerce,user}=useBooking();let q;try{q=previewBookingQuote(commerce,user?.phone||null);}catch(e){return <p role="alert" className="field-error">{(e as Error).message}</p>;}return <DraftPaymentSummary draft={commerce.draft!} quote={q} pointsControl={children} showSettlement={settlement}/>;}
 function DesktopCartCost(){
  const {commerce,user}=useBooking(),d=commerce.draft!;
- let q;try{q=quoteDraft(commerce,user?.phone||null);}catch{return null;}
+ let q;try{q=previewBookingQuote(commerce,user?.phone||null);}catch{return null;}
  const {price,services}=bookingCostLines(d,q);
  return <div className="desktop-cart-price-groups"><section aria-label="Проживание и скидки" className="desktop-cart-cost-group"><div><span>Проживание за {q.nights} ноч.</span><span>{formatMoney(price.baseMinor)}</span></div>{price.discountMinor>0&&<div><span>{price.friendly?<FriendlyRateBadge percent={price.percent}/>:<>Скидка на проживание −{price.percent}%</>}</span><span>−{formatMoney(price.discountMinor)}</span></div>}</section>{services.length>0&&<section className="desktop-cart-cost-group"><h3>Услуги</h3>{services.map(service=><div key={service.id}><span>{service.title}</span><span>{formatMoney(service.amount)}</span></div>)}</section>}</div>;
 }
 function DesktopPaymentSummary(){
  const november=useNovember();
  const {commerce,edit,busy,user,setCommerce,setError}=useBooking(),d=commerce.draft!;
- let q;try{q=quoteDraft(commerce,user?.phone||null);}catch{}
+ let q;try{q=previewBookingQuote(commerce,user?.phone||null);}catch{}
  const wallets=visibleWallets(programWallets(commerce,user?.phone,d.hotelId),d.rateId.includes('friendly'));
  const available=wallets.filter(w=>w.available),hasPoints=available.length>0;
  const applied=(q?.applied.keysPoints||0)+(q?.applied.hotelPoints||0);
@@ -111,11 +112,11 @@ function DesktopPaymentSummary(){
 }
 function DesktopCheckoutSubmit(){
  const ctx=useBooking(),d=ctx.commerce.draft!;
- let q;try{q=quoteDraft(ctx.commerce,ctx.user?.phone||null);}catch{}
+ let q;try{q=previewBookingQuote(ctx.commerce,ctx.user?.phone||null);}catch{}
  return <div className="desktop-checkout-submit">{ctx.error&&<p className="booking-error" role="alert">{ctx.error}</p>}<Button className="checkout-pay-button" busy={ctx.busy} disabled={!q} onClick={ctx.pay}>{d.method==='at_hotel'||(q?.paymentSchedule?.nowMinor??q?.cashDueMinor)===0?'Подтвердить бронь':'Оплатить'}</Button></div>;
 }
 function FlowFooter(){const [priceOpen,setPriceOpen]=useState(false),keyboard=useKeyboard();const ctx=useBooking(),flow=useFlow(),d=ctx.commerce.draft;
- useEffect(()=>{ctx.setError('');},[flow.current.id]);let q;try{q=quoteDraft(ctx.commerce,ctx.user?.phone||null);}catch{}if(!d)return null;
+ useEffect(()=>{ctx.setError('');},[flow.current.id]);let q;try{q=previewBookingQuote(ctx.commerce,ctx.user?.phone||null);}catch{}if(!d)return null;
  const serviceItems=bookingServiceItems(d,nights(d.search));
  const servicesPage=flow.current.id==='services';
  const action=()=>{ctx.setError('');if(flow.current.id==='services'){if(flow.canGoBack)flow.pop();else flow.replace(screen('guest'));return;}if(flow.current.id==='hotel')flow.push(screen('rooms'));else if(flow.current.id==='rooms'){ctx.setCommerce(s=>({...s,draft:s.draft?{...s.draft,step:'guest',contact:{...s.draft.contact,name:s.draft.contact.name||ctx.user?.name||'',phone:s.draft.contact.phone||ctx.user?.phone||''}}:null}));if(!ctx.user)ctx.onLogin();else flow.push(screen('guest'));}else if(flow.current.id==='guest'){if(Object.keys(contactErrors(d.contact)).length){ctx.setError('Проверьте обязательные поля');return;}if(additionalGuestError(d)){ctx.setError(additionalGuestError(d));return;}ctx.saveBookingContact();flow.push(screen('checkout'));}else if(flow.current.id==='checkout')ctx.pay();else ctx.onTrip(d.id);};
@@ -127,7 +128,7 @@ function BookingPage({page}:{page:string}){
  const november=useNovember();
  const addServicesLabel=usePrototypeCopy('Добавить к поездке','Добавить услуги к поездке');
  const ctx=useBooking(),flow=useFlow(),d=ctx.commerce.draft!;
- let rewardQuote;try{if(page==='checkout')rewardQuote=quoteDraft(ctx.commerce,ctx.user?.phone||null);}catch{}
+ let rewardQuote;try{if(page==='checkout')rewardQuote=previewBookingQuote(ctx.commerce,ctx.user?.phone||null);}catch{}
  const hotelLoyalty=page==='checkout'&&ctx.user?hotelLoyaltySnapshot(ctx.commerce,ctx.user.phone,d.hotelId,d.rateId):undefined;
  const current=flow.current.id===page,mainRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(isDesktop&&current&&ctx.error)mainRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();},[ctx.error,current]);
@@ -176,7 +177,7 @@ export function BookingFlow(props:Props){
  const saveBookingContact=()=>{if(saveContact)props.onSaveCompanion(currentDraft.contact);};
  const pay=()=>{if(lock.current)return;if(!props.user){props.onLogin();return;}const draft=currentDraft;if(Object.keys(contactErrors(draft.contact)).length){setError('Проверьте обязательные поля гостя');return;}const guestError=additionalGuestError(draft);if(guestError){setError(guestError);return;}let expected;try{expected=quoteDraft(props.commerce,props.user.phone);}catch(e){setError((e as Error).message);return;}const quote=expected,owner=props.user.phone,draftId=draft.id;if(isDesktop)saveBookingContact();keyboard.hide();if(draft.method==='online'&&(quote.paymentSchedule?.nowMinor??quote.cashDueMinor)>0){try{props.setCommerce(beginBookingPayment(props.commerce,owner,quote));setPaymentOpened(true);setCompleted(draftId);setError('');}catch(e){setError((e as Error).message);}return;}lock.current=true;setBusy(true);setError('');const fail=props.failNext;props.onPaymentAttempt();timer.current=setTimeout(()=>{try{const next=latest.current;if(next.user?.phone!==owner||next.commerce.draft?.id!==draftId)throw Error('Условия изменились. Повторите подтверждение');const paid=commitBooking(next.commerce,owner,quote,fail?'failure':'success');next.setCommerce(paid);setCompleted(draftId);}catch(e){setError((e as Error).message);}finally{lock.current=false;setBusy(false);}},interactionMotion.paymentWaitMs);};
  const ctx={...props,busy,pay,error,setError,saveContact,setSaveContact:(checked:boolean)=>setSaveContactFor(checked?contactKey:null),saveBookingContact,editGuest:(index:number)=>{keyboard.hide();props.setCommerce(s=>s.draft?{...s,draft:prefillAdditionalGuest(s.draft,props.user,index)}:s);setGuestIndex(index);setEdit('secondGuest');},edit:(s:'search'|'dates'|'guests'|'services'|'room'|'secondGuest'|'wishes'|'arrival'|'departure')=>{keyboard.hide();setEdit(s);}};
- const confirmed=props.commerce.bookings.find(b=>b.id===(completed|| (props.commerce.draft?.step==='confirmation'?props.commerce.draft.id:null)));
+ const confirmed=props.commerce.bookings.find(b=>props.user&&visibleBooking(props.commerce,props.user.phone,b)&&b.id===(completed|| (props.commerce.draft?.step==='confirmation'?props.commerce.draft.id:null)));
  if(confirmed)return <BookingRecord onToast={props.onToast} initialPaymentOpen={paymentOpened} confirmation booking={confirmed} commerce={props.commerce} setCommerce={props.setCommerce} onBack={()=>props.onTrip(confirmed.id)} onSearch={()=>props.onNavigate('find')} failNext={props.failNext} onPaymentAttempt={props.onPaymentAttempt}/>;
  const EditSheet=edit==='arrival'||edit==='departure'?ServiceSheet:BottomSheet;
  const starting=['hotel','rooms','guest','checkout','confirmation','services'].includes(currentDraft.step)?currentDraft.step:'hotel';

@@ -1,3 +1,4 @@
+import {DeferredImage} from '../DeferredImage';
 import {useId,useState,type ReactNode} from 'react';
 import {isDesktop} from '../desktop/surface';
 import {Carousel} from '../mobile';
@@ -18,8 +19,8 @@ const ideaArtwork={
 } satisfies Record<TripIdea['id'],{palette:string;file:string}>;
 
 function TripIdeaCover({idea,position=idea.position}:{idea:TripIdea;position?:string}){
- return <img className="trip-idea-cover" src={tripIdeaPhoto(`${idea.id}.jpg`)} style={{objectPosition:position}}
-  alt="" loading="lazy" decoding="async" draggable={false}/>;
+ return <DeferredImage className="trip-idea-cover" src={tripIdeaPhoto(`${idea.id}.jpg`)} style={{objectPosition:position}}
+  alt="" draggable={false}/>;
 }
 
 function TripIdeaPrice({idea,condition=idea.condition,caption=idea.priceCaption}:{
@@ -64,8 +65,8 @@ function IllustratedTripIdeaCard({idea,expanded,onToggle,onOpen}:{
   <div className="trip-idea-v3-preview">
    <span className="find-offer-copy"><strong>{idea.title}</strong></span>
    {idea.promotion!=='none'&&idea.badge&&<span className="trip-idea-badge trip-idea-v3-badge">{idea.badge}</span>}
-   <img className="find-offer-art" src={tripIdeaPhoto(`illustrations/${file}`)} alt="" width={840} height={630}
-    loading="lazy" decoding="async" draggable={false}/>
+   <DeferredImage className="find-offer-art" src={tripIdeaPhoto(`illustrations/${file}`)} alt="" width={840} height={630}
+    draggable={false}/>
   </div>
   <div className="trip-idea-v3-details" id={id}>
    <TripIdeaCover idea={idea} position={idea.id==='car'?'center bottom':undefined}/>

@@ -1,5 +1,6 @@
 import {novemberEditorialText} from '../../prototype/domain/novemberEditorialText.mjs';
 import './appTheme';
+import './startupFonts';
 import './theme.css';
 import './theme-contrast.css';
 import {tripEditorialText} from '../../prototype/domain/tripEditorialText.mjs';
@@ -56,7 +57,9 @@ import {RewardsContent,HotelProgramAction,isRewardsRoute,rewardsTitle,rewardsBac
 import {ProfilePage,ProfileStyle} from './hotelier/ProfilePage';
 import {HotelierHeader,HotelierProfileBadge,HotelierInfoSheet,HotelierSharePage} from './hotelier/HotelierBenefits';
 import {HotelierFlow,HotelierInvitation,HotelierBanner,HotelierDemoControls,HotelierPortal} from './hotelier/HotelierFlow';
-import {syncVerification,hotelierLabels,bannerStamp,invitationData,registerHotelierInterest} from './hotelier/verification';
+import {scopeBookingDraft} from './booking/bookingSession';
+import {useCommerceStorage} from './booking/useCommerceStorage';
+import {hotelierLabels,bannerStamp,invitationData,registerHotelierInterest} from './hotelier/verification';
 import {searchOptions} from './booking/filterSchema';
 import {TripScenarioControls} from './booking/TripScenarioControls';
 import {activateTripScenario,restoreTripData,type TripScenario} from './booking/demoTripScenarios';
@@ -158,10 +161,12 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const [breakfastOpen,setBreakfastOpen]=useState(false);
  const [breakfastMode,setBreakfastMode]=useState<'buffet'|'room'>('buffet');
  const openServiceOrder=(id:string,payNow=false)=>{setBreakfastOpen(false);setServicePayNow(payNow);setServiceOrderId(id);};
- const [commerce,setCommerce]=useState<Commerce>(bookingSeed.data),[bookingMemory,setBookingMemory]=useState(bookingSeed.memory),[failNext,setFailNext]=useState(!!catalogueScene?.failPayment);
+ const [storedCommerce,setCommerce]=useState<Commerce>(bookingSeed.data),[bookingMemory,setBookingMemory]=useState(bookingSeed.memory),[failNext,setFailNext]=useState(!!catalogueScene?.failPayment);
+ const [state,setState]=useState<State>(seed.data),[memory,setMemory]=useState(seed.memory),[routeState,setRoute]=useState(()=>catalogueScene?.route||initialRoute()),[onboardingRun,replayOnboarding]=useState(0);
+ const commerce=scopeBookingDraft(storedCommerce,state.activePhone);
+ if(commerce!==storedCommerce)setCommerce(commerce);
  const fixtureDraft=fixture?.commerce.draft;
  const summaryExample=fixtureDraft&&commerce.draft?.id===fixtureDraft.id&&commerce.draft.rateId===fixtureDraft.rateId?catalogueScene?.bookingSummary:undefined;
- const [state,setState]=useState<State>(seed.data),[memory,setMemory]=useState(seed.memory),[routeState,setRoute]=useState(()=>catalogueScene?.route||initialRoute()),[onboardingRun,replayOnboarding]=useState(0);
  // A saved pending flag alone does not make a returning session eligible.
  const firstSearchOwner=useRef(catalogueScene?.firstFind?seed.data.activePhone:null);
  const [styleSearch,setStyleSearch]=useState<{owner:string;value:RecentSearch;hotelId?:string;fromBanner?:boolean}|null>(null);
@@ -206,7 +211,23 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  const door=useDoorAction(commerce,setCommerce,user?.phone,route,setToast);
  const [pendingRoute,setPendingRoute]=useState<string|null>(null);const appRef=useRef<HTMLDivElement>(null);const routeRef=useRef(route),dirtyRef=useRef(dirty),focusBeforeSheet=useRef<HTMLElement|null>(null);
  const keyboard=useKeyboard(),insets=useKeyboardInsets();
- useEffect(()=>{if(catalogueScene||!user||bookingMemory)return;const sync=()=>{try{const remote=decodeCommerce(localStorage.getItem(COMMERCE_KEY));setCommerce(s=>syncVerification(s,remote,user.phone));}catch{/* Existing storage banner covers unavailable local persistence. */}};const changed=(e:StorageEvent)=>{if(e.key===COMMERCE_KEY)sync();};window.addEventListener('storage',changed);window.addEventListener('focus',sync);document.addEventListener('visibilitychange',sync);return()=>{window.removeEventListener('storage',changed);window.removeEventListener('focus',sync);document.removeEventListener('visibilitychange',sync);};},[user?.phone,bookingMemory]);
+ useCommerceStorage(bookingSeed.data,commerce,setCommerce,!!catalogueScene||bookingMemory,
+  ()=>setBookingMemory(true),()=>setToast(selectPrototypeText(copy,'Бронь изменилась в другой вкладке. Проверьте данные.','Бронь изменена в другой вкладке. Проверьте данные')));
+ useEffect(()=>{
+  if(catalogueScene||memory)return;
+  const syncProfile=(event:StorageEvent)=>{
+   if(event.key!==STORAGE_KEY)return;
+   try{
+    const next=decodeState(localStorage.getItem(STORAGE_KEY));
+    if(next.activePhone!==state.activePhone){
+     setSheet(null);setAddingBooking(false);setAccessLocked(shouldLockOnStartup(next,isDesktop));
+     setState(next);
+    }
+   }catch{setMemory(true);}
+  };
+  window.addEventListener('storage',syncProfile);
+  return()=>window.removeEventListener('storage',syncProfile);
+ },[state.activePhone,memory]);
  useEffect(()=>{if(november&&novemberHidden.includes(routeState)){setRoute('profile');history.replaceState(null,'','#profile');return;}if(november&&(routeState.startsWith('loyalty-program/')||routeState.startsWith('loyalty-connect/'))){setRoute('loyalty-programs');history.replaceState(null,'','#loyalty-programs');return;}if(routeState!==route&&!desktopReviewOpen){setState(s=>({...s,returnTo:routeState}));setSheet(null);setRoute(route);history.replaceState(null,'','#'+route);}},[routeState,route,november,desktopReviewOpen]);
  const searchSequence=useRef(false),searchSequenceHotel=useRef<string|undefined>(undefined);
  const searchReturn=useRef('find'),hotelReturn=useRef('results');const [mapHotel,setMapHotel]=useState('orbit-sea');const [mapOrigin,setMapOrigin]=useState('inset(30% 16px 42% 16px round 24px)');
@@ -218,7 +239,6 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  useEffect(()=>{if(user)setCommerce(s=>ensureDemoHotelPoints(ensureDemoPointsHistory(ensureWelcomePoints(ensureAccount(s,user.phone,{hotelLoyalty:false}),user.phone),user.phone),user.phone));},[user?.phone,commerce.welcomePoints?.[user?.phone||'']]);
  useEffect(()=>{if(user&&(route==='hotelier'||state.hotelierOnboarding)){setCommerce(s=>registerHotelierInterest(s,user.phone,state.hotelierOnboarding?state.hotelierInviter:undefined));if(route==='trips'&&state.hotelierOnboarding)setState(s=>({...s,hotelierOnboarding:false}));}},[user?.phone,route,state.hotelierOnboarding]);
  useEffect(()=>{if(new URLSearchParams(location.search).get('scenario')==='friend-invite')setState(s=>({...s,hotelierOnboarding:false,hotelierInviter:undefined,returnTo:'trips'}));},[]);
- useEffect(()=>{if(!catalogueScene&&!bookingMemory){try{localStorage.setItem(COMMERCE_KEY,JSON.stringify(commerce));}catch{setBookingMemory(true);}}},[commerce,bookingMemory]);
  useEffect(()=>{if(route==='booking-flow'&&!commerce.draft)go('find',true);},[route,commerce.draft]);
  const demoBooking=route==='trips'&&user?selectedTrip(commerce,user.phone):currentBooking;
  const previousStay=useRef({id:demoBooking?.id,status:demoBooking?.stay?.status});
@@ -393,7 +413,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    searchSort:'recommended',
   },collectionSearch(state.search,'anywhere')));
   go('results');
- }else if(action==='rewards')go('rewards');else if(action==='repeat'){const b=commerce.bookings.find(b=>b.id===id);if(b){const h=catalog.hotels.find(h=>h.id===b.draft.hotelId)!;const next={...commerce,search:{...commerce.search,city:h.city}};try{setCommerce(startDraft(next,h.id,crypto.randomUUID()));hotelReturn.current='trips';go('booking-flow');}catch{setCommerce(next);go('find');setToast('Выберите новые даты поездки');}}}else go('trip-'+action);}
+ }else if(action==='rewards')go('rewards');else if(action==='repeat'){const b=commerce.bookings.find(b=>b.id===id);if(b){const h=catalog.hotels.find(h=>h.id===b.draft.hotelId)!;const next={...commerce,search:{...commerce.search,city:h.city}};try{setCommerce(startDraft(next,h.id,crypto.randomUUID(),user?.phone));hotelReturn.current='trips';go('booking-flow');}catch{setCommerce(next);go('find');setToast('Выберите новые даты поездки');}}}else go('trip-'+action);}
  function openNotification(id:string,preview?:NoticeItem){
   if(!user)return;setPushPreview(null);
   const context=preview&&preview.kind!=='price'&&!appNotices(commerce,user.phone).some(n=>n.id===id)?{...commerce,appNotices:[...(commerce.appNotices||[]),{...preview,kind:preview.kind,owner:user.phone,demo:true as const}]}:commerce;

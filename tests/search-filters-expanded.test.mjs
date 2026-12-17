@@ -31,8 +31,8 @@ test('Питание OR выбирает соответствующий тари
  }
  assert.equal(ids(filtered(token('Питание','Полный пансион'),token('Питание','Всё включено'))).length,2);
 });
-test('Цена по умолчанию за всё проживание, точные включительные границы, без баллов',()=>{
- const s=ensureAccount(state(),'owner'),offer=discoveryOffers(s,'owner').find(v=>v.h.id==='kazan-apart'),p=offer.q.lodgingMinor;assert.ok(offer.q.hotelDiscountMinor>0);assert.equal(priceMode(s),'stay');
+test('Цена по умолчанию за всё проживание, точные включительные границы с баллами',()=>{
+ const s=ensureAccount(state(),'owner'),offer=discoveryOffers(s,'owner').find(v=>v.h.id==='kazan-apart'),p=offer.q.cashDueMinor;assert.ok(p<offer.q.lodgingMinor);assert.ok(offer.q.hotelDiscountMinor>0);assert.equal(priceMode(s),'stay');
  assert.ok(discoveryOffers({...s,priceMode:'stay',priceRangeMinor:{min:p,max:p}},'owner').some(v=>v.h.id===offer.h.id));
  assert.ok(!discoveryOffers({...s,priceMode:'stay',priceRangeMinor:{min:null,max:p-100}},'owner').some(v=>v.h.id===offer.h.id));
  assert.equal(priceMode({...s,maxNightly:5000}),'night');

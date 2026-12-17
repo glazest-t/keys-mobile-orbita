@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {DeferredImage} from '../DeferredImage';
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {Carousel} from '../mobile';
 import {IconButton} from '../ui';
 
@@ -8,7 +9,7 @@ export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=
  sticker?:ReactNode;
 }){
  const root=useRef<HTMLDivElement>(null);
- const [active,setActive]=useState(0);
+ const [active,setActive]=useState(photoIndex);
  const [scrolling,setScrolling]=useState(false);
  const scrollTimer=useRef<number|undefined>(undefined);
  useEffect(()=>()=>window.clearTimeout(scrollTimer.current),[]);
@@ -28,9 +29,9 @@ export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=
    showCounter();
   }
  };
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const track=root.current?.querySelector<HTMLElement>('.hotel-photo-carousel');
-  if(!allowPhotoDrag)setActive(photoIndex);
+  setActive(photoIndex);
   if(track&&Math.round(track.scrollLeft/track.clientWidth)!==photoIndex)
    track.scrollTo({left:photoIndex*track.clientWidth,behavior:'instant'});
  },[allowPhotoDrag,photoIndex]);
@@ -47,9 +48,9 @@ export function HotelCardPhotos({name,photos,onOpen,showArrows=false,photoIndex=
   navigate(event.key==='ArrowRight'?1:-1);
  }}>
   {allowPhotoDrag?<Carousel ariaLabel={`Фотографии: ${name}`} className="hotel-photo-carousel" contentClassName="hotel-photo-track">
-   {photos.map((src,index)=><button type="button" key={src} className="photo-open" tabIndex={index===active?0:-1} onClick={()=>onOpen(index)} aria-label={`Посмотреть ${name} · фото ${index+1} из ${photos.length}`}><img src={src} alt={`${name} · фото ${index+1}`} draggable={false}/></button>)}
+   {photos.map((src,index)=><button type="button" key={src} className="photo-open" tabIndex={index===active?0:-1} onClick={()=>onOpen(index)} aria-label={`Посмотреть ${name} · фото ${index+1} из ${photos.length}`}><DeferredImage src={src} alt={`${name} · фото ${index+1}`} draggable={false}/></button>)}
   </Carousel>:<button type="button" className="photo-open" onClick={()=>onOpen(active)} aria-label={`Посмотреть ${name} · фото ${active+1} из ${photos.length}`}>
-   <img src={photos[active]} alt={`${name} · фото ${active+1}`} draggable={false}/>
+   <DeferredImage src={photos[active]} alt={`${name} · фото ${active+1}`} draggable={false}/>
   </button>}
   {showArrows&&photos.length>1&&<div className="hotel-card-photo-arrows">
    <IconButton name="chevron-right" mirrored label={`Предыдущее фото: ${name}`} disabled={active===0} onClick={()=>navigate(-1)}/>

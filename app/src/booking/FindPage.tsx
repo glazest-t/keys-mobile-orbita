@@ -1,3 +1,4 @@
+import {DeferredImage} from '../DeferredImage';
 import {useMemo,type Dispatch,type SetStateAction} from 'react';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {entryEditorialText} from '../entryEditorialText.ts';
@@ -54,7 +55,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
   const preview=clearFilters({...commerce,search,searchSort:'reviews-desc'});
   const offers=discoveryOffers(preview,owner);
   const top=offers.filter(({h})=>hotelVisual(h.id).rating>topHotelRating)
-   .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.lodgingMinor-b.q.lodgingMinor)
+   .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.cashDueMinor-b.q.cashDueMinor)
    .slice(0,8);
   const similar=similarStayOffers(commerce,owner,offers,new Set(top.map(({h})=>h.id)));
   return {search,top,similar};
@@ -63,7 +64,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
   onOpen(h.id,q.rateId,{...featuredHotels.search,city:h.city});
  const offerCards=specialOffers.map(offer=><button type="button" className="find-offer-card" key={offer.id} data-offer={offer.art} onClick={()=>onCollection(offer.id)}>
   <span className="find-offer-copy"><strong>{offer.title}</strong><span>{offer.description}</span></span>
-  <img className="find-offer-art" src={specialOfferArtwork(offer.art)} alt="" width="560" height="560" loading="lazy" decoding="async" draggable={false}/>
+  <DeferredImage className="find-offer-art" src={specialOfferArtwork(offer.art)} alt="" width="560" height="560" draggable={false}/>
   <span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>
  </button>);
  const preferencesArrow=<span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>;
@@ -75,7 +76,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
  </button>)}</Carousel></section>}
  {!november&&<><button type="button" className="find-swipe" onClick={onSwipe} aria-label="Подбор по свайпу"><div><small>Ищете вдохновение?</small><h2>Подбор по свайпу</h2><p>Смахивайте отели — запомним, что нравится</p><span className="k-button primary" aria-hidden="true">Начать<Icon name="chevron-right" size={16}/></span></div><div className="find-source-art" aria-hidden="true" dangerouslySetInnerHTML={{__html:swipeArt}}/></button>
  <button type="button" className="find-hot-deals" onClick={()=>onCollection('discount')} aria-label="Горячие скидки: от 10% на проживание — смотреть отели"><span className="find-deals-copy"><strong>Горячие<br/>скидки</strong><small>От 10% на проживание</small><span className="find-deals-action">Смотреть отели</span></span><img className="find-deals-ticket" src="/brand/illustrations/hot-deals-ticket.png" alt="" width="140" height="108" draggable={false}/></button></>}
- {!!commerce.viewedHotels?.length&&<section className="find-section"><h2 className="find-recent-heading">Вы недавно смотрели</h2><Carousel ariaLabel="Просмотренные отели" contentClassName="viewed-hotels">{commerce.viewedHotels.map(id=>catalog.hotels.find(h=>h.id===id)).filter(h=>!!h).map(h=><button key={h.id} onClick={()=>onOpen(h.id)}><img src={hotelPhoto(h.id)} alt=""/><strong>{h.name}</strong><span className="hotel-card-meta"><HotelStarsBadge stars={hotelVisual(h.id).stars}/><small>{h.city}</small></span></button>)}</Carousel></section>}
+ {!!commerce.viewedHotels?.length&&<section className="find-section"><h2 className="find-recent-heading">Вы недавно смотрели</h2><Carousel ariaLabel="Просмотренные отели" contentClassName="viewed-hotels">{commerce.viewedHotels.map(id=>catalog.hotels.find(h=>h.id===id)).filter(h=>!!h).map(h=><button key={h.id} onClick={()=>onOpen(h.id)}><DeferredImage src={hotelPhoto(h.id)} alt=""/><strong>{h.name}</strong><span className="hotel-card-meta"><HotelStarsBadge stars={hotelVisual(h.id).stars}/><small>{h.city}</small></span></button>)}</Carousel></section>}
  {showTripIdeas?<FindTripIdeas key={specialOffersMode} illustrated={specialOffersMode==='variant-3'} onCollection={onCollection}/>:<section className="find-section find-feature-section find-offers" aria-labelledby="find-offers-title">
   <h2 id="find-offers-title">Спецпредложения</h2>
   {isDesktop?<div className="find-offer-track">{offerCards}</div>:<Carousel ariaLabel="Баннеры спецпредложений" contentClassName="find-offer-track">{offerCards}</Carousel>}
@@ -88,7 +89,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
    {popularCityCards.map(([city,photo])=>{
     const price=cityPrices.get(city);
     return <button type="button" className="find-city-card" key={city} onClick={()=>onSearch({...commerce.search,city})}>
-     <span className="find-city-photo"><img src={`/assets/popular-cities/${photo}.jpg`} alt="" loading="lazy" decoding="async" draggable={false}/></span>
+     <span className="find-city-photo"><DeferredImage src={`/assets/popular-cities/${photo}.jpg`} alt="" draggable={false}/></span>
      <span className="find-city-caption">
       <span className="find-city-label">
        <span className="find-city-name">{city}</span>
@@ -107,7 +108,7 @@ export function FindPage({commerce,owner,setCommerce,onEdit,onSearch,onOpen,onSw
    {isDesktop&&preferencesArrow}
   </div>
   <div className={isDesktop?'find-preferences-art':'find-preferences-art find-offer-art'} aria-hidden="true">
-   <img src="/brand/illustrations/find-preferences.png" width={1588} height={990} alt="" draggable={false} loading="lazy" decoding="async"/>
+   <DeferredImage src="/brand/illustrations/find-preferences.png" width={1588} height={990} alt="" draggable={false}/>
   </div>
   {!isDesktop&&preferencesArrow}
   <button type="button" className="find-preferences-action" aria-label="Настроить предпочтения" onClick={onOpenPlans}/>

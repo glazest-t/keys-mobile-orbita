@@ -34,7 +34,7 @@
 npm --prefix app run dev -- --host 127.0.0.1
 npm --prefix app run check:runtime
 npm --prefix app run build
-node --experimental-strip-types --test tests/*.test.mjs app/tests/auth.test.mjs
+npm --prefix app run test:logic
 python3 scripts/validate_brand.py
 python3 scripts/validate_product_spec.py
 ```

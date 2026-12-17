@@ -1,3 +1,4 @@
+import {bookingDay} from '../booking/bookingDay.ts';
 import {agentExamples} from '../booking/hotelAgent';
 import {sendTripMessage} from '../booking/trip';
 import type {BookingSummaryExample} from '../booking/BookingSummary';
@@ -35,7 +36,7 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  const initial=initialCommerce();
  const now=Date.now();
  const agent=scene.id==='trip-chat'&&typeof location!=='undefined'&&agentExamples.find(example=>example.id===new URLSearchParams(location.search).get('agent'));
- const futureDates=['record-cancel','hotel-route'].includes(scene.id)?{checkIn:new Date(now+7*86400000).toISOString().slice(0,10),checkOut:new Date(now+9*86400000).toISOString().slice(0,10)}:undefined;
+ const futureDates=['record-cancel','hotel-route'].includes(scene.id)?{checkIn:bookingDay(now+7*86400000),checkOut:bookingDay(now+9*86400000)}:undefined;
  let commerce=scene.loyalty===false
   ?ensureAccount(initial,owner,{hotelLoyalty:false})
   :activateTripScenario(initial,owner,agent?'upcoming':(scene.trip||'empty') as TripScenario,'catalogue-booking',now,futureDates);
@@ -49,7 +50,7 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(isDesktop&&(scene.nearbyDates||['booking-hotel','results'].includes(scene.id))){
   // Leave two earlier dates in the catalogue carousel so both arrows can be used.
   const search=commerce.search;
-  const today=new Date(now).toLocaleDateString('en-CA');
+  const today=bookingDay(now);
   const offset=Math.max(0,Date.parse(today)+2*86400000-Date.parse(search.checkIn));
   const shift=(date:string)=>new Date(Date.parse(date)+offset).toISOString().slice(0,10);
   commerce={...commerce,search:{...search,checkIn:shift(search.checkIn),checkOut:shift(search.checkOut)}};
@@ -73,11 +74,11 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.id==='favorite-list')commerce=saveFavoriteList(commerce,owner,'swipe-picks',selectPrototypeText(getPrototypeText(),'Подбор по свайпу','Планы на выходные'));
  commerce=favoriteNavigation(commerce,owner,{selectedId:'swipe-picks'});
  const watch=startDraft(commerce,'orbit-sea','catalogue-watch',owner);
- commerce=savePriceWatch(commerce,owner,watch.draft!,{mode:'any',targetMinor:null,push:true,active:true,priceMinor:quoteDraft(watch,owner).cashDueMinor+550000});
+ commerce=savePriceWatch(commerce,owner,watch.draft!,{mode:'any',targetMinor:null,push:true,active:true,priceMinor:quoteDraft(watch,owner).lodgingMinor+550000});
  if(scene.swipe)commerce=saveSwipePreferences(commerce,owner,['nature','spa'],true);
  if(scene.styleStudy){
   const {city,themes}=scene.styleStudy;
-  const today=Date.parse(new Date(now).toLocaleDateString('en-CA'));
+  const today=Date.parse(bookingDay(now));
   const dateAfter=(days:number)=>new Date(today+days*86400000).toISOString().slice(0,10);
   commerce=saveSwipePreferences({...commerce,search:{...commerce.search,city,checkIn:dateAfter(7),checkOut:dateAfter(10),adults:2,childrenAges:[]}},owner,themes,true);
  }

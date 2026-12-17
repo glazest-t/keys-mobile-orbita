@@ -1,3 +1,4 @@
+import {bookingDay} from './bookingDay.ts';
 import {useCallback,useState,type ReactNode} from 'react';
 import {CalendarMonths} from './CalendarMonths';
 import {isDesktop} from '../desktop/surface';
@@ -23,7 +24,7 @@ export function GuestPicker({value,onSave,showTripFeatures=false}:{value:Search;
 const calendarDayLabel=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'});
 
 export function Calendar({value,onChange,visibleMonths=1}:{value:Search;onChange:(s:Search)=>void;visibleMonths?:1|2}){
- const [choosingEnd,setChoosingEnd]=useState(()=>!!value.checkIn&&!value.checkOut),[month,setMonth]=useState(()=>value.checkIn?new Date(value.checkIn+'T12:00:00'):new Date());const today=new Date().toLocaleDateString('en-CA');
+ const [choosingEnd,setChoosingEnd]=useState(()=>!!value.checkIn&&!value.checkOut),[month,setMonth]=useState(()=>new Date((value.checkIn||bookingDay())+'T12:00:00'));const today=bookingDay();
  const year=month.getFullYear(),m=month.getMonth();
  const grid=useCallback((date:Date)=>{const y=date.getFullYear(),mo=date.getMonth(),offset=(date.getDay()+6)%7,total=new Date(y,mo+1,0).getDate();
  return <div className="calendar-grid">{['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=><small key={d}>{d}</small>)}{Array.from({length:offset},(_,i)=><span key={'gap'+i}/>)}{Array.from({length:total},(_,i)=>{const day=`${y}-${String(mo+1).padStart(2,'0')}-${String(i+1).padStart(2,'0')}`,start=day===value.checkIn,end=day===value.checkOut,inRange=day>value.checkIn&&day<value.checkOut;return <button type="button" key={day} disabled={day<today} aria-label={calendarDayLabel.format(new Date(day+'T12:00:00'))} aria-pressed={start||end} className={(start?'selected range-start':end?'selected range-end':inRange?'range':'')} onClick={()=>{if(choosingEnd&&day>value.checkIn){onChange({...value,checkOut:day});setChoosingEnd(false);}else{onChange({...value,checkIn:day,checkOut:''});setChoosingEnd(true);}}}><span>{i+1}</span></button>;})}</div>;},[value,onChange,choosingEnd,today]);

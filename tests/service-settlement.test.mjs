@@ -5,6 +5,8 @@ import {requestBreakfastStay,requestBreakfast,requestEarly} from '../app/src/boo
 import {respondToService,serviceQuote,payService,cancelPaidService,serviceCancellation} from '../app/src/booking/serviceSettlement.ts';
 import {tripFacts} from '../app/src/booking/trip.ts';
 import {previewAmendment} from '../app/src/booking/amendment.ts';
+import {bookingPaymentView} from '../app/src/booking/bookingPaymentView.ts';
+
 const owner='+79001234567',now='2026-10-22T12:00:00Z',id='services';
 function fixture(early=false,friendly=false){let s=ensureAccount(initialCommerce(),owner);s.search={...s.search,adults:2,checkIn:'2026-11-13',checkOut:'2026-11-15'};s=startDraft(s,'orbit-sea',id);s.draft.contact={name:'Анна',surname:'Примерова',phone:owner,email:'anna@example.test'};s.draft.usePoints=false;if(friendly){s.accounts[owner].hotelierStatus='approved';s.draft.rateId=catalog.rates.find(r=>r.roomId===s.draft.roomId&&r.id.includes('friendly')).id;}s=commitBooking(s,owner,quoteDraft(s,owner),'success',now);if(early){const legacy=requestEarly(s,owner,id,'09:00','r',now);legacy.bookings[0].serviceRequests[0].status='pending';delete legacy.bookings[0].serviceRequests[0].settlement;return legacy;}return requestBreakfast(s,owner,id,{mode:'room',date:'2026-11-14',time:'08:00',persons:2,comment:''},'r',now);}
 function paid(s,usePoints=true){s=respondToService(s,owner,id,'r','confirm',now);return payService(s,owner,id,'r',serviceQuote(s,owner,id,'r',usePoints,now),'sbp','success',now);}
@@ -45,4 +47,27 @@ test('Завтрак на другой день имеет независиму�
  s=cancelPaidService(s,owner,id,'extra',now);
  assert.deepEqual(r(s),first);
  assert.equal(s.bookings[0].serviceRequests[1].status,'cancelled');
+});
+
+test('Сводка и расчёт совпадают при общей отмене с возвратом денег, баллов или удержанием',()=>{
+ for(const [early,points,at] of [[false,false,now],[false,true,now],[true,false,'2026-11-12T07:00:00Z']]){
+  const original=paid(fixture(early),points),before=cancellationPreview(original.bookings[0],at);
+  const b=cancelBooking(original,owner,id,at).bookings[0];
+  for(const entry of [b,structuredClone(b)]){
+   if(entry!==b)delete entry.serviceRequests[0].cancelledWithBooking;
+   const view=bookingPaymentView(entry);
+   assert.equal(view.refundCash,before.cashReturn);
+   assert.equal(view.returnedPoints,before.pointsReturn*100);
+   assert.equal(view.penalty,before.penalty);
+  }
+ }
+});
+test('Ранее отменённый завтрак и услуга, отменённая вместе с бронью, учтены по одному разу',()=>{
+ let s=cancelPaidService(paid(fixture(),false),owner,id,'r',now);
+ s=requestBreakfast(s,owner,id,{mode:'room',date:'2026-11-14',time:'08:00',persons:2,comment:''},'new',now);
+ s=respondToService(s,owner,id,'new','confirm',now);
+ s=payService(s,owner,id,'new',serviceQuote(s,owner,id,'new',true,now),'sbp','success',now);
+ const view=bookingPaymentView(cancelBooking(s,owner,id,now).bookings[0]);
+ assert.equal(view.refundCash,s.bookings[0].operation.paidCashMinor+360000);
+ assert.equal(view.returnedPoints,360000);
 });

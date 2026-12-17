@@ -10,7 +10,8 @@ test('Диапазон цены нормализует обратные, одн�
 });
 test('Цена за ночь фильтрует проживание после скидки, с включёнными границами',()=>{
  const owner='+79001234567';const s=ensureAccount(search(),owner);const offer=discoveryOffers(s,owner).find(v=>v.h.id==='orbit-sea');
- const price=offer.q.lodgingMinor/offer.q.nights;
+ const price=Math.round(offer.q.cashDueMinor/offer.q.nights/100)*100;
+ assert.ok(offer.q.applied.pointsMinor>0);
  assert.ok(offer.q.hotelDiscountMinor>0);
  assert.ok(discoveryOffers({...s,priceRangeMinor:{min:price,max:price}},owner).some(v=>v.h.id==='orbit-sea'));
  assert.ok(!discoveryOffers({...s,priceRangeMinor:{min:null,max:price-1}},owner).some(v=>v.h.id==='orbit-sea'));

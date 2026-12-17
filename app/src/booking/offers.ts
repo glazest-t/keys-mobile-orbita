@@ -3,7 +3,7 @@ import {getPrototypeVariant} from '../prototypeVariant.ts';
 import {swipePreferenceScore,travelStyleMatch} from './swipePreferences.ts';
 import {promotionBasisPoints} from './promotions.ts';
 import {isEarlyOfferCheckIn,isNearOfferCheckIn,minimumLongStayNights,specialOffers} from './specialOffers.ts';
-import {type Commerce,catalog,searchHotels,bookingRateChoices,quoteDraft,startDraft,cancellationDeadline,nights} from './model.ts';
+import {type Commerce,catalog,searchHotels,pricedBookingRates,cancellationDeadline,nights} from './model.ts';
 import {catalogRateById,travelPlanRate} from './travelPlanCatalog.ts';
 import {hotelVisual} from './presentation.ts';
 import {hotelFacets} from './searchFacets.ts';
@@ -77,21 +77,22 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
  const useSavedStyle=!november&&rankByStyle;
  const themes=useSavedStyle?searchPlanThemes(commerce,owner):[];
  const includeStyleExamples=useSavedStyle&&!!commerce.swipePreferences?.[owner||'guest']?.themes.length;
- const compareRates=themes.length>0||commerce.search.childrenAges.length>0;
  const hotels=searchHotels(commerce,{includeStyleExamples,themes}).flatMap(h=>{
   const visual=hotelVisual(h.id),district=commerce.searchDistrict;
   if(visual.rating<(commerce.minRating||0)||district&&district.city===commerce.search.city&&hotelFacets(h.id)?.district!==district.name)return [];
   if(!filters.filter(f=>!f.includes(': ')).every(f=>matchesHotelFilter(commerce,h.id,'',f)))return [];
   const options={themes,fromSearch:true};
-  const candidates=bookingRateChoices(commerce,h.id,owner,options);
-  for(const rate of compareRates?candidates:candidates.slice(0,1)){
+  const candidates=pricedBookingRates(commerce,h.id,owner,options);
+  for(const {rate,q} of candidates){
    const complies=filterGroups.every(group=>{
     const values=groupValues(filters,group.name),matches=(value:string)=>matchesHotelFilter(commerce,h.id,group.name,value,rate.id)!==false;
     return !values.length||(group.mode==='or'?values.some(matches):values.every(matches));
    });
    if(!complies)continue;
-   const q=quoteDraft(startDraft(commerce,h.id,'preview',owner,undefined,{...options,rateId:rate.id}),owner);
-   if(matchesSearchPrice(commerce,q,range)&&(!discounted||promotionBasisPoints(h.id)>=1000&&q.hotelDiscountMinor>0)&&(commerce.collection!=='friendly'||rate.kind==='friendly_rate'))return [{h,q}];
+   if(discounted&&!(promotionBasisPoints(h.id)>=1000&&q.hotelDiscountMinor>0)||commerce.collection==='friendly'&&rate.kind!=='friendly_rate')continue;
+   if(matchesSearchPrice(commerce,q,range))return [{h,q}];
+   // In a regular search the price filter applies to the hotel's lowest offer.
+   if(!themes.length&&!commerce.search.childrenAges.length)break;
   }
   return [];
  });
@@ -101,7 +102,7 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
  }
  hotels.sort((a,b)=>{
   const av=hotelVisual(a.h.id),bv=hotelVisual(b.h.id);
-  if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.lodgingMinor,b.q.lodgingMinor,sort==='price-desc');
+  if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.cashDueMinor,b.q.cashDueMinor,sort==='price-desc');
   if(sort==='stars-asc'||sort==='stars-desc')return compareNumber(av.stars<0?NaN:av.stars,bv.stars<0?NaN:bv.stars,sort==='stars-desc');
   if(sort==='reviews-desc')return compareNumber(av.rating,bv.rating,true)||compareNumber(av.reviews,bv.reviews,true);
   if(sortByDiscount)return promotionBasisPoints(b.h.id)-promotionBasisPoints(a.h.id);

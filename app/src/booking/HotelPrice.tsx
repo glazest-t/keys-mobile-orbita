@@ -22,9 +22,9 @@ type Props={
 };
 
 export function HotelPrice({offer,loyalty,onClose}:Props){
- const {quote,rate,room,withPoints}=offer;
+ const {quote,rate,room}=offer;
  const {friendly,discountMinor}=ratePrice(quote);
- const hasPoints=withPoints.applied.pointsMinor>0;
+ const hasPoints=quote.applied.pointsMinor>0;
  const heading=usePrototypeCopy('Цена на выбранные даты','Самая низкая цена на ваши даты');
  const finalLabel=usePrototypeCopy('Стоимость проживания',discountMinor?'Проживание со скидками':'Стоимость проживания');
  const edited=usePrototypeText()==='edited';
@@ -59,12 +59,12 @@ export function HotelPrice({offer,loyalty,onClose}:Props){
      <dd>−{formatMoney(amountMinor)}</dd>
     </div>)}
     {hasPoints&&<div className="hotel-price-points-deduction">
-     <dt>Можно списать баллами</dt><dd>−{formatMoney(withPoints.applied.pointsMinor)}</dd>
+     <dt>Можно списать баллами</dt><dd>−{formatMoney(quote.applied.pointsMinor)}</dd>
     </div>}
    </dl>
   </details>}
   {hasPoints&&<dl className="hotel-price-with-points">
-   <div className="hotel-price-total"><dt>К оплате с учётом баллов</dt><dd>{formatMoney(withPoints.cashDueMinor)}</dd></div>
+   <div className="hotel-price-total"><dt>К оплате с учётом баллов</dt><dd>{formatMoney(quote.cashDueMinor)}</dd></div>
   </dl>}
   <Button dismissOnly variant="secondary" onClick={onClose}>Понятно</Button>
  </div>;

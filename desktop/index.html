@@ -3,6 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%brand/fonts/Onest-Variable.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="%BASE_URL%brand/fonts/Unbounded-Variable.woff2" crossorigin />
+    <script>
+      // Match appTheme.ts before the first paint, including embedded previews.
+      {
+        let theme = new URLSearchParams(location.search).get('theme')
+        if (!['light', 'dark', 'system'].includes(theme)) {
+          try { theme = localStorage.getItem('keys-orbita-theme') } catch {}
+        }
+        if (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.dataset.appTheme = 'dark'
+          document.documentElement.style.colorScheme = 'dark'
+        }
+      }
+    </script>
+    <link id="brand-fonts" rel="stylesheet" href="%BASE_URL%brand/fonts.css" />
     <title>Ключи — десктоп</title>
   </head>
   <body>

@@ -1,3 +1,4 @@
+import {bookingDay} from './bookingDay.ts';
 import {searchOptions,normalizeQuery,normalizeSpecialOfferCollection,recentSearchQuery,type RecentSearch} from './filterSchema.ts';
 import {hotelFacets} from './searchFacets.ts';
 import {catalog,nights,searchHotels,searchError,type Commerce,type Search} from './model.ts';
@@ -57,7 +58,7 @@ function dateAfter(date:string,days:number){
 export function collectionSearch(search:Search,kind:string,today?:string):Search{
  const idea=tripIdeaCollection(kind);
  if(idea)return tripIdeaSearch(idea,today?new Date(today+'T12:00:00Z'):undefined);
- today??=new Date().toLocaleDateString('en-CA');
+ today??=bookingDay();
  const offer=specialOffer(kind);
  if(offer){
   const validDates=Number.isFinite(Date.parse(search.checkIn))&&search.checkIn>=today&&nights(search)>=1&&nights(search)<=30;

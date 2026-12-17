@@ -142,10 +142,10 @@ test('The hotel overview previews the lowest cash price without selecting a rate
  const available=roomOffers(commerce,owner).flatMap(({rates})=>rates);
  assert.equal(best.quote.lodgingMinor,Math.min(...available.map(({quote})=>quote.lodgingMinor)));
  assert.ok(best.quote.lodgingMinor<quoteDraft(commerce,owner).lodgingMinor);
- assert.equal(best.quote.applied.pointsMinor,0);
- assert.equal(best.withPoints.cashDueMinor,best.quote.lodgingMinor-486000);
+ assert.deepEqual(best.quote.applied,{hotelPoints:1240,keysPoints:4860,pointsMinor:610000});
+ assert.equal(best.quote.cashDueMinor,best.quote.lodgingMinor-610000);
  assert.equal(commerce.payment.balances[`keys:${owner}`],4860);
- assert.equal(commerce.draft.usePoints,false);
+ assert.equal(commerce.draft.usePoints,true);
  assert.equal(commerce.draft.rateId,'sea-standard-breakfast');
 });
 
@@ -155,14 +155,18 @@ test('Hotel points can make a standard rate cheaper to pay than Friendly Rate',(
  s.payment.balances[`hotel:orbit-sea:${owner}`]=20000;
  const commerce=startDraft(s,'orbit-sea','best-with-points',owner);
  const best=lowestHotelOffer(commerce,owner);
- assert.equal(commerce.draft.rateId,'sea-friendly-rate');
+ assert.equal(commerce.draft.rateId,'sea-standard-rate');
  assert.equal(best.rate.id,'sea-standard-rate');
- assert.ok(best.quote.lodgingMinor>quoteDraft(commerce,owner).lodgingMinor);
- assert.deepEqual(best.withPoints.applied,{hotelPoints:20000,keysPoints:4860,pointsMinor:2486000});
- assert.equal(best.withPoints.cashDueMinor,best.quote.lodgingMinor-2486000);
+ const friendly=quoteDraft(startDraft(s,'orbit-sea','friendly',owner,undefined,{rateId:'sea-friendly-rate'}),owner);
+ assert.ok(best.quote.lodgingMinor>friendly.lodgingMinor);
+ assert.ok(best.quote.cashDueMinor<friendly.cashDueMinor);
+ assert.equal(friendly.applied.hotelPoints,0);
+ assert.equal(discoveryOffers(s,owner).find(o=>o.h.id==='orbit-sea').q.cashDueMinor,best.quote.cashDueMinor);
+ assert.deepEqual(best.quote.applied,{hotelPoints:20000,keysPoints:4860,pointsMinor:2486000});
+ assert.equal(best.quote.cashDueMinor,best.quote.lodgingMinor-2486000);
  s.payment.balances[`hotel:orbit-sea:${owner}`]=0;
  assert.equal(lowestHotelOffer(commerce,owner).rate.id,'sea-friendly-rate');
  s.payment.balances[`keys:${owner}`]=0;
  const withoutPoints=lowestHotelOffer(commerce,owner);
- assert.equal(withoutPoints.withPoints.cashDueMinor,withoutPoints.quote.lodgingMinor);
+ assert.equal(withoutPoints.quote.cashDueMinor,withoutPoints.quote.lodgingMinor);
 });

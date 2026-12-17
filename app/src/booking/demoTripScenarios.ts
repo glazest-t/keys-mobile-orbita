@@ -30,7 +30,7 @@ export function activateTripScenario(s:Commerce,owner:string,scenario:TripScenar
   return {...next,bookings,selectedBooking:bookings[0].id,historyDemo:true,payment:{...next.payment,operations:Object.fromEntries(bookings.map(b=>[b.operation.id,b.operation]))},demoTripSession:{owner,original}};
  }
  if(scenario!=='empty'){
-  const demoSearch={...search,...(scenario==='upcoming'?upcomingDemoStayDates(now,dates):dates)};
+  const demoSearch={...search,...(scenario==='upcoming'||scenario==='awaiting-payment'?upcomingDemoStayDates(now,dates):dates)};
   next=startDraft({...next,search:demoSearch},'orbit-sea',id,null,demoSearch.checkIn);
   next={...next,search};
   next={...next,draft:{...next.draft!,contact:{name:'Татьяна',surname:'Примерова',phone:owner,email:'tatyana@example.test'}}};

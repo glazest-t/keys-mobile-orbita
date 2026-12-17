@@ -22,13 +22,28 @@ if(mode==='catalogue'){
  await Promise.all([0,1].map(async()=>{const page=await browser.newPage({viewport:{width:1024,height:720},reducedMotion:'reduce'});while(index<scenes.length){const scene=scenes[index++];await check(scene.id,async()=>{await open(page,scene.id,scene.route);const metrics=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,text:document.body.innerText.trim().length,dialogs:[...document.querySelectorAll('.desktop-modal')].map(e=>{const r=e.getBoundingClientRect();return{top:r.top,bottom:r.bottom,height:innerHeight};})}));assert(metrics.scrollWidth<=metrics.width+2,'horizontal overflow '+JSON.stringify(metrics));assert(metrics.text>0,'empty scene');assert(metrics.dialogs.every(r=>r.top>=-1&&r.bottom<=r.height+1),'dialog outside viewport');if(['onboarding-2','swipe-preferences','swipe','wish-results','booking-payment','chats','trip-chat','notifications','profile','problem','hotelier-invite','loyalty-program'].includes(scene.id))await page.screenshot({path:path.join(out,`short-${scene.id}-pass6.png`)});});}await page.close();}));
 }else{
  const page=await browser.newPage({viewport:{width:1024,height:720}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await check('hotel-amenities-expanded',async()=>{
+  await open(page,'hotel-amenities','booking-flow');
+  const list=page.locator('.hotel-facilities-card:not([data-compact]) .hotel-facilities-groups');
+  await expect(list.locator('li').first()).toBeInViewport();
+  await expect(list.locator('.hotel-facility-group').nth(3)).toBeVisible();
+ });
  await check('long-chat-scroll-and-reading-position',async()=>{
   await open(page,'trip-chat','trip-chat');const input=page.getByRole('textbox',{name:'Сообщение отелю'}),scroll=page.locator('.hotel-chat-flow .desktop-scroll');
-  for(let i=0;i<7;i++){await input.fill(`Сообщение ${i+1}. Подскажите, пожалуйста, какие услуги доступны во время проживания и как заказать завтрак в номер?`);await input.press('Enter');await page.waitForTimeout(1300);}
-  await page.waitForTimeout(500);const bottom=await scroll.evaluate(e=>({gap:e.scrollHeight-e.clientHeight-e.scrollTop,range:e.scrollHeight-e.clientHeight}));assert(bottom.range>700,'fixture must overflow');assert(bottom.gap<5,'new message is not visible');
+  const entries=scroll.locator('.hotel-chat-entry');
+  for(let i=0;i<7;i++){await input.fill(`Сообщение ${i+1}. Подскажите, пожалуйста, какие услуги доступны во время проживания и как заказать завтрак в номер?`);await input.press('Enter');await expect(entries).toHaveCount((i+1)*2);}
+  assert(await scroll.evaluate(e=>e.scrollHeight-e.clientHeight)>700,'fixture must overflow');
+  // A rich reply opens at its beginning, keeping the question above the first photo.
+  const question=entries.nth(12).locator('.guest');
+  await expect(question).toContainText('Сообщение 7.');
+  await expect(question).toBeInViewport({ratio:0.95});
+  await expect(entries.last().locator('.assistant p').first()).toBeInViewport({ratio:0.5});
   const header=await page.locator('.hotel-chat-header').boundingBox(),composer=await page.locator('.hotel-chat-composer').boundingBox();assert(header.y>=72&&composer.y+composer.height<=720,'chat controls clipped');
   await input.fill('Спасибо!');await input.press('Enter');await scroll.hover();await page.mouse.wheel(0,-5000);await page.waitForTimeout(1700);assert((await scroll.evaluate(e=>e.scrollTop))<100,'reply stole reading position');
-  await input.fill('Где парковка?');await input.press('Enter');await page.waitForTimeout(1700);assert((await scroll.evaluate(e=>e.scrollHeight-e.clientHeight-e.scrollTop))<5,'sending must reveal the newest message');
+  await input.fill('Где парковка?');await input.press('Enter');
+  await expect(entries.last().locator('.guest')).toBeInViewport({ratio:0.95});
+  await expect(entries).toHaveCount(18);
+  await expect(entries.last().locator('.assistant p').first()).toBeInViewport({ratio:0.5});
   await page.screenshot({path:path.join(out,'chat-long-pass6.png')});
  });
  await check('hotel-notifications-return-context',async()=>{

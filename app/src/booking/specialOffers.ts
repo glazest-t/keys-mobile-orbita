@@ -1,3 +1,4 @@
+import {bookingDay} from './bookingDay.ts';
 export const nearOfferDays=7;
 export const minimumLongStayNights=7;
 export const minimumEarlyBookingDays=14;
@@ -21,7 +22,7 @@ export function specialOfferArtwork(art:typeof specialOffers[number]['art']){
 }
 
 function daysUntilCheckIn(checkIn:string){
- const today=new Date().toLocaleDateString('en-CA');
+ const today=bookingDay();
  return (Date.parse(checkIn)-Date.parse(today))/86400000;
 }
 

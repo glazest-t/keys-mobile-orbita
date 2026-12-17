@@ -16,7 +16,7 @@ export function watchDraft(key:string,owner:string|null):Draft|null{
   if(who!==(owner||'guest')||!catalog.hotels.some(h=>h.id===hotelId)||!catalog.rooms.some(r=>r.id===roomId&&r.hotelId===hotelId)||!catalog.rates.some(r=>r.id===rateId&&r.roomId===roomId))return null;
   if(typeof checkIn!=='string'||typeof checkOut!=='string'||!Number.isInteger(adults)||!Array.isArray(childrenAges)||childrenAges.some(a=>!Number.isInteger(a)))return null;
   const search:Search={city:catalog.hotels.find(h=>h.id===hotelId)!.city,checkIn,checkOut,adults,childrenAges:[...childrenAges]};
-  return {id:'watch-preview',hotelId,roomId,rateId,search,services:[],usePoints:false,method:'online',paymentOption:'sbp',contact:{name:'',surname:'',email:'',phone:''},step:'hotel',returnTo:'price-watches'};
+  return {id:'watch-preview',owner,hotelId,roomId,rateId,search,services:[],usePoints:!!owner,method:'online',paymentOption:'sbp',contact:{name:'',surname:'',email:'',phone:''},step:'hotel',returnTo:'price-watches'};
  }catch{return null;}
 }
 export function priceWatchEntries(s:Commerce,owner:string|null):WatchEntry[]{
@@ -44,7 +44,7 @@ export function removePriceWatch(s:Commerce,owner:string|null,key:string):Commer
 export function startWatchBooking(s:Commerce,owner:string,key:string,id:string):Commerce{
  ownedWatch(s,owner,key);const entry=priceWatchEntries(s,owner).find(e=>e.key===key)!;
  if(entry.unavailable)throw Error(entry.unavailable);
- return {...s,draft:{...entry.draft,id},viewedHotels:[entry.draft.hotelId,...(s.viewedHotels||[]).filter(v=>v!==entry.draft.hotelId)].slice(0,8)};
+ return {...s,draft:{...entry.draft,id,owner:owner==='guest'?null:owner},viewedHotels:[entry.draft.hotelId,...(s.viewedHotels||[]).filter(v=>v!==entry.draft.hotelId)].slice(0,8)};
 }
 
 export function replacePriceWatch(s:Commerce,owner:string|null,original:Draft,next:Draft,watch:PriceWatch):Commerce{

@@ -29,6 +29,14 @@ export function hourlyBookingTimeOptions(hotelId:string,kind:StayTimeKind):Hourl
   return {id:`time:${time}`,time,title:time===standard?'Стандартное время':free?'Без доплаты':kind==='arrival'?'Ранний заезд':'Поздний выезд',amountMinor:free?0:paid?.unitPriceMinor||0,serviceId:free?undefined:paid?.id,available:free||!!paid};
  });
 }
+export function paidArrivalExpired(checkIn:string,option:StayTimeOption,now=Date.now()){
+ return option.amountMinor>0&&Date.parse(checkIn+'T'+option.time+':00+03:00')<=now;
+}
+export function validatePaidArrival(d:Draft,now:number){
+ if(paidArrivalExpired(d.search.checkIn,selectedBookingTime(d,'arrival'),now)){
+  throw Error('Выберите доступное время заезда');
+ }
+}
 export function selectedBookingTime(d:Draft,kind:StayTimeKind){
  const options=bookingTimeOptions(d.hotelId,kind),paid=options.find(o=>d.services.includes(o.id));
  const stored=d.stayTimes?.[kind],hourly=hourlyBookingTimeOptions(d.hotelId,kind).find(o=>o.time===stored&&o.available);

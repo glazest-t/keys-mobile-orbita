@@ -1,5 +1,5 @@
 /** Warm only the first visible photos; broken/slow images must not block results. */
-export function waitForSearchPhotos(urls:string[],signal:AbortSignal,timeoutMs=4000):Promise<void>{
+export function waitForSearchPhotos(urls:string[],signal:AbortSignal,timeoutMs=120):Promise<void>{
  return new Promise(resolve=>{
   if(signal.aborted||!urls.length){resolve();return;}
   const images:HTMLImageElement[]=[];let remaining=urls.length,finished=false;

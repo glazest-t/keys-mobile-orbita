@@ -1,5 +1,17 @@
 @import url('/brand/tokens.css');
 :root{--k-filter-gap:4px}
+/* Some screens explicitly set visibility:visible. Hide the composited layer
+   as well, including dialogs mounted outside #root. */
+html[data-loading-fonts] body > *{visibility:hidden;opacity:0!important;pointer-events:none!important}
+html[data-loading-fonts] body::before{
+ content:"";position:fixed;top:calc(50% - 14px);left:calc(50% - 14px);
+ width:22px;height:22px;border:3px solid #8da7ff55;border-top-color:#4169ff;
+ border-radius:50%;animation:font-wait .8s linear infinite,show-font-wait .12s .15s backwards;
+}
+@keyframes font-wait{to{transform:rotate(360deg)}}
+@keyframes show-font-wait{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){html[data-loading-fonts] body::before{animation:show-font-wait .12s .15s backwards}}
+html[data-loading-fonts][data-app-theme="dark"],html[data-loading-fonts][data-app-theme="dark"] body{background:#101722}
 /* Use the surrounding text color instead of iOS Safari's native button blue.
    Keep specificity below component styles so semantic action colors win. */
 :where(.keys-app) button{color:inherit;}

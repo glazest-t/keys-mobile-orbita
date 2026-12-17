@@ -22,7 +22,7 @@ test('Рекомендации ранжируются по проверяемы�
  assert.ok(!matchedPreferences('orbit-city',family).matched.some(m=>m.id==='kids'));
 });
 test('Бюджет за ночь включает точную границу, учитывает скидку и не зависит от старых фильтров',()=>{
- const s=fixture(),d=draft(s),offer=preferenceOffers(s,owner,d)[0];const budget=offer.q.lodgingMinor/offer.q.nights;
+ const s=fixture(),d=draft(s),offer=preferenceOffers(s,owner,d)[0];const budget=offer.q.cashDueMinor/offer.q.nights;
  assert.ok(preferenceOffers(s,owner,{...d,budgetMinor:budget}).some(x=>x.h.id===offer.h.id));
  assert.ok(!preferenceOffers(s,owner,{...d,budgetMinor:budget-1}).some(x=>x.h.id===offer.h.id));
  assert.deepEqual(preferenceOffers({...s,collection:'discount',searchFilters:['несуществующее'],minRating:5,maxNightly:1},owner,d),preferenceOffers(s,owner,d));

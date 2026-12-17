@@ -25,12 +25,11 @@
 
 .search-results-loading-mobile{background:radial-gradient(ellipse at center,var(--theme-tint,#edf5ff) 0%,var(--theme-card,#f7fbff) 45%,transparent 75%)}
 
-/* The phone loader is centred in the screen, independent of result-list padding. */
-.keys-app:not(.desktop-app) .results-scroll:has(.search-results-loading-mobile){top:0!important;bottom:0!important}
+/* Keep the scroll viewport fixed. Only the loader extends into the safe area. */
 .results-scroll:has(.search-results-loading-mobile) .mobile-scroll{overflow:hidden;overscroll-behavior:none;touch-action:none}
-.results-scroll:has(.search-results-loading-mobile) .mobile-scroll-content{position:relative;height:100%;min-height:0;padding-top:var(--device-safe-area-top,54px);box-sizing:border-box;transform:none!important}
+.results-scroll:has(.search-results-loading-mobile) .mobile-scroll-content{position:relative;height:100%;min-height:0;align-content:start;box-sizing:border-box;transform:none!important}
 .results-scroll:has(.search-results-loading-mobile) .results-main{position:static;min-height:0!important;padding:0!important}
 .results-scroll:has(.search-results-loading-mobile) .collection-banner{display:none}
-.results-scroll .search-results-loading-mobile{position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;border-radius:0}
+.results-scroll .search-results-loading-mobile{position:absolute;inset:calc(-1 * var(--device-safe-area-top,54px)) 0 0;width:100%;height:auto;min-height:0;max-height:none;border-radius:0}
 .results-scroll .search-results-loading-mobile .search-map-loading-content{gap:0}
 .results-scroll .search-results-loading-mobile .search-map-loading-content>span:last-child{position:absolute;top:calc(50% + 94px)}

@@ -1,3 +1,4 @@
+import {bookingDay} from './bookingDay.ts';
 import {memo,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react';
 import {MobileScroll} from '../mobile';
 import {IconButton} from '../ui';
@@ -16,7 +17,7 @@ const MonthSection=memo(function MonthSection({month,visible,renderMonth}:{month
 
 /** Reuses the phone's swipe physics and drag-click suppression. */
 export function CalendarMonths({initialMonth,renderMonth}:{initialMonth:Date;renderMonth:(month:Date)=>ReactNode}){
- const [start]=useState(()=>{const now=new Date();return new Date(now.getFullYear(),now.getMonth(),1);});
+ const [start]=useState(()=>{const now=new Date(bookingDay()+'T12:00:00');return new Date(now.getFullYear(),now.getMonth(),1);});
  const [initialIndex]=useState(()=>Math.max(0,(initialMonth.getFullYear()-start.getFullYear())*12+initialMonth.getMonth()-start.getMonth()));
  const [count,setCount]=useState(initialIndex+24),[active,setActive]=useState(initialIndex);
  const host=useRef<HTMLDivElement>(null),initialized=useRef(false),offsets=useRef<number[]>([]);

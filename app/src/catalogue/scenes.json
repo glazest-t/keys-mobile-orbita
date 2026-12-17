@@ -576,7 +576,7 @@
     "step": "rooms",
     "actions": [
       {
-        "text": "Что входит в тариф"
+        "selector": "button[data-rate-details]"
       }
     ]
   },

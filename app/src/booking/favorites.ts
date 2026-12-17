@@ -1,5 +1,5 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
-import {catalog,startDraft,quoteDraft,searchError,type Commerce,type Search} from './model.ts';
+import {catalog,startDraft,previewBookingQuote,searchError,type Commerce,type Search} from './model.ts';
 
 export const INBOX='inbox';
 export const SWIPE_LIST='swipe-picks';
@@ -66,8 +66,8 @@ export function startFavoriteBooking(s:Commerce,owner:string,listId:string,hotel
  const next=startDraft({...s,search:{...list.search,city:hotel.city},searchFilters:[]},hotelId,id,owner);
  return {...next,search:s.search,searchFilters:s.searchFilters,draft:{...next.draft!,returnTo:'favorite-list',favoriteListId:listId}};
 }
-export function favoriteOffers(s:Commerce,owner:string,listId:string){return favoriteItems(s,owner,listId).flatMap<{hotel:typeof catalog.hotels[number];quote:ReturnType<typeof quoteDraft>|null}>(id=>{
+export function favoriteOffers(s:Commerce,owner:string,listId:string){return favoriteItems(s,owner,listId).flatMap<{hotel:typeof catalog.hotels[number];quote:ReturnType<typeof previewBookingQuote>|null}>(id=>{
  const hotel=catalog.hotels.find(h=>h.id===id);if(!hotel)return [];
- try{return [{hotel,quote:quoteDraft(startFavoriteBooking(s,owner,listId,id,'preview'),owner)}];}
+ try{return [{hotel,quote:previewBookingQuote(startFavoriteBooking(s,owner,listId,id,'preview'),owner)}];}
  catch{return [{hotel,quote:null}];}
 });}

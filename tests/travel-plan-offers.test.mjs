@@ -125,7 +125,7 @@ test('Style is combined with hotel filters and the price interval falls back to 
  const withFilters={...state,searchFilters:['Общие удобства: Бассейн','Общие удобства: Спа','Звездность отеля: 5 звёзд']};
  assert.equal(mantera(withFilters).q.rateId,selected.q.rateId);
  const without=discoveryOffers(state,owner).find(({h})=>h.id==='orbit-sea');
- const cheaper={...state,priceMode:'stay',priceRangeMinor:{min:null,max:without.q.lodgingMinor}};
+ const cheaper={...state,priceMode:'stay',priceRangeMinor:{min:null,max:without.q.cashDueMinor}};
  const fallback=mantera(cheaper);
  assert.equal(fallback.q.rateId,without.q.rateId);
  assert.equal(roomOffers(open(cheaper,fallback),owner)[0].rates[0].rate.id,fallback.q.rateId);
@@ -134,12 +134,12 @@ test('Nearby dates compare the same selected package',()=>{
  const state=search(['spa']),selected=mantera(state),draft=open(state,selected);
  const priced=withDemoNearbyDate(draft,owner);
  const offers=nearbyDateOffers(priced,owner);
- assert.equal(offers.find(offer=>offer.selected).priceMinor,selected.q.lodgingMinor);
+ assert.equal(offers.find(offer=>offer.selected).priceMinor,selected.q.cashDueMinor);
  const alternative=offers.find(offer=>offer.cheaper);
  assert.ok(alternative);
  const quote=quoteDraft({...priced,draft:{...priced.draft,search:alternative.search}},owner);
  assert.equal(quote.rateId,selected.q.rateId);
- assert.equal(quote.lodgingMinor,alternative.priceMinor);
+ assert.equal(quote.cashDueMinor,alternative.priceMinor);
 });
 test('Room disclosure separates selected styles from other bookable rates',()=>{
  const state=search(['spa']),draft=open(state,mantera(state));
@@ -165,7 +165,7 @@ test('Room disclosure separates selected styles from other bookable rates',()=>{
  assert.ok(rates(withTwinBreakfast.matching).every(rate=>rate.mealPlan==='breakfast'&&travelPlanRate(rate.id)?.includedServiceIds.includes('thermal-zone')));
 
  const breakfastWithoutStyle=discoveryOffers({...state,searchFilters:['Питание: Завтрак включён']},owner).find(({h})=>h.id==='orbit-sea').q;
- const budget={...state,searchFilters:['Питание: Завтрак включён'],priceMode:'stay',priceRangeMinor:{min:null,max:breakfastWithoutStyle.lodgingMinor}};
+ const budget={...state,searchFilters:['Питание: Завтрак включён'],priceMode:'stay',priceRangeMinor:{min:null,max:breakfastWithoutStyle.cashDueMinor}};
  const fallback=groupedRoomOffers(open(budget,mantera(budget)),owner);
  assert.ok(rates(fallback.matching).length>0);
  assert.ok(rates(fallback.matching).every(rate=>rate.mealPlan==='breakfast'&&!travelPlanRate(rate.id)));

@@ -1,3 +1,4 @@
+import {bookingDay} from './bookingDay.ts';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {amendmentTotals,bookedTime,resolveAmendmentTimes,applyTimeOrders,type AmendmentTimes} from './amendmentTimes.ts';
 import {isBookingTimeService} from './bookingTimes.ts';
@@ -52,10 +53,11 @@ export class AmendmentRoomUnavailableError extends Error {}
 export function previewAmendment(state:Commerce,owner:string,id:string,input:AmendmentInput,now=new Date().toISOString()){
  const b=findBooking(state,owner,id,now),search={...input.search,city:b.draft.search.city};
  if(b.serviceRequests?.some(r=>(r.operation?.status==='confirmed'||r.settlement==='at_hotel'&&['confirmed','completed'].includes(r.status)))&&(search.checkIn!==b.draft.search.checkIn||search.checkOut!==b.draft.search.checkOut||search.adults!==b.draft.search.adults||JSON.stringify(search.childrenAges)!==JSON.stringify(b.draft.search.childrenAges)))throw Error(novemberEditorialText("Т-0157", 'Перед изменением дат или гостей отмените добавленные услуги в разделе «Все услуги отеля». Условия возврата указаны в каждом заказе', "Перед изменением дат или гостей отмените добавленные услуги в разделе Все услуги. Условия возврата указаны в каждом заказе"));
- const error=searchError(search,now.slice(0,10));if(error)throw Error(error);
+ const today=bookingDay(Date.parse(now));
+ const error=searchError(search,today);if(error)throw Error(error);
  const roomId=input.roomId||b.draft.roomId,rateId=input.rateId||b.draft.rateId;
  if(!catalog.rooms.some(r=>r.id===roomId&&r.hotelId===b.draft.hotelId))throw Error(novemberEditorialText("Т-0158", 'Выберите номер этого отеля', "Выберите вариант размещения"));
- if(!available({...state,bookings:state.bookings.filter(v=>v!==b)},roomId,search))throw new AmendmentRoomUnavailableError(novemberEditorialText("Т-0159", 'Этот номер недоступен на выбранные даты или для такого числа гостей', "Этот вариант недоступен на выбранные даты или состав гостей"));
+ if(!available({...state,bookings:state.bookings.filter(v=>v!==b)},roomId,search,today))throw new AmendmentRoomUnavailableError(novemberEditorialText("Т-0159", 'Этот номер недоступен на выбранные даты или для такого числа гостей', "Этот вариант недоступен на выбранные даты или состав гостей"));
  const rate=catalog.rates.find(r=>r.id===rateId&&r.roomId===roomId&&r.hotelId===b.draft.hotelId)!;
  if(!rate)throw Error('Тариф недоступен');
  const sameRate=rateId===b.draft.rateId;

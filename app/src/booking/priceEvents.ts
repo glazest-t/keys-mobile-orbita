@@ -36,5 +36,5 @@ export function openPriceNotice(s:Commerce,owner:string,id:string,draftId:string
  // A notice keeps its snapshot even if the observation was deleted.
  const scoped={...s,priceWatches:{...s.priceWatches,[n.key]:s.priceWatches?.[n.key]||{mode:'any' as const,targetMinor:null,push:false,active:false,priceMinor:n.currentMinor}}};
  const entry=priceWatchEntries(scoped,owner).find(e=>e.key===n.key);if(!entry||entry.unavailable)throw Error(entry?.unavailable||'Предложение недоступно');
- return {...readPriceNotices(s,owner,id),draft:{...n.draft,id:draftId,services:[],usePoints:false,step:'hotel',returnTo:'notifications'}};
+ return {...readPriceNotices(s,owner,id),draft:{...n.draft,owner,id:draftId,services:[],usePoints:true,step:'hotel',returnTo:'notifications'}};
 }

@@ -5,12 +5,10 @@ import {canBookRate} from './rateAccess.ts';
 import {mealLabel,hotelFacets,roomFacets,matchesBedType} from './searchFacets.ts';
 import {queenBedLabel,matchesSearchPrice} from './filterSchema.ts';
 import {trimGuests} from './bookingParty.ts';
-import {available,cancellationDeadline,quoteDraft,type Commerce,type Draft,type Search} from './model.ts';
+import {available,cancellationDeadline,bookingPriceOrder,previewBookingQuote,type Commerce,type Draft,type Search} from './model.ts';
 import {catalogRoomsByHotel,catalogRatesByRoom,catalogRateById,catalogIncludedServices,prioritizeFamilyPlan,travelPlanRate,travelPlanForRoom,travelPlanServiceText,travelPlanBreakfast,type CatalogRate} from './travelPlanCatalog.ts';
 import {amenityIcon} from './amenityIcons.ts';
 import {bookingAddOnDetails,bookingServiceIncludedInRate} from './bookingAddOns.ts';
-import {calculatePayment,type Quote} from '../../../prototype/domain/payment.mjs';
-import {programWallets} from '../rewards/loyalty.ts';
 
 export type RoomFilters={selection?:RoomSelectionFilters;includeOtherPlans?:boolean;bed:'any'|'double'|'twin';breakfast:boolean;freeCancellation:boolean;payment:'any'|'at_hotel'|'online'};
 export const emptyRoomFilters:RoomFilters={bed:'any',breakfast:false,freeCancellation:false,payment:'any'};
@@ -67,7 +65,7 @@ export function includedRateDescriptions(rate:CatalogRate){
 export function roomQuote(state:Commerce,owner:string|null,rateId:string){
  const rate=catalogRateById.get(rateId);
  if(!state.draft||!rate||rate.hotelId!==state.draft.hotelId)throw Error('Тариф недоступен');
- return quoteDraft({...state,draft:{...state.draft,roomId:rate.roomId,rateId,services:[],usePoints:false}},owner);
+ return previewBookingQuote({...state,draft:{...state.draft,roomId:rate.roomId,rateId,services:[]}},owner);
 }
 function roomPlanThemes(draft:Draft){
  if(getPrototypeVariant()==='november')return prioritizeFamilyPlan([],draft.search.childrenAges.length);
@@ -84,21 +82,15 @@ export function roomOffers(state:Commerce,owner:string|null,filters:RoomFilters=
  const themes=roomPlanThemes(d);
  const includeOtherPlans=filters.includeOtherPlans&&themes.length>0&&getPrototypeVariant()!=='november';
  const acceptsChildren=!themes.length||!d.search.childrenAges.length||hotelFacets(d.hotelId)?.booking.includes('Можно с детьми');
- const priority=(roomId:string)=>{
-  const plan=travelPlanForRoom(roomId);
-  if(!plan)return themes.length+1;
-  const index=themes.indexOf(plan.categoryId);
-  if(index<0)return themes.length+2;
-  return roomId===d.roomId?-1:index;
- };
+ const compare=bookingPriceOrder(themes,d.search.childrenAges.length,state.collection);
  return (catalogRoomsByHotel.get(d.hotelId)||[]).filter(r=>{
   const plan=travelPlanForRoom(r.id);
   return (plan?includeOtherPlans||r.id===d.roomId||themes.includes(plan.categoryId):acceptsChildren)&&available(state,r.id,d.search)&&(filters.bed==='any'||roomBeds(r.id).some(bed=>bed===filters.bed||bed==='queen'&&filters.bed==='double'))&&(!selected?.beds.length||selected.beds.some(value=>matchesBedType(roomFacets(r.id)?.beds||[],value)))&&(!selected?.views.length||selected.views.includes(roomVisual(r.id).view));
  })
- .sort((a,b)=>priority(a.id)-priority(b.id))
  .map(room=>({room,rates:(catalogRatesByRoom.get(room.id)||[]).filter(rate=>canBookRate(state,owner,rate)&&(!selected?.meals.length||selected.meals.includes(mealLabel(rate.mealPlan))||selected.meals.includes('Собственная кухня')&&roomFacets(room.id)?.kitchen)&&(!filters.breakfast||rate.mealPlan==='breakfast')&&(!filters.freeCancellation||now<=Date.parse(cancellationDeadline(d.search))))
- .sort((a,b)=>Number(b.kind==='friendly_rate')-Number(a.kind==='friendly_rate')).map(rate=>({rate,quote:roomQuote(state,owner,rate.id)}))
- .filter(({rate,quote})=>!themes.length||rate.id===d.rateId||matchesSearchPrice(state,quote))})).filter(r=>r.rates.length);
+ .map(rate=>({rate,quote:roomQuote(state,owner,rate.id)})).sort((a,b)=>compare(a.quote,b.quote))
+ .filter(({rate,quote})=>!themes.length||rate.id===d.rateId||matchesSearchPrice(state,quote))})).filter(r=>r.rates.length)
+ .sort((a,b)=>compare(a.rates[0].quote,b.rates[0].quote));
 }
 export function groupedRoomOffers(state:Commerce,owner:string|null){
  const november=getPrototypeVariant()==='november';
@@ -129,22 +121,9 @@ export function groupedRoomOffers(state:Commerce,owner:string|null){
  return {matching:regular,other:unmatched};
 }
 export function lowestHotelOffer(state:Commerce,owner:string|null){
- const draft=state.draft;
- if(!draft)return;
- const offers=roomOffers(state,owner,{...emptyRoomFilters,selection:activeRoomFilters(state),includeOtherPlans:true});
- const wallets=programWallets(state,owner,draft.hotelId);
- let best:({room:typeof offers[number]['room'];withPoints:Quote}&typeof offers[number]['rates'][number])|undefined;
- for(const {room,rates} of offers)for(const {rate,quote} of rates){
-  const withPoints=calculatePayment({
-   hotelId:draft.hotelId,lodgingMinor:quote.lodgingMinor,wallets,
-   usePoints:true,hotelBenefitsAllowed:quote.hotelBenefitsAllowed,
-  });
-  if(!best||withPoints.cashDueMinor<best.withPoints.cashDueMinor||
-     withPoints.cashDueMinor===best.withPoints.cashDueMinor&&quote.lodgingMinor<best.quote.lodgingMinor){
-   best={room,rate,quote,withPoints};
-  }
- }
- return best;
+ if(!state.draft)return;
+ const [first]=groupedRoomOffers(state,owner).matching;
+ if(first)return {room:first.room,...first.rates[0]};
 }
 export function selectRoomRate(state:Commerce,owner:string|null,rateId:string):Commerce{
  const rate=catalogRateById.get(rateId),d=state.draft;

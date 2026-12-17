@@ -69,3 +69,17 @@ test('Удаление платной услуги сбрасывает её ч�
  const other={...s.draft,hotelId:'pine-sochi',services:[],stayTimes:undefined};
  assert.throws(()=>selectBookingTime(other,'arrival','time:01:00'));
 });
+
+test('Нельзя подтвердить уже прошедший платный заезд, обычный заезд остаётся доступен',()=>{
+ const s=fixture();
+ s.draft.search={...s.draft.search,checkIn:'2026-11-13',checkOut:'2026-11-15'};
+ s.draft=selectBookingTime(s.draft,'arrival','time:09:00');
+ const q=quoteDraft(s,owner),before=structuredClone(s);
+ assert.doesNotThrow(()=>commitBooking(s,owner,q,'success','2026-11-13T05:59:59Z'));
+ for(const at of ['2026-11-13T06:00:00Z','2026-11-13T11:00:00Z']){
+  assert.throws(()=>commitBooking(s,owner,q,'success',at),/время заезда/);
+ }
+ assert.deepEqual(s,before);
+ s.draft=selectBookingTime(s.draft,'arrival','standard');
+ assert.doesNotThrow(()=>commitBooking(s,owner,quoteDraft(s,owner),'success','2026-11-13T15:00:00Z'));
+});

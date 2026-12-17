@@ -6,6 +6,7 @@
   "scripts": {
     "check:runtime": "node scripts/check-mobile-runtime.mjs",
     "update:runtime-lock": "node scripts/update-mobile-runtime-lock.mjs",
+    "test:logic": "cd .. && node --import ./tests/fixture-clock.mjs --experimental-strip-types --test tests/*.test.mjs app/tests/auth.test.mjs app/tests/maps.test.mjs app/tests/access.test.mjs app/tests/phone-mask.test.mjs desktop/tests/access.test.mjs && node --test tests/current-date.mjs",
     "test:runtime": "playwright test",
     "test:sites": "node --test tests/sites-worker.test.mjs",
     "predev": "npm run check:runtime",

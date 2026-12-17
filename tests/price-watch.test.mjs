@@ -25,7 +25,7 @@ test('Пауза и возобновление сохраняют настрой
 });
 test('Переход в отель использует номер, тариф, даты наблюдения и сохраняет обычный поиск',()=>{
  const s=initial(),key=watchKey('anna',s.draft),saved=savePriceWatch(s,'anna',s.draft,watch);saved.search={...saved.search,city:'Москва',adults:1};
- const opened=startWatchBooking(saved,'anna',key,'new-draft');assert.equal(opened.search.city,'Москва');assert.equal(opened.draft.search.city,s.draft.search.city);assert.equal(opened.draft.id,'new-draft');assert.equal(opened.draft.roomId,s.draft.roomId);assert.equal(opened.draft.rateId,s.draft.rateId);assert.equal(opened.draft.returnTo,'price-watches');assert.equal(opened.draft.services.length,0);assert.equal(opened.draft.usePoints,false);
+ const opened=startWatchBooking(saved,'anna',key,'new-draft');assert.equal(opened.search.city,'Москва');assert.equal(opened.draft.search.city,s.draft.search.city);assert.equal(opened.draft.id,'new-draft');assert.equal(opened.draft.roomId,s.draft.roomId);assert.equal(opened.draft.rateId,s.draft.rateId);assert.equal(opened.draft.returnTo,'price-watches');assert.equal(opened.draft.services.length,0);assert.equal(opened.draft.usePoints,true);
 });
 test('Прошедшие даты и закрытый Friendly Rate нельзя возобновить или открыть как доступные',()=>{
  const s=initial(),old={...s.draft,search:{...s.draft.search,checkIn:'2020-01-01',checkOut:'2020-01-03'}},key=watchKey('anna',old),saved=savePriceWatch(s,'anna',old,{...watch,active:false});
