@@ -1,3 +1,4 @@
+import {stayDisplayModes,useStayDisplay,setStayDisplay} from './demoStayDisplay';
 import {useNearbyPlacesMode,setNearbyPlacesMode} from './demoNearbyPlaces';
 import {specialOffersModes,useSpecialOffersMode,setSpecialOffersMode} from './demoSpecialOffers';
 import {useGuestProfile} from './useGuestProfile';
@@ -32,12 +33,13 @@ function PrototypeVersion({desktop}:{desktop:boolean}){
  const guestProfile=useGuestProfile();
  const nearbyPlaces=useNearbyPlacesMode();
  const specialOffers=useSpecialOffersMode();
+ const stayDisplay=useStayDisplay();
  useEffect(()=>{setPrototypeText(text);},[text]);
  useDemoSearchLoading();
  useDemoIntegrations();
  useDemoEmptyTrip();
  useEffect(()=>{setPrototypeVariant(variant);},[variant]);
- const href=(desktop:boolean)=>{const url=new URL(location.href);url.searchParams.set('variant',variant);url.searchParams.set('icons',icons);url.searchParams.set('text',text);url.searchParams.set('guestProfile',guestProfile?'yes':'no');url.searchParams.set('nearbyPlaces',nearbyPlaces);url.searchParams.set('specialOffers',specialOffers);return prototypeVersionUrl(url.href,import.meta.env.BASE_URL,desktop,import.meta.env.DEV);};
+ const href=(desktop:boolean)=>{const url=new URL(location.href);url.searchParams.set('variant',variant);url.searchParams.set('icons',icons);url.searchParams.set('text',text);url.searchParams.set('guestProfile',guestProfile?'yes':'no');url.searchParams.set('nearbyPlaces',nearbyPlaces);url.searchParams.set('specialOffers',specialOffers);url.searchParams.set('stayDisplay',stayDisplay);return prototypeVersionUrl(url.href,import.meta.env.BASE_URL,desktop,import.meta.env.DEV);};
  return <><section className="demo-version demo-variant"><h3>Вариант прототипа</h3><div className="demo-variant-options" role="group" aria-label="Вариант прототипа">{([['full','Полный'],['november','Ноябрь']] as const).map(([value,label])=><button key={value} type="button" aria-pressed={variant===value} onClick={()=>{setPrototypeVariant(value);if(value==='full')warning.current?.showModal();}}>{label}</button>)}</div><dialog ref={warning} className="prototype-edition-warning" aria-labelledby="prototype-edition-warning-title" aria-describedby="prototype-edition-warning-text"><h2 id="prototype-edition-warning-title">Полная версия</h2><p id="prototype-edition-warning-text">{FULL_EDITION_NOTICE}</p><button type="button" onClick={()=>warning.current?.close()}>Понятно</button></dialog></section><section className="demo-version"><h3>Версия прототипа</h3><nav aria-label="Версия прототипа"><a href={href(false)} aria-current={!desktop?'page':undefined} onClick={e=>{if(!desktop)e.preventDefault();}}>Мобильная версия</a><a href={href(true)} aria-current={desktop?'page':undefined} onClick={e=>{if(desktop)e.preventDefault();}}>Десктопная</a></nav></section></>;
 }
 
@@ -78,6 +80,18 @@ function NearbyPlacesSettings(){
  return <details data-demo-keep-open><summary>Места рядом<span className="demo-setting-value">{mode==='photos'?'С картинками':'Без картинок'}</span></summary><div className="demo-compact-body"><div className="demo-variant-options" role="group" aria-label="Места рядом">{([['photos','С картинками (Яндекс Карты)'],['icons','Без картинок (2ГИС)']] as const).map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setNearbyPlacesMode(value)}>{label}</button>)}</div></div></details>;
 }
 
+function StayDisplaySettings(){
+ const mode=useStayDisplay();
+ return <details className="demo-stay-display" data-demo-keep-open>
+  <summary>Отображение в проживании<span className="demo-setting-value">{stayDisplayModes.find(([value])=>mode===value)?.[1]}</span></summary>
+  <div className="demo-compact-body">
+   <div className="demo-variant-options" role="group" aria-label="Отображение в проживании">
+    {stayDisplayModes.map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} onClick={()=>setStayDisplay(value)}>{label}</button>)}
+   </div>
+  </div>
+ </details>;
+}
+
 function SpecialOffersSettings(){
  const mode=useSpecialOffersMode();
  return <details data-demo-keep-open>
@@ -100,7 +114,7 @@ function AgentSettings({showExit}:{showExit:boolean}){
  const current=url.searchParams.get('catalogue')==='trip-chat'?agentExamples.find(e=>e.id===url.searchParams.get('agent')):undefined;
  const exampleUrl=(value?:string)=>{
   const next=new URL(location.pathname,location.origin);
-  for(const key of ['variant','text','icons','theme','guestProfile','nearbyPlaces','specialOffers']){
+  for(const key of ['variant','text','icons','theme','guestProfile','nearbyPlaces','specialOffers','stayDisplay']){
    const setting=url.searchParams.get(key);
    if(setting)next.searchParams.set(key,setting);
   }
@@ -137,6 +151,7 @@ export function DemoTools({children,primaryControls,desktop=false,floating=false
   {primaryControls}
   <AgentSettings showExit={sidebar}/>
   <div className="demo-compact-controls" role="group" aria-label="Дополнительные настройки">
+   <StayDisplaySettings/>
    <ThemeSettings/><TextSettings/><IconSettings/><GuestProfileSettings/><SpecialOffersSettings/><NearbyPlacesSettings/><IntegrationSettings/>
    <SearchLoadingSetting onPreview={close}/><HistoryLoadingSetting onPreview={close}/>
    {!sidebar&&new URLSearchParams(location.search).has('catalogue')&&<a className="demo-return" href="?review=mobile#trips">Выйти из примера</a>}

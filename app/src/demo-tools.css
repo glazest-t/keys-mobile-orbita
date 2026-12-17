@@ -66,6 +66,7 @@ dialog.demo-tools-dialog[open]{display:flex;flex-direction:column;gap:0}
 .demo-tools .demo-compact-controls .demo-variant-options button{justify-content:center;min-height:36px;font-size:12px}
 .demo-tools .demo-compact-controls .demo-loading-preview{justify-content:center;font-weight:500}
 .demo-tools .demo-setting-value{margin-left:auto;color:var(--theme-link,#2f5bff);font:400 11px/16px Onest;background:var(--theme-tint,#eaf2ff);padding:2px 6px;border-radius:6px}
+.demo-stay-display .demo-setting-value{white-space:nowrap}
 .demo-compact-controls>details>summary:has(.demo-setting-value)::after{margin-left:2px}
 .demo-tools .demo-compact-controls .project-links{padding:8px 0;margin:0;border:0;gap:4px}
 @media(pointer:coarse){.demo-tools .demo-compact-controls button,.demo-tools .demo-compact-controls a,.demo-tools .demo-compact-controls>details>summary{min-height:44px}}
