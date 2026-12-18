@@ -16,7 +16,7 @@ import {payService,serviceQuote} from '../booking/serviceSettlement';
 import scenes from './scenes.json';
 import {collectionSearch} from '../booking/search';
 import {initialState,blankTraveler,requestCode,codeRetryDelayMs,startDemoLoginCall,type State} from '../state';
-import {initialCommerce,ensureAccount,catalog,startDraft,quoteDraft,commitBooking,type Commerce} from '../booking/model';
+import {initialCommerce,ensureAccount,catalog,startDraft,quoteDraft,commitBooking,pricedBookingRates,type Commerce} from '../booking/model';
 import {activateTripScenario,type TripScenario} from '../booking/demoTripScenarios';
 import {prepareDeviceEntry} from '../demoEntry';
 import {ensureDemoHotelPoints,setHotelProgram} from '../rewards/loyalty';
@@ -70,7 +70,16 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
    if(scene.role==='approved'||scene.role==='rejected')commerce=resolveVerification(commerce,owner,verificationClaim(commerce.hotelierVerifications![owner]),scene.role);
   }
  }
- for(const hotel of ['orbit-sea','orbit-forest','pine-sochi'])commerce=saveSwipeLike(commerce,owner,hotel);
+ // The guest saved two hotels before their rates fell. Leave today's catalogue and watches untouched.
+ const earlierPrices={...commerce.demoOfferPrices};
+ for(const [hotel,change] of [['orbit-sea',550000],['orbit-forest',380000]] as const){
+  for(const {draft,q} of pricedBookingRates(commerce,hotel,owner)){
+   earlierPrices[watchKey(owner,draft)]=q.baseLodgingMinor+change;
+  }
+ }
+ const atSave=['orbit-sea','orbit-forest','pine-sochi'].reduce(
+  (s:Commerce,hotel)=>saveSwipeLike(s,owner,hotel),{...commerce,demoOfferPrices:earlierPrices});
+ commerce={...commerce,savedHotels:atSave.savedHotels,favoriteLibraries:atSave.favoriteLibraries};
  if(scene.id==='favorite-list')commerce=saveFavoriteList(commerce,owner,'swipe-picks',selectPrototypeText(getPrototypeText(),'Подбор по свайпу','Планы на выходные'));
  commerce=favoriteNavigation(commerce,owner,{selectedId:'swipe-picks'});
  const watch=startDraft(commerce,'orbit-sea','catalogue-watch',owner);

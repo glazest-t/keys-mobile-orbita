@@ -1,5 +1,5 @@
 import type {Booking, Draft} from './model.ts';
-import {bookingServiceItems,isBookingBreakfast} from './bookingAddOns.ts';
+import {bookingServiceBreakdown,bookingServiceItems,isBookingBreakfast} from './bookingAddOns.ts';
 import type {BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {ratePrice} from './friendlyRate.ts';
 import {selectedBookingTime} from './bookingTimes.ts';
@@ -11,8 +11,9 @@ import {roundToRubles} from './formatMoney.ts';
 /** Presentation only: totals always come from the existing booking/bill calculations. */
 export function bookingCostLines(d:Draft,q:BookingQuote){
  const price=ratePrice(q);
- const services=bookingServiceItems(d,q.nights).map(({id,title,stayTime,unitPriceMinor,quantity})=>{
-  const detail=stayTime?`${stayTime.kind==='arrival'?'Заезд с':'Выезд до'} ${selectedBookingTime(d,stayTime.kind as 'arrival'|'departure').time}`:isBookingBreakfast(id)?`${d.search.adults+d.search.childrenAges.length} гост. · ${q.nights} дн.`:undefined;
+ const services=bookingServiceItems(d,q.nights).map(item=>{
+  const {id,title,stayTime,unitPriceMinor,quantity}=item;
+  const detail=stayTime?`${stayTime.kind==='arrival'?'Заезд с':'Выезд до'} ${selectedBookingTime(d,stayTime.kind as 'arrival'|'departure').time}`:isBookingBreakfast(id)?`${d.search.adults+d.search.childrenAges.length} гост. · ${q.nights} дн.`:bookingServiceBreakdown(item);
   return {id,title,detail,amount:unitPriceMinor*quantity};
  });
  // Historic quotes remain authoritative if the current catalogue price has changed.

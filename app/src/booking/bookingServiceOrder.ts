@@ -2,7 +2,7 @@ import {bookingAddOnDetails,type BookingAddOnKind} from './bookingAddOns.ts';
 
 const servicesByPlan:Record<string,readonly BookingAddOnKind[]>={
  spa:['spa','fitness'],
- romantic:['dinner','spa'],
+ romantic:['dinner','bouquet','spa'],
  food:['dinner','breakfast','groceries'],
  family:['breakfast','games','transfer'],
  nature:['picnic'],

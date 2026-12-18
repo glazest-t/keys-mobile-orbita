@@ -2,11 +2,12 @@ import data from '../../../spec/demo-data.json' with {type:'json'};
 import type {Draft} from './model.ts';
 import {bookingCatalog,catalogRateById,travelPlanRate} from './travelPlanCatalog.ts';
 import {hotelFacets,mealIncludesBreakfast} from './searchFacets.ts';
+import {formatMoney} from './formatMoney.ts';
 
 export type BookingService=(typeof data.services)[number];
 type Details={
  title:string;category:'Еда'|'Отдых'|'Транспорт'|'Проживание';icon:string;image?:string;
- description:string;unit:string;caption:string;
+ description:string;unit:string;caption:string;quantityUnit?:string;amendmentOnly?:boolean;
 };
 const offers={
  transfer:{title:'Трансфер до места проживания',category:'Транспорт',icon:'transfer',unit:'За одну поездку',caption:'Машина с водителем',description:'Водитель встретит вас на вокзале или в аэропорту и отвезёт до места проживания. Место и время встречи можно уточнить после бронирования.',unitPriceMinor:220000},
@@ -20,7 +21,9 @@ const offers={
  games:{title:'Набор настольных игр',category:'Отдых',icon:'board-games',unit:'За один набор на время проживания',caption:'На время проживания',description:'Набор настольных игр для компании на весь срок проживания. Его можно забрать при заселении.',unitPriceMinor:45000},
  breakfast:{title:'Завтрак',category:'Еда',icon:'cafe',image:'assets/services/breakfast-buffet.png',unit:'За гостя в день',caption:'За гостя в день',description:'Завтрак для всех гостей каждое утро. Меню и время подачи можно уточнить после бронирования.',unitPriceMinor:85000},
  dinner:{title:'Ужин в ресторане',category:'Еда',icon:'restaurant',image:'brand/ideas/covers/gastro.webp',unit:'За один сет на двоих',caption:'Сет на двоих',description:'Один ужин на двоих в ресторане отеля. Время и состав меню можно уточнить после бронирования.',unitPriceMinor:340000},
- spa:{title:'Расслабляющий массаж',category:'Отдых',icon:'spa',image:'brand/ideas/covers/hammam.webp',unit:'За один сеанс',caption:'50 минут',description:'Один сеанс массажа для гостя. Время можно согласовать со спа-центром после бронирования.',unitPriceMinor:320000},
+ cosmetics:{title:'Косметический набор',category:'Проживание',icon:'towels',unit:'За один набор',quantityUnit:'за набор',caption:'Шампунь, гель и крем',description:'Дополнительный набор косметики для душа и ухода за телом.',unitPriceMinor:45000},
+ bouquet:{title:'Букет цветов',category:'Проживание',icon:'gift',unit:'За один букет',quantityUnit:'за букет',caption:'В номер к заезду',description:'Букет сезонных цветов поставят в номер к вашему приезду.',unitPriceMinor:250000},
+ spa:{title:'Расслабляющий массаж',category:'Отдых',icon:'spa',image:'brand/ideas/covers/hammam.webp',unit:'За один сеанс',quantityUnit:'за сеанс',caption:'50 минут',description:'Один сеанс массажа для гостя. Время можно согласовать со спа-центром после бронирования.',unitPriceMinor:320000},
  fitness:{title:'Занятие с тренером',category:'Отдых',icon:'fitness',unit:'За одно занятие',caption:'В фитнес-зале · 45 минут',description:'Индивидуальная тренировка в фитнес-зале. Уровень нагрузки и время занятия можно согласовать с тренером.',unitPriceMinor:160000},
 } satisfies Record<string,Details&{unitPriceMinor:number}>;
 export type BookingAddOnKind=keyof typeof offers;
@@ -46,12 +49,12 @@ const hotelsWithExistingAddOns=new Set(data.services.filter(service=>detailsById
 
 // Prices and assortments are demonstration data; amenities limit services that require on-site facilities.
 const generated=bookingCatalog.hotels.flatMap(({id:hotelId}):BookingService[]=>{
- if(hotelsWithExistingAddOns.has(hotelId))return [];
+ const existing=hotelsWithExistingAddOns.has(hotelId);
  const facets=hotelFacets(hotelId);
  const type=facets?.type??'Гостиница';
  const amenities:readonly string[]=facets?.amenities??[];
  const restaurant=amenities.includes('Ресторан');
- const kinds:BookingAddOnKind[]=[
+ const kinds:BookingAddOnKind[]=existing?[]:[
   ...(presets[type]??presets['Гостиница']),
   ...(restaurant||hotelsWithBreakfast.has(hotelId)?['breakfast'] as const:[]),
   ...(restaurant?['dinner'] as const:[]),
@@ -59,10 +62,12 @@ const generated=bookingCatalog.hotels.flatMap(({id:hotelId}):BookingService[]=>{
   ...(amenities.includes('Фитнес-центр')?['fitness'] as const:[]),
   ...(amenities.includes('Прачечная')?['laundry'] as const:[]),
  ];
- return kinds.map(kind=>{
+ // The original Mantera spa pass covers the thermal area, not massage.
+ const extras:BookingAddOnKind[]=['cosmetics',...(hotelId==='orbit-sea'?['spa'] as const:[]),'bouquet'];
+ return [...kinds,...extras].map(kind=>{
   const id=`add-on-${hotelId}-${kind}`;
   const {unitPriceMinor,...details}=offers[kind];
-  detailsById.set(id,{...details,kind});
+  detailsById.set(id,{...details,kind,amendmentOnly:extras.includes(kind)});
   return {id,hotelId,title:details.title,unitPriceMinor};
  });
 });
@@ -81,16 +86,36 @@ export function bookingServiceIncludedInRate(id:string,rateId:string){
  return false;
 }
 
-export function availableBookingAddOns(draft:Pick<Draft,'hotelId'|'rateId'>){
- return bookingServices.filter(service=>service.hotelId===draft.hotelId&&detailsById.has(service.id)&&!bookingServiceIncludedInRate(service.id,draft.rateId));
+export function availableBookingAddOns(draft:Pick<Draft,'hotelId'|'rateId'>,scope:'booking'|'amendment'='booking'){
+ return bookingServices.filter(service=>{
+  if(service.hotelId!==draft.hotelId)return false;
+  const details=bookingAddOnDetails(service.id);
+  return details&&(!details.amendmentOnly||scope==='amendment')&&!bookingServiceIncludedInRate(service.id,draft.rateId);
+ });
 }
 
-export function bookingServiceQuantity(id:string,guests:number,nights:number){
- return isBookingBreakfast(id)?guests*nights:1;
+export const maxServiceQuantity=99;
+export function bookingServiceQuantity(id:string,guests:number,nights:number,quantities?:Draft['serviceQuantities']){
+ if(isBookingBreakfast(id))return guests*nights;
+ return bookingAddOnDetails(id)?.quantityUnit?quantities?.[id]??1:1;
 }
 
-export function bookingServiceItems(draft:Pick<Draft,'hotelId'|'rateId'|'search'|'services'>,nights:number,strict=false){
+export function bookingServiceLabel(id:string,quantities?:Draft['serviceQuantities']){
+ const title=servicesById.get(id)?.title||id;
+ return bookingAddOnDetails(id)?.quantityUnit?title+' × '+(quantities?.[id]??1):title;
+}
+
+export function bookingServiceBreakdown({id,quantity,unitPriceMinor}:BookingService&{quantity:number}){
+ return bookingAddOnDetails(id)?.quantityUnit?`${quantity} × ${formatMoney(unitPriceMinor)}`:undefined;
+}
+
+export function bookingServiceItems(draft:Pick<Draft,'hotelId'|'rateId'|'search'|'services'|'serviceQuantities'>,nights:number,strict=false){
  const guests=draft.search.adults+draft.search.childrenAges.length;
+ if(strict)for(const [id,count] of Object.entries(draft.serviceQuantities??{})){
+  if(!draft.services.includes(id)||!bookingAddOnDetails(id)?.quantityUnit||!Number.isInteger(count)||count<1||count>maxServiceQuantity){
+   throw Error('Проверьте количество услуг');
+  }
+ }
  return draft.services.flatMap(id=>{
   const service=servicesById.get(id);
   if(!service||service.hotelId!==draft.hotelId){
@@ -98,6 +123,6 @@ export function bookingServiceItems(draft:Pick<Draft,'hotelId'|'rateId'|'search'
    return [];
   }
   if(bookingServiceIncludedInRate(id,draft.rateId))return [];
-  return [{...service,quantity:bookingServiceQuantity(id,guests,nights)}];
+  return [{...service,quantity:bookingServiceQuantity(id,guests,nights,draft.serviceQuantities)}];
  });
 }

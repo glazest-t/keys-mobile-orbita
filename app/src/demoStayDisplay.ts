@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from 'react';
+import {usePrototypeSelection} from './usePrototypeVariant';
 
 export const stayDisplayModes=[
  ['facilities','Удобства в отеле'],
@@ -35,4 +36,10 @@ function subscribe(listener:()=>void){
 
 export function useStayDisplay(){
  return useSyncExternalStore(subscribe,getStayDisplay,()=> 'events' as const);
+}
+
+export function useTripExperienceMode(){
+ const variant=usePrototypeSelection();
+ const mode=useStayDisplay();
+ return variant==='current'?null:mode;
 }

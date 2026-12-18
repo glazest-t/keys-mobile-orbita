@@ -1,0 +1,163 @@
+.travel-reels-rail{scroll-snap-type:x proximity}
+.travel-reels-rail[data-dragging=true]{scroll-snap-type:none}
+.travel-reels .travel-reels-track{
+ display:grid;
+ width:100%;
+ grid-auto-flow:column;
+ grid-auto-columns:min(76%,248px);
+ gap:12px;
+}
+.desktop-app .travel-reels .travel-reels-track{
+ grid-auto-columns:max(226px,calc((100% - 64px)/5));
+ gap:16px;
+}
+.travel-reel-card{
+ --k-interactive-icon-color:white;
+ position:relative;
+ isolation:isolate;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ align-items:flex-start;
+ aspect-ratio:3/4;
+ width:100%;
+ min-width:0;
+ padding:16px;
+ overflow:hidden;
+ border:0;
+ border-radius:var(--k-radius-hero);
+ color:white;
+ background:#161e34;
+ scroll-snap-align:start;
+ cursor:pointer;
+ text-align:left;
+}
+.travel-reel-card:focus-visible{outline:3px solid var(--k-action-primary);outline-offset:-3px}
+.travel-reel-card>img,.travel-reel-card::after{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ z-index:-1;
+ object-fit:cover;
+}
+.travel-reel-card::after{
+ content:"";
+ background:linear-gradient(180deg,transparent 26%,rgba(8,15,34,.59) 63%,rgba(6,11,27,.93));
+}
+.travel-reel-duration,.travel-reel-city{
+ display:inline-flex;
+ align-items:center;
+ gap:4px;
+ font:500 13px/18px var(--k-font-text);
+}
+.travel-reel-duration{
+ padding:6px 10px 6px 7px;
+ border-radius:100px;
+ background:#0b122780;
+ backdrop-filter:blur(12px);
+}
+.travel-reel-duration svg{fill:currentColor}
+.travel-reel-copy{
+ display:grid;
+ gap:6px;
+ color:white;
+}
+.travel-reel-copy strong{
+ font:600 20px/24px var(--k-font-text);
+ letter-spacing:-.4px;
+ text-wrap:balance;
+}
+.travel-reel-author{font:400 14px/20px var(--k-font-text);color:#ffffffe6}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .travel-reel-card>img{transition:transform .45s var(--k-ease-arrive)}
+ .travel-reel-duration{transition:background .25s ease}
+ .travel-reel-card:hover>img{transform:scale(1.045)}
+ .travel-reel-card:hover .travel-reel-duration{background:var(--k-action-primary)}
+}
+
+.travel-reel-overlay{
+ position:absolute;
+ inset:0;
+ z-index:200;
+ background:rgb(8 13 32 / 65%);
+ backdrop-filter:blur(6px);
+}
+.keys-app.travel-reel-player{
+ position:absolute;
+ inset:0;
+ z-index:201;
+ display:flex;
+ flex-direction:column;
+ background:#080d1a;
+ outline:none;
+ overflow:hidden;
+}
+.travel-reel-overlay.is-desktop{position:fixed}
+.keys-app.travel-reel-player.is-desktop{
+ position:fixed;
+ inset:50% auto auto 50%;
+ transform:translate(-50%,-50%);
+ height:min(860px,calc(100dvh - 48px));
+ width:min(420px,calc(100vw - 32px),max(340px,calc((100dvh - 188px)*9/16)));
+ border-radius:var(--k-radius-hero);
+}
+.travel-reel-video{
+ position:relative;
+ min-height:0;
+ flex:1;
+ display:grid;
+ place-items:center;
+ color:white;
+}
+.travel-reel-video video{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.travel-reel-video video:fullscreen{object-fit:contain}
+.travel-reel-video video::cue{
+ font:500 16px/1.35 var(--k-font-text);
+ color:white;
+ background:rgba(8,13,28,.76);
+}
+.travel-reel-toolbar{
+ --k-interactive-icon-color:white;
+ position:absolute;
+ inset:0 0 auto;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:14px 16px 36px;
+ background:linear-gradient(#050818aa,#05081866 58%,transparent);
+ pointer-events:none;
+ font:600 15px/20px var(--k-font-text);
+}
+.travel-reel-toolbar button{
+ display:grid;
+ place-items:center;
+ width:40px;
+ height:40px;
+ padding:0;
+ border:0;
+ border-radius:50%;
+ color:white;
+ background:#0b122780;
+ backdrop-filter:blur(12px);
+ pointer-events:auto;
+ cursor:pointer;
+}
+.travel-reel-booking{
+ display:grid;
+ gap:4px;
+ padding:16px 18px max(16px,var(--device-safe-area-bottom,0px));
+ background:var(--k-surface-card);
+}
+.keys-app .travel-reel-booking h2{
+ font:600 18px/24px var(--k-font-text);
+ margin:0;
+}
+.keys-app .travel-reel-booking p{margin:0;color:var(--k-text-secondary);font:400 14px/20px var(--k-font-text)}
+.keys-app.travel-reel-player .travel-reel-booking>.k-button{margin-top:10px;width:100%;padding-inline:8px}

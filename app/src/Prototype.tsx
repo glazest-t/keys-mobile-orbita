@@ -383,7 +383,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   if(host&&mini){const a=host.getBoundingClientRect(),b=mini.getBoundingClientRect(),scale=a.width/host.clientWidth;setMapOrigin(`inset(${(b.top-a.top)/scale}px ${(a.right-b.right)/scale}px ${(a.bottom-b.bottom)/scale}px ${(b.left-a.left)/scale}px round 24px)`);}
   if(id)setMapHotel(id);go('results-map');
  }
- function openHotel(id:string,rateId?:string,featuredSearch?:Search){
+ function openHotel(id:string,rateId?:string,featuredSearch?:Search,initialStep?:'rooms'){
   hotelReturn.current=route==='wish-search'?'wish-search':route==='preferences'?'preferences':route==='swipe'?'swipe':route==='results-map'?'results-map':'results';
   const owner=user?.phone||null;
   const source=featuredSearch?clearFilters({...commerce,search:featuredSearch}):commerce;
@@ -394,7 +394,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
    const next=['preferences','wish-search'].includes(route)&&user?startPreferenceBooking(commerce,user.phone,id,draftId,route==='wish-search'?'text':undefined):
     route==='swipe'&&user?startSwipeBooking(commerce,user.phone,id,draftId):startDraft(source,id,draftId,owner,undefined,options);
    if(featuredSearch&&next.draft){
-    setCommerce({...commerce,draft:{...next.draft,returnTo:'find'},viewedHotels:next.viewedHotels});
+    setCommerce({...commerce,draft:{...next.draft,step:initialStep??next.draft.step,returnTo:'find'},viewedHotels:next.viewedHotels});
    }else setCommerce(next);
    go('booking-flow');
   }catch(e){setError((e as Error).message);}

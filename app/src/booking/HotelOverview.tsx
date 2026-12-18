@@ -64,7 +64,6 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const price=bestOffer&&ratePrice(bestOffer.quote);
  const bestUsesPoints=!!bestOffer?.quote.applied.pointsMinor;
  const mode=usePrototypeText();
- const personalPriceLabel=usePrototypeCopy('Цена для вас',bestUsesPoints?'Цена с баллами':'Цена для вас');
  const featuredStyleHeading=usePrototypeCopy('Мой стиль','Под ваши планы');
  const priceTitle=usePrototypeCopy('Общая скидка','Цена для вас');
  const [photoIndex,setPhotoIndex]=useState(0);
@@ -123,7 +122,7 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const priceBlock=bestOffer&&price&&<section className="hotel-price-card">
   <button type="button" onClick={()=>setSheet('price')}>
    <span>
-    <span className="personal-price"><Icon name="best-price" size={16} inheritColor/>{personalPriceLabel}</span>
+    <span className="personal-price"><Icon name="best-price" size={16} inheritColor/>Цена для вас</span>
     <span className="hotel-price-value">
      <strong>{formatMoney(bestOffer.quote.cashDueMinor)}</strong>
      {!bestUsesPoints&&price.discountMinor>0&&<><b className={price.friendly?'friendly-discount':undefined}>−{price.percent}%</b><s>{formatMoney(price.baseMinor)}</s></>}

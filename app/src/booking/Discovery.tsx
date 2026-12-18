@@ -92,7 +92,7 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
   onOpen={()=>onOpen(h.id,q.rateId)} details={<GuestStyleMatch hotelId={h.id} commerce={commerce} owner={owner} offer={q}/>}/>);
  const results=<>
   {cards.slice(0,discountRailPosition)}
-  <HotelOfferRail id="results-special-offers" title={discountRailTitle} offers={discounted} highlightForHotel={hotelHighlight} stayedIds={stayedIds}
+  <HotelOfferRail id="results-special-offers" title={discountRailTitle} offers={discounted} highlightForOffer={({h})=>hotelHighlight(h.id)} stayedIds={stayedIds}
    location="city-center" {...{commerce,owner,setCommerce}} onOpen={openRailHotel}/>
   {cards.slice(discountRailPosition)}
   {isDesktop&&hotels.length>0&&!shown.length&&<Empty icon="map" title="В этой области нет отелей" action={<Button variant="secondary" onClick={resetMap}>Показать все отели</Button>}>Отдалите или переместите карту.</Empty>}

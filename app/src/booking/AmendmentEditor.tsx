@@ -5,14 +5,14 @@ import {useEffect,useId,useLayoutEffect,useRef,useState,type Dispatch,type SetSt
 import {BottomSheet,MobileScroll,KeyboardTextarea,useKeyboard} from '../mobile';
 import {Button,Field,Icon,Switch} from '../ui';
 import {isDesktop} from '../desktop/surface';
-import {amendmentAddOns,amendmentServiceOptions,amendmentInput,AmendmentRoomUnavailableError,previewAmendment,type AmendmentInput,type AmendmentPreview} from './amendment';
-import {bookingAddOnDetails,bookingServiceIncludedInRate,bookingServiceQuantity} from './bookingAddOns';
+import {amendmentAddOns,amendmentServiceOptions,amendmentInput,AmendmentRoomUnavailableError,previewAmendment,setAmendmentServiceCount,type AmendmentInput,type AmendmentPreview} from './amendment';
+import {bookingAddOnDetails,bookingServiceIncludedInRate,bookingServiceLabel,bookingServiceQuantity,maxServiceQuantity,type BookingService} from './bookingAddOns';
 import {prioritizeBookingServices} from './bookingServiceOrder';
 import {useNovember} from '../usePrototypeVariant';
 import {usePrototypeCopy} from '../usePrototypeText';
 import {roundToRubles} from './formatMoney';
 import {catalog,dateLabel,formatMoney,guestLabel,nights,contactErrors,additionalGuestError,cancellationLabel,type Booking,type Commerce} from './model';
-import {Calendar} from './SearchControls';
+import {Calendar,Counter} from './SearchControls';
 import {guestPatch,WISH_LIMIT} from './bookingParty';
 import {rateTitle} from './roomOffers';
 import {mealLabel} from './searchFacets';
@@ -31,30 +31,48 @@ const tariffLabel=(i:AmendmentInput)=>{const r=catalog.rates.find(r=>r.id===i.ra
 const peopleLabel=(i:AmendmentInput)=>[i.contact,...(i.guests||[])].filter(Boolean).map(g=>`${g!.name} ${g!.surname}`.trim()).filter(Boolean).join(', ');
 const extras=(i:AmendmentInput)=>i.services.filter(id=>!isBookingTimeService(id));
 const editorScroll=(root:HTMLElement|null)=>isDesktop?document.scrollingElement:root?.closest('.mobile-scroll');
-const servicesLabel=(i:AmendmentInput)=>extras(i).map(id=>catalog.services.find(s=>s.id===id)?.title||id).join(', ')||'Нет добавленных услуг';
-function AmendmentServices({booking,form,onChange}:{booking:Booking;form:AmendmentInput;onChange:(ids:string[])=>void}){
+const servicesLabel=(i:AmendmentInput)=>extras(i).map(id=>bookingServiceLabel(id,i.serviceQuantities)).join('\n')||'Нет добавленных услуг';
+type ServiceProps={booking:Booking;form:AmendmentInput;onChange:(next:AmendmentInput)=>void};
+function AmendmentService({booking,form,onChange,service}:ServiceProps&{service:BookingService}){
+ const {id,unitPriceMinor}=service,details=bookingAddOnDetails(id);
+ const title=details?.title||service.title;
+ const caption=details?.kind==='breakfast'?'Для всех гостей на весь срок':details?.caption;
+ const unit=details?.quantityUnit;
+ // The switch and counter only control additions to the confirmed booking.
+ const booked=booking.draft.services.includes(id)?booking.draft.serviceQuantities?.[id]??1:0;
+ const selected=form.services.includes(id)?form.serviceQuantities?.[id]??1:0;
+ const added=selected-booked;
+ const change=(count:number)=>onChange(setAmendmentServiceCount(form,id,booked+count));
+ const guests=form.search.adults+form.search.childrenAges.length;
+ const unitPrice=formatMoney(unitPriceMinor);
+ const price=unit
+  ? added>1?`${unitPrice} × ${added} = ${formatMoney(unitPriceMinor*added)}`:`${unitPrice} ${unit}`
+  : formatMoney(bookingServiceQuantity(id,guests,nights(form.search))*unitPriceMinor);
+ const showCounter=!!unit&&added>0;
+ const card=useRef<HTMLDivElement>(null),wasExpanded=useRef(showCounter);
+ useLayoutEffect(()=>{
+  if(showCounter&&!wasExpanded.current)card.current?.scrollIntoView({block:'nearest'});
+  wasExpanded.current=showCounter;
+ },[showCounter]);
+ return <div ref={card} className="amend-service">
+  <Switch checked={added>0} onChange={on=>change(on?1:0)} disabled={booked>=maxServiceQuantity}>
+   <span><strong>{title}</strong><small>{caption}</small>{booked>0&&<small>Уже в брони — {booked}</small>}</span>
+   <span className="amend-service-price">{price}</span>
+  </Switch>
+  {showCounter&&<Counter label={booked?'Добавить ещё':'Количество'} controlLabel={title}
+   min={1} max={maxServiceQuantity-booked} value={added} onChange={change}/>}
+ </div>;
+}
+function AmendmentServices({booking,form,onChange}:ServiceProps){
  const november=useNovember(),{draft}=booking;
  const {available,locked}=amendmentServiceOptions(booking,form.rateId,form.search);
- const {preferred,other}=prioritizeBookingServices(available,november?undefined:draft.travelPlanThemes);
- const fixed=catalog.services.filter(service=>!service.stayTime&&draft.services.includes(service.id));
+ const booked=catalog.services.filter(service=>!service.stayTime&&draft.services.includes(service.id));
+ const fixed=booked.filter(service=>!bookingAddOnDetails(service.id)?.quantityUnit);
+ const repeatable=booked.filter(service=>bookingAddOnDetails(service.id)?.quantityUnit);
+ const {preferred,other}=prioritizeBookingServices([...repeatable,...available],november?undefined:draft.travelPlanThemes);
  const options=[...preferred,...other];
- const guests=form.search.adults+form.search.childrenAges.length;
- function toggle(id:string,on:boolean){
-  const selected=new Set(form.services);
-  if(on)selected.add(id);else selected.delete(id);
-  onChange([...selected]);
- }
  return <div className="amend-services">
-  {options.map(service=>{
-   const {id,unitPriceMinor}=service,details=bookingAddOnDetails(id);
-   const title=details?.title||service.title;
-   const quantity=bookingServiceQuantity(id,guests,nights(form.search));
-   const caption=details?.kind==='breakfast'?'Для всех гостей на весь срок':details?.caption;
-   return <Switch key={id} checked={form.services.includes(id)} onChange={on=>toggle(id,on)}>
-    <span><strong>{title}</strong><small>{caption}</small></span>
-    <span className="amend-service-price">{formatMoney(quantity*unitPriceMinor)}</span>
-   </Switch>;
-  })}
+  {options.map(service=><AmendmentService key={service.id} service={service} booking={booking} form={form} onChange={onChange}/>)}
   {!options.length&&<p className="amend-muted">Больше нет доступных услуг для этой брони</p>}
   {locked.map(({id,title,unavailableReason})=>
    <button key={id} type="button" disabled className="amend-service-locked">
@@ -200,8 +218,8 @@ export function AmendmentEditor(p:Props){
  }
  const forRate=(roomId:string,rateId:string)=>({...local,roomId,rateId,services:local.services.filter(id=>b.draft.services.includes(id)||!bookingServiceIncludedInRate(id,rateId))});
  const canAddServices=amendmentAddOns(b,current.rateId,current.search).some(service=>!current.services.includes(service.id));
- const changes=(which:Panel)=>which==='times'?!equal(before.stayTimes,current.stayTimes):which==='dates'?!equal(before.search,current.search):which==='room'?before.roomId!==current.roomId||before.rateId!==current.rateId:which==='guests'?!equal([before.contact,before.guests],[current.contact,current.guests]):which==='services'?!equal(extras(before),extras(current)):before.wishes!==current.wishes;
- const tile=(which:Panel,icon:string,detail:ReactNode,extra?:ReactNode)=> <button className="amend-option" onClick={()=>open(which)}><span className="icon-tile"><Icon name={icon} size={24}/></span><span className="amend-option-copy"><strong>{titles[which]}{changes(which)&&<span className="amend-edited">Изменено</span>}</strong>{detail&&<span>{detail}</span>}{extra}</span><Icon name="edit" size={18}/></button>;
+ const changes=(which:Panel)=>which==='times'?!equal(before.stayTimes,current.stayTimes):which==='dates'?!equal(before.search,current.search):which==='room'?before.roomId!==current.roomId||before.rateId!==current.rateId:which==='guests'?!equal([before.contact,before.guests],[current.contact,current.guests]):which==='services'?!equal(extras(before),extras(current))||!equal(before.serviceQuantities,current.serviceQuantities):before.wishes!==current.wishes;
+ const tile=(which:Panel,icon:string,detail:ReactNode,extra?:ReactNode)=> <button className="amend-option" onClick={()=>open(which)}><span className="icon-tile"><Icon name={icon} size={24}/></span><span className="amend-option-copy"><strong>{titles[which]}{changes(which)&&<span className="amend-edited">Изменено</span>}</strong>{detail&&<span className={which==='services'?'amend-service-list':undefined}>{detail}</span>}{extra}</span><Icon name="edit" size={18}/></button>;
  async function confirm(){const expected=p.preview;if(await p.save()){setSaved(expected);setStep('success');}}
  return <div className="amend-page"><MobileScroll className="page-scroll amend-scroll"><div ref={contentRef} className="amend-content">
  <header className="amend-header"><button className="k-icon-button" aria-label="Назад" disabled={p.busy} onClick={editingTimes?closePanel:back}><Icon name="back" size={20}/></button><div><h1 tabIndex={-1}>{editingTimes?titles.times:step==='success'?'Бронь изменена':'Изменение брони'}</h1><p>№ {bookingNumber(b)}</p></div></header>
@@ -217,7 +235,7 @@ export function AmendmentEditor(p:Props){
     <Button disabled={!localPreview||!panelDirty} onClick={apply}>Применить к черновику</Button>
    </div>
   </aside>
- </div>:step==='success'?<div className="amend-success"><span className="amend-success-icon"><Icon name="check" size={32}/></span><h2>Новые условия сохранены</h2><p>{hotel.name}</p><p>{dateLabel(current.search)} · {guestLabel(current.search)}</p><p>{roomLabel(current)}</p>{!equal(before.stayTimes,current.stayTimes)&&<p>Заезд с {current.stayTimes?.arrival} · выезд до {current.stayTimes?.departure}</p>}{changes('services')&&extras(current).length>0&&<p>{servicesLabel(current)}</p>}{saved&&<PriceSummary booking={b} preview={saved} changed settled/>}<Button onClick={p.onBack}>{editorialText("РШ-147", "К деталям брони", "Детали брони")}</Button></div>:<>
+ </div>:step==='success'?<div className="amend-success"><span className="amend-success-icon"><Icon name="check" size={32}/></span><h2>Новые условия сохранены</h2><p>{hotel.name}</p><p>{dateLabel(current.search)} · {guestLabel(current.search)}</p><p>{roomLabel(current)}</p>{!equal(before.stayTimes,current.stayTimes)&&<p>Заезд с {current.stayTimes?.arrival} · выезд до {current.stayTimes?.departure}</p>}{changes('services')&&extras(current).length>0&&<p className="amend-service-list">{servicesLabel(current)}</p>}{saved&&<PriceSummary booking={b} preview={saved} changed settled/>}<Button onClick={p.onBack}>{editorialText("РШ-147", "К деталям брони", "Детали брони")}</Button></div>:<>
  <BookingSteps step={step==='edit'?1:2} title={step==='edit'?'Изменения':'Подтверждение'} heading="h2"/>
  <div className="amend-layout"><div className="amend-main" inert={p.busy}>
  {step==='edit'?<><p className="amend-notice"><Icon name="info" size={20}/>{editorialText("РШ-150", "До подтверждения действуют прежние условия брони.", "До подтверждения действуют прежние условия брони")}</p>
@@ -242,7 +260,7 @@ export function AmendmentEditor(p:Props){
  {panel==='room'&&<><p className="amend-muted">{editorialText("РШ-170", `${dateLabel(local.search)} · ${guestLabel(local.search)}. Цены за всё проживание.`, `${dateLabel(local.search)} · ${guestLabel(local.search)}. Цены за всё проживание`)}</p><div className="amend-room-list">{catalog.rooms.filter(r=>r.hotelId===b.draft.hotelId).map(room=>{const offers=catalog.rates.filter(r=>r.roomId===room.id).flatMap(rate=>{try{return [{rate,preview:previewAmendment(p.commerce,b.owner,b.id,forRate(room.id,rate.id))}];}catch{return [];}});return offers.length?<section key={room.id} className="amend-room"><h3>{room.title}</h3>{offers.map(({rate,preview})=><button className={'amend-rate '+(local.rateId===rate.id?'selected':'')} key={rate.id} aria-pressed={local.rateId===rate.id} onClick={()=>setLocal(forRate(room.id,rate.id))}><span><strong>{rateTitle(rate)}</strong><small>{mealLabel(rate.mealPlan)}{b.draft.rateId===rate.id?' · Текущий тариф':''}</small></span><span><strong>{formatMoney(preview.totalMinor)}</strong><small>{local.rateId===rate.id?'Выбрано':'Выбрать'}</small></span></button>)}</section>:null;})}</div>{!catalog.rates.some(rate=>{try{previewAmendment(p.commerce,b.owner,b.id,forRate(rate.roomId,rate.id));return rate.id!==b.draft.rateId;}catch{return false;}})&&<p className="amend-notice">{editorialText("РШ-174", "Других доступных тарифов на эти даты нет. Попробуйте изменить даты.", "Других доступных тарифов на эти даты нет. Попробуйте изменить даты")}</p>}</>}
  {panel==='guests'&&<><div className="amend-notice"><div><strong>{guestLabel(b.draft.search)}</strong><p>{editorialText("РШ-175", "Количество гостей сохраняется. Для изменения состава свяжитесь с отелем.", "Количество гостей сохраняется. Для изменения состава свяжитесь со стойкой регистрации")}</p></div></div><h3>Основной гость и контакт</h3><div className="amend-fields">{(['name','surname','phone','email'] as const).map((key,i)=><Field key={key} label={['Имя','Фамилия','Телефон','Электронная почта'][i]} error={panelError?contactErrors(local.contact!)[key]:undefined} type={key==='email'?'email':key==='phone'?'tel':'text'} value={local.contact?.[key]||''} onChange={e=>setLocal(v=>({...v,contact:{...v.contact!,[key]:e.target.value}}))}/>)}</div>{Array.from({length:Math.max(0,b.draft.search.adults+b.draft.search.childrenAges.length-1)},(_,index)=><section key={index}><h3>Гость {index+2}</h3><p className="amend-muted">Имя и фамилия — если известны</p><div className="amend-fields">{(['name','surname'] as const).map(key=><Field key={key} label={key==='name'?'Имя':'Фамилия'} value={local.guests?.[index]?.[key]||''} onChange={e=>setLocal(v=>{const guests=Array.from({length:index+1},(_,j)=>v.guests?.[j]||{name:'',surname:''});return {...v,guests:[...guests.map((g,j)=>j===index?{...g,[key]:e.target.value}:g),...(v.guests||[]).slice(index+1)]};})}/>)}</div></section>)}</>}
  {panel==='wishes'&&<><label className="amend-comment">{editorialText("РШ-182", "Комментарий для отеля", "Пожелания по проживанию")}<KeyboardTextarea rows={5} maxLength={WISH_LIMIT} value={local.wishes||''} onBlur={()=>keyboard.hide()} onChange={e=>setLocal(v=>({...v,wishes:e.target.value}))}/></label><p className="amend-muted">{editorialText(local.wishes?.length?"РШ-183":"РШ-184", "Отель учтёт пожелания при наличии возможности.", "Пожелания будут учтены по возможности.")} {local.wishes?.length||0}/{WISH_LIMIT}</p></>}
- {panel==='services'&&<AmendmentServices booking={b} form={local} onChange={services=>setLocal(v=>({...v,services}))}/>}
+ {panel==='services'&&<AmendmentServices booking={b} form={local} onChange={setLocal}/>}
  {localError&&<p role="alert" className="field-error">{localError}</p>}
  {panelError&&<p role="alert" className="field-error">{panelError}</p>}
  </div><div className="amend-panel-actions">

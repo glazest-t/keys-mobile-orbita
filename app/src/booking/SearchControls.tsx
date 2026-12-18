@@ -7,8 +7,8 @@ import {Carousel} from '../mobile';
 import {type Search,nights} from './model';
 import {compactDates,validDateRange,guestCountLabel} from './search';
 
-export function Counter({label,hint,value,onChange,min=0,max=4}:{label:string;hint?:string;value:number;onChange:(n:number)=>void;min?:number;max?:number}){
- return <div className="guest-counter"><span><strong>{label}</strong>{hint&&<small>{hint}</small>}</span><div><button type="button" className="counter-button" aria-label={`Уменьшить: ${label}`} disabled={value<=min} onClick={()=>onChange(value-1)}><Icon name="minus" size={18} inheritColor/></button><strong key={value} className="count-pop" aria-live="polite">{value}</strong><button type="button" className="counter-button" aria-label={`Увеличить: ${label}`} disabled={value>=max} onClick={()=>onChange(value+1)}><Icon name="plus" size={18}/></button></div></div>;
+export function Counter({label,controlLabel=label,hint,value,onChange,min=0,max=4}:{label:string;controlLabel?:string;hint?:string;value:number;onChange:(n:number)=>void;min?:number;max?:number}){
+ return <div className="guest-counter"><span><strong>{label}</strong>{hint&&<small>{hint}</small>}</span><div><button type="button" className="counter-button" aria-label={`Уменьшить: ${controlLabel}`} disabled={value<=min} onClick={()=>onChange(value-1)}><Icon name="minus" size={18} inheritColor/></button><strong key={value} className="count-pop" aria-live="polite">{value}</strong><button type="button" className="counter-button" aria-label={`Увеличить: ${controlLabel}`} disabled={value>=max} onClick={()=>onChange(value+1)}><Icon name="plus" size={18}/></button></div></div>;
 }
 function ChildAgeOptions({label,children}:{label:string;children:ReactNode}){
  return isDesktop?<div className="child-age-options-grid" role="group" aria-label={label}>{children}</div>:<Carousel ariaLabel={label} contentClassName="age-options">{children}</Carousel>;

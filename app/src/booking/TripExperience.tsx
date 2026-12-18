@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {useStayDisplay} from '../demoStayDisplay';
+import {useTripExperienceMode} from '../demoStayDisplay';
 import {selectPrototypeText} from '../prototypeText';
 import {usePrototypeText} from '../usePrototypeText';
 import {isDesktop} from '../desktop/surface';
@@ -15,7 +15,8 @@ import './trip-events.css';
 const eventPhoto=(event:TripEvent)=>import.meta.env.BASE_URL+'assets/trip-events/'+event.id+'.jpg';
 
 export function TripExperience({booking}:{booking:Booking}){
- const mode=useStayDisplay();
+ const mode=useTripExperienceMode();
+ if(!mode)return null;
  if(mode==='facilities')return <TripFacilities hotelId={booking.draft.hotelId} roomId={booking.draft.roomId}/>;
  return <EventProgramme key={booking.id} events={tripEvents(booking)}/>;
 }

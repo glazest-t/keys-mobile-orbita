@@ -224,6 +224,10 @@
  --find-carousel-card-width:min(100%,clamp(308px,86%,320px));
  row-gap:32px;
 }
+/* The title-to-form gap is 16px on mobile and 20px on desktop. */
+.find-page>h1+.find-search-card{
+ margin-block-start:-16px;
+}
 .find-page>.find-section.find-feature-section{
  grid-column:1/-1;
  min-width:0;
@@ -369,6 +373,22 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  align-items:center;
  gap:8px 16px;
 }
+.find-familiar-hotels .find-hotel-heading{
+ display:grid;
+ gap:4px;
+}
+.keys-app .find-familiar-hotels .find-hotel-heading>p{
+ margin:0;
+ color:var(--k-text-secondary);
+ font:400 15px/21px var(--k-font-text);
+ text-wrap:pretty;
+}
+.find-familiar-hotels .find-hotel-heading strong{font-weight:600;color:var(--k-text-primary)}
+.familiar-stay-source{
+ overflow-wrap:anywhere;
+ color:var(--k-text-secondary);
+ font:400 13px/18px var(--k-font-text);
+}
 .keys-app .find-section.find-top-hotels{
  --find-top-inline-padding:14px;
  padding:18px var(--find-top-inline-padding) 14px;
@@ -486,6 +506,78 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  min-width:0;
  gap:4px;
 }
+.keys-app .find-price-drops .hotel-list-card-info{
+ display:flex;
+ flex-flow:column nowrap;
+ align-items:stretch;
+ gap:8px;
+ min-width:0;
+ padding:16px;
+}
+.find-price-drops .hotel-rail-card-heading{
+ display:flex;
+ flex-flow:row wrap;
+ align-items:center;
+ flex:none;
+ gap:6px 10px;
+ width:100%;
+}
+.keys-app .find-price-drops .hotel-rail-card-heading h2{
+ flex-basis:100%;
+ margin:0;
+ font:600 18px/23px var(--k-font-text);
+ overflow-wrap:anywhere;
+}
+.favorite-drop-dates,.favorite-drop-before{
+ color:var(--k-text-secondary);
+ font:400 13px/18px var(--k-font-text);
+}
+.keys-app .find-price-drops .discovery-rating{align-self:flex-start;margin:0}
+.favorite-drop-price{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:3px 10px;
+ order:2;
+ margin-top:auto;
+ padding-top:6px;
+}
+.favorite-drop-before{flex-basis:100%}
+.favorite-drop-price strong{
+ font:500 20px/26px var(--k-font-display);
+ letter-spacing:-.03em;
+}
+.favorite-drop-saving{
+ display:inline-flex;
+ align-items:center;
+ gap:3px;
+ padding:4px 8px;
+ border-radius:var(--k-radius-xs);
+ background:var(--theme-success-bg,#dff4eb);
+ color:var(--theme-success,#11664a);
+ --k-interactive-icon-color:currentColor;
+ font:600 14px/18px var(--k-font-text);
+}
+.find-price-drops .discovery-photo{height:150px}
+.desktop-app .find-price-drops .discovery-photo :is(.hotel-card-photos,.hotel-photo-carousel,.hotel-photo-track,.photo-open,.photo-open img){
+ height:100%;
+ min-height:0;
+}
+@media(min-width:820px){
+ .desktop-app .find-price-drops .find-hotel-track>.hotel-list-card{
+  flex-basis:max(456px,calc((100% - var(--find-hotel-card-gap))/2));
+  flex-direction:row;
+ }
+ .desktop-app .find-price-drops .discovery-photo{flex:0 0 42%;height:auto;min-height:188px}
+ .desktop-app .find-price-drops .hotel-card-photos{position:absolute;inset:0}
+}
+@media(min-width:820px) and (max-width:1120px){
+ .desktop-app .find-price-drops .hotel-photo-city{
+  padding:5px 8px;
+  font-size:12px;
+  gap:4px;
+ }
+}
 .find-hotel-track .hotel-list-card-info:focus-visible,
 .find-hotel-track .photo-open:focus-visible{
  outline:2px solid var(--k-action-primary);
@@ -532,7 +624,7 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  height:100%;
 }
 /* Leave the gallery controls clear even when the caption wraps to two lines. */
-.hotel-offer-rail .hotel-card-highlight{
+.results-special-offers .hotel-card-highlight{
  --rim:3px;
  padding:5px 12px 4px 46px;
  font-size:12px;

@@ -5,7 +5,10 @@ import {bookingMealLabel} from '../app/src/booking/roomOffers.ts';
 import {tripFacts} from '../app/src/booking/trip.ts';
 import {stayBill} from '../app/src/booking/stayBill.ts';
 import {settleTimeServiceAtHotel} from '../app/src/booking/serviceSettlement.ts';
-import {amendmentInput,amendmentAddOns,amendmentServiceOptions,previewAmendment,commitAmendment} from '../app/src/booking/amendment.ts';
+import {amendmentInput,amendmentAddOns,amendmentServiceOptions,previewAmendment,commitAmendment,setAmendmentServiceCount} from '../app/src/booking/amendment.ts';
+import {bookingCostLines} from '../app/src/booking/bookingPaymentView.ts';
+import {bookingServiceLabel,maxServiceQuantity} from '../app/src/booking/bookingAddOns.ts';
+import {tripDocument} from '../app/src/booking/documents.ts';
 const owner='+79001234567',now='2026-10-22T12:00:00Z';
 function fixture(method='online',points=true,services=[],hotelId='orbit-sea'){let s=ensureAccount(initialCommerce(),owner);s.search={...s.search,checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2};s=startDraft(s,hotelId,'amend-test');s.draft={...s.draft,contact:{name:'Анна',surname:'Примерова',phone:owner,email:'anna@example.test'},method,usePoints:points,services,additionalGuest:{name:'Иван',surname:'Примеров'},stayWishes:{options:['Тихий номер'],note:'Подальше от лифта'}};return commitBooking(s,owner,quoteDraft(s,owner),'success',now);}
 const input=(s,patch={})=>({search:{...s.bookings[0].draft.search,...patch},services:[...s.bookings[0].draft.services]});
@@ -101,9 +104,47 @@ test('Услуги добавляются вместе только после �
  const saved=decodeCommerce(JSON.stringify(changed)).bookings[0];
  assert.deepEqual(saved.draft.services,p.input.services);
  assert.equal(saved.operation.paidCashMinor,b.operation.paidCashMinor+p.extraPaid);
- assert.deepEqual(amendmentAddOns(saved).map(item=>item.id),['sea-dinner']);
+ assert.deepEqual(amendmentAddOns(saved).map(item=>item.id),['sea-dinner','add-on-orbit-sea-cosmetics','add-on-orbit-sea-spa','add-on-orbit-sea-bouquet']);
  assert.equal(bookingMealLabel(catalog.rates.find(r=>r.id===saved.draft.rateId),saved.draft.services),'Добавлен завтрак');
  assert.equal(commitAmendment(changed,owner,p,'extras','success',now),changed);
+});
+test('Количество услуг в черновике, доплате, деталях и документах совпадает, повторный заказ оплачивается по разнице',()=>{
+ const state=fixture(),booking=state.bookings[0],initial=amendmentInput(booking);
+ const kit='add-on-orbit-sea-cosmetics',massage='add-on-orbit-sea-spa',bouquet='add-on-orbit-sea-bouquet';
+ const withKits=setAmendmentServiceCount(initial,kit,2);
+ assert.deepEqual(setAmendmentServiceCount(withKits,kit,0),initial);
+ assert.equal(previewAmendment(state,owner,booking.id,setAmendmentServiceCount(withKits,kit,1),now).extraPaid,45000);
+ let form=setAmendmentServiceCount(withKits,massage,3);
+ form=setAmendmentServiceCount(form,bouquet,2);
+ form=setAmendmentServiceCount(form,'sea-breakfast',1);
+ const preview=previewAmendment(state,owner,booking.id,form,now);
+ assert.equal(preview.extraPaid,2*45000+3*320000+2*250000+4*150000);
+ assert.deepEqual(booking.draft.services,[]);
+ assert.throws(()=>commitAmendment(state,owner,preview,'count','failure',now),/Доплата не прошла/);
+ const changed=decodeCommerce(JSON.stringify(commitAmendment(state,owner,preview,'count','success',now)));
+ const saved=changed.bookings[0],reopened=amendmentInput(saved);
+ assert.deepEqual(reopened.serviceQuantities,{[kit]:2,[massage]:3,[bouquet]:2});
+ assert.equal(previewAmendment(changed,owner,saved.id,reopened,now).extraPaid,0);
+ assert.equal(previewAmendment(changed,owner,saved.id,input(changed),now).extraPaid,0);
+ assert.deepEqual(bookingCostLines(saved.draft,saved.quote).services.map(s=>s.amount),[90000,960000,500000,600000]);
+ assert.equal(bookingServiceLabel(massage,reopened.serviceQuantities),'Расслабляющий массаж × 3');
+ const docs=tripDocument(saved,'confirmation');
+ assert.ok(docs.sections.find(s=>s.title==='Услуги в брони').rows.some(([,label])=>label==='Букет цветов × 2'));
+ const another=previewAmendment(changed,owner,saved.id,setAmendmentServiceCount(reopened,kit,3),now);
+ assert.equal(another.extraPaid,45000);
+ assert.throws(()=>previewAmendment(changed,owner,saved.id,setAmendmentServiceCount(reopened,kit,1),now),/уменьшить/);
+ assert.throws(()=>previewAmendment(changed,owner,saved.id,setAmendmentServiceCount(reopened,kit,0),now),/услуги/i);
+});
+test('Количество проверяется, услуги с фиксированной ценой и автоматические завтраки нельзя умножить вручную',()=>{
+ const state=fixture('at_hotel',false),booking=state.bookings[0],initial=amendmentInput(booking);
+ const kit='add-on-orbit-sea-cosmetics';
+ const preview=(services,serviceQuantities)=>previewAmendment(state,owner,booking.id,{...initial,services,serviceQuantities},now);
+ for(const count of [0,-1,1.5,NaN,maxServiceQuantity+1])assert.throws(()=>preview([kit],{[kit]:count}),/количество/);
+ for(const id of ['sea-spa','sea-breakfast'])assert.throws(()=>preview([id],{[id]:2}),/количество/);
+ assert.throws(()=>preview([],{[kit]:2}),/количество/);
+ const p=preview([kit,kit],{[kit]:3});
+ assert.equal(p.extraPaid,0);
+ assert.equal(p.dueAtHotel,booking.operation.dueAtHotelMinor+3*45000);
 });
 test('Для каждого объекта видны причины недоступности услуг даже после заказа всех дополнений',()=>{
  for(const hotel of catalog.hotels){

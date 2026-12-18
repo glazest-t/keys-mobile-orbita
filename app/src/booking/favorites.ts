@@ -1,5 +1,7 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
-import {catalog,startDraft,previewBookingQuote,searchError,type Commerce,type Search} from './model.ts';
+import {catalog,startDraft,previewBookingQuote,pricedBookingRates,searchError,type Commerce,type Search} from './model.ts';
+import {roundToRubles} from './formatMoney.ts';
+import {watchKey} from './priceWatch.ts';
 
 export const INBOX='inbox';
 export const SWIPE_LIST='swipe-picks';
@@ -14,14 +16,51 @@ export const favoriteCountLabel=(n:number)=>`${n} ${n%10===1&&n%100!==11?novembe
 export type FavoriteList={id:string;name:string;search:Search};
 /** Only the system inbox label is editorial; stored/user-created names stay intact. */
 export function favoriteListName(list:Pick<FavoriteList,'id'|'name'>){return list.id===INBOX?novemberEditorialText('Т-0816',list.name,'Без подборки'):list.name;}
-export type FavoriteLibrary={lists:FavoriteList[];assignment:Record<string,string>;notes:Record<string,string>;selectedId:string;returnTo:string};
+type SavedPrice={key:string;lodgingMinor:number;cashDueMinor:number};
+export type FavoriteLibrary={lists:FavoriteList[];assignment:Record<string,string>;notes:Record<string,string>;selectedId:string;returnTo:string;savedPrices?:Record<string,SavedPrice>};
 const copySearch=(s:Search):Search=>({...s,childrenAges:[...s.childrenAges],withPet:false,businessTrip:false,byCar:false});
 export function favoriteLibrary(s:Commerce,owner:string):FavoriteLibrary{
  const stored=s.favoriteLibraries?.[owner];
  const lists=stored?.lists||[{id:INBOX,name:'Без списка',search:copySearch(s.search)}];
  const ids=new Set(lists.map(l=>l.id)),assignment:Record<string,string>={};
  for(const id of s.savedHotels?.[owner]||[])assignment[id]=ids.has(stored?.assignment[id]||'')?stored!.assignment[id]:INBOX;
- return {lists,assignment,notes:stored?.notes||{},selectedId:ids.has(stored?.selectedId||'')?stored!.selectedId:INBOX,returnTo:stored?.returnTo||'find'};
+ return {lists,assignment,notes:stored?.notes||{},selectedId:ids.has(stored?.selectedId||'')?stored!.selectedId:INBOX,returnTo:stored?.returnTo||'find',savedPrices:stored?.savedPrices??{}};
+}
+// A favorite belongs to a list with its own dates and guests, independent of the current search.
+function favoriteRate(s:Commerce,owner:string,hotelId:string,listSearch:Search){
+ const h=catalog.hotels.find(h=>h.id===hotelId);
+ if(!h)return;
+ const search={...listSearch,city:h.city};
+ const actor=owner==='guest'?null:owner;
+ const best=pricedBookingRates({...s,search,searchFilters:[],collection:undefined},hotelId,actor,{fromSearch:true})[0];
+ if(best)return {h,search,q:best.q,key:watchKey(actor,best.draft)};
+}
+function sameStay(a:Search,b:Search){
+ return a.checkIn===b.checkIn&&a.checkOut===b.checkOut&&a.adults===b.adults&&
+  [...a.childrenAges].sort().join() === [...b.childrenAges].sort().join();
+}
+function rememberPrices(s:Commerce,owner:string,lib:FavoriteLibrary,hotelIds:string[],search?:Search){
+ const savedPrices={...lib.savedPrices};
+ for(const hotelId of hotelIds){
+  const offer=search&&favoriteRate(s,owner,hotelId,search);
+  if(offer)savedPrices[hotelId]={key:offer.key,lodgingMinor:offer.q.lodgingMinor,cashDueMinor:offer.q.cashDueMinor};
+  else delete savedPrices[hotelId];
+ }
+ return {...lib,savedPrices};
+}
+
+export function favoritePriceDrops(s:Commerce,user:string|null){
+ const owner=user||'guest';
+ const lib=favoriteLibrary(s,owner);
+ return (s.savedHotels?.[owner]??[]).flatMap(id=>{
+  const saved=lib.savedPrices?.[id],list=lib.lists.find(l=>l.id===lib.assignment[id]);
+  if(!saved||!list)return [];
+  const offer=favoriteRate(s,owner,id,list.search);
+  // Never attribute another room, a new points balance or a sub-ruble change to a price drop.
+  if(!offer||offer.key!==saved.key||roundToRubles(offer.q.lodgingMinor)>=roundToRubles(saved.lodgingMinor))return [];
+  const savingMinor=(roundToRubles(saved.cashDueMinor)-roundToRubles(offer.q.cashDueMinor))*100;
+  return savingMinor>0?[{...offer,previousPriceMinor:saved.cashDueMinor,savingMinor}]:[];
+ }).sort((a,b)=>b.savingMinor-a.savingMinor);
 }
 function write(s:Commerce,owner:string,library:FavoriteLibrary):Commerce{return {...s,favoriteLibraries:{...s.favoriteLibraries,[owner]:library}};}
 export function favoriteNavigation(s:Commerce,owner:string,patch:Partial<Pick<FavoriteLibrary,'selectedId'|'returnTo'>>){return write(s,owner,{...favoriteLibrary(s,owner),...patch});}
@@ -32,7 +71,9 @@ export function setFavorite(s:Commerce,owner:string,hotelId:string,listId:string
  if(listId!==null&&!lib.lists.some(l=>l.id===listId))throw Error(novemberEditorialText("Т-0818", 'Список не найден', "Не нашли подборку"));
  const assignment={...lib.assignment},notes={...lib.notes};
  if(listId===null){delete assignment[hotelId];delete notes[hotelId];}else assignment[hotelId]=listId;
- return write({...s,savedHotels:{...s.savedHotels,[owner]:listId===null?ids.filter(id=>id!==hotelId):[...new Set([...ids,hotelId])]}},owner,{...lib,assignment,notes});
+ const before=lib.lists.find(l=>l.id===lib.assignment[hotelId]),after=lib.lists.find(l=>l.id===listId);
+ const priced=lib.savedPrices?.[hotelId]&&before&&after&&sameStay(before.search,after.search)?lib:rememberPrices(s,owner,lib,[hotelId],after?.search);
+ return write({...s,savedHotels:{...s.savedHotels,[owner]:listId===null?ids.filter(id=>id!==hotelId):[...new Set([...ids,hotelId])]}},owner,{...priced,assignment,notes});
 }
 export function saveFavoriteList(s:Commerce,owner:string,id:string,name:string,search=s.search):Commerce{
  const lib=favoriteLibrary(s,owner),clean=name.trim().replace(/\s+/g,' ');
@@ -44,8 +85,12 @@ export function saveFavoriteList(s:Commerce,owner:string,id:string,name:string,s
 }
 export function deleteFavoriteList(s:Commerce,owner:string,id:string):Commerce{
  if(id===INBOX)throw Error(novemberEditorialText("Т-0822", 'Этот список нельзя удалить', "Нельзя удалить подборку"));
- const lib=favoriteLibrary(s,owner);
- return write(s,owner,{...lib,lists:lib.lists.filter(l=>l.id!==id),assignment:Object.fromEntries(Object.entries(lib.assignment).map(([hotel,list])=>[hotel,list===id?INBOX:list])),selectedId:lib.selectedId===id?INBOX:lib.selectedId});
+ const lib=favoriteLibrary(s,owner),before=lib.lists.find(l=>l.id===id),inbox=lib.lists.find(l=>l.id===INBOX);
+ const hotels=favoriteItems(s,owner,id);
+ const priced=before&&inbox&&!sameStay(before.search,inbox.search)?rememberPrices(s,owner,lib,hotels,inbox.search):lib;
+ const assignment={...lib.assignment};
+ for(const hotel of hotels)assignment[hotel]=INBOX;
+ return write(s,owner,{...priced,lists:lib.lists.filter(l=>l.id!==id),assignment,selectedId:lib.selectedId===id?INBOX:lib.selectedId});
 }
 export function saveFavoriteNote(s:Commerce,owner:string,hotelId:string,note:string):Commerce{
  if(!s.savedHotels?.[owner]?.includes(hotelId))throw Error(novemberEditorialText("Т-0823", 'Отель больше не в избранном', "Этого места больше нет в избранном"));
@@ -56,8 +101,11 @@ export function saveFavoriteNote(s:Commerce,owner:string,hotelId:string,note:str
 }
 export function saveFavoriteSearch(s:Commerce,owner:string,listId:string,search:Search):Commerce{
  const error=searchError(search);if(error)throw Error(error);
- const lib=favoriteLibrary(s,owner);if(!lib.lists.some(l=>l.id===listId))throw Error(novemberEditorialText("Т-0825", 'Список не найден', "Не нашли подборку"));
- return write(s,owner,{...lib,lists:lib.lists.map(l=>l.id===listId?{...l,search:copySearch(search)}:l)});
+ const lib=favoriteLibrary(s,owner),list=lib.lists.find(l=>l.id===listId);
+ if(!list)throw Error(novemberEditorialText("Т-0825", 'Список не найден', "Не нашли подборку"));
+ const nextSearch=copySearch(search);
+ const priced=sameStay(list.search,nextSearch)?lib:rememberPrices(s,owner,lib,favoriteItems(s,owner,listId),nextSearch);
+ return write(s,owner,{...priced,lists:lib.lists.map(l=>l.id===listId?{...l,search:nextSearch}:l)});
 }
 export function startFavoriteBooking(s:Commerce,owner:string,listId:string,hotelId:string,id:string):Commerce{
  const lib=favoriteLibrary(s,owner),list=lib.lists.find(l=>l.id===listId);

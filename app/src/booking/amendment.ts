@@ -13,13 +13,28 @@ import {bookingGuests,guestPatch,WISH_LIMIT,type GuestName} from './bookingParty
 import {trimGuests} from './bookingParty.ts';
 import {availableBookingAddOns,bookingAddOnDetails,bookingServiceItems,isBookingBreakfast,type BookingService} from './bookingAddOns.ts';
 
-export type AmendmentInput={search:Search;services:string[];stayTimes?:AmendmentTimes;roomId?:string;rateId?:string;contact?:Contact;guests?:GuestName[];wishes?:string};
+export type AmendmentInput={search:Search;services:string[];serviceQuantities?:Booking['draft']['serviceQuantities'];stayTimes?:AmendmentTimes;roomId?:string;rateId?:string;contact?:Contact;guests?:GuestName[];wishes?:string};
 type LockedAddOn={id:string;title:string;unavailableReason:string};
+export function setAmendmentServiceCount(form:AmendmentInput,id:string,count:number):AmendmentInput{
+ const services=new Set(form.services);
+ const serviceQuantities={...form.serviceQuantities};
+ if(count===0){
+  services.delete(id);
+  delete serviceQuantities[id];
+ }else{
+  services.add(id);
+  // One unit is already represented by the service ID, including on legacy bookings.
+  if(count===1)delete serviceQuantities[id];
+  else serviceQuantities[id]=count;
+ }
+ return {...form,services:[...services],serviceQuantities};
+}
+
 export function amendmentServiceOptions(b:Booking,rateId=b.draft.rateId,search=b.draft.search){
  const orders=b.serviceRequests?.filter(r=>r.status!=='cancelled'&&r.status!=='declined')||[];
  const breakfastOrdered=orders.some(r=>r.kind==='breakfast'&&r.mode!=='room');
  const spaOrdered=orders.some(r=>r.kind==='catalog'&&r.serviceId==='spa');
- const services=availableBookingAddOns({hotelId:b.draft.hotelId,rateId}).filter(service=>
+ const services=availableBookingAddOns({hotelId:b.draft.hotelId,rateId},'amendment').filter(service=>
   !b.draft.services.includes(service.id)&&!(breakfastOrdered&&isBookingBreakfast(service.id))&&!(spaOrdered&&service.id==='sea-spa')
  );
  const available:BookingService[]=[],locked:LockedAddOn[]=[];
@@ -33,13 +48,13 @@ export function amendmentServiceOptions(b:Booking,rateId=b.draft.rateId,search=b
  }
  // Keep two examples visible even when the hotel has a small catalogue or the guest already booked extras.
  if(locked.length<2)locked.push({id:'bike-rental',title:'Прокат велосипедов',unavailableReason:'На ваши даты все велосипеды заняты'});
- if(locked.length<2)locked.push({id:'arrival-flowers',title:'Букет к заезду',unavailableReason:atBookingOnly});
+ if(locked.length<2)locked.push({id:'room-decoration',title:'Украшение номера',unavailableReason:atBookingOnly});
  return {available,locked};
 }
 export function amendmentAddOns(b:Booking,rateId=b.draft.rateId,search=b.draft.search){
  return amendmentServiceOptions(b,rateId,search).available;
 }
-export function amendmentInput(b:Booking):AmendmentInput{return {search:structuredClone(b.draft.search),services:[...b.draft.services],stayTimes:{arrival:bookedTime(b,'arrival'),departure:bookedTime(b,'departure')},roomId:b.draft.roomId,rateId:b.draft.rateId,contact:{...b.draft.contact},guests:bookingGuests(b.draft).map(g=>({...g})),wishes:b.draft.stayWishes?.note||''};}
+export function amendmentInput(b:Booking):AmendmentInput{return {search:structuredClone(b.draft.search),services:[...b.draft.services],serviceQuantities:{...b.draft.serviceQuantities},stayTimes:{arrival:bookedTime(b,'arrival'),departure:bookedTime(b,'departure')},roomId:b.draft.roomId,rateId:b.draft.rateId,contact:{...b.draft.contact},guests:bookingGuests(b.draft).map(g=>({...g})),wishes:b.draft.stayWishes?.note||''};}
 export type BookingChange={id:string;at:string;fromRevision:number;previousSearch:Search;previousDraft?:Booking['draft'];paidMinor:number;refundMinor:number;returnedHotelPoints:number;returnedKeysPoints:number};
 function findBooking(state:Commerce,owner:string,id:string,now:string){
  const b=state.bookings.find(v=>v.id===id&&v.owner===owner);
@@ -75,7 +90,11 @@ export function previewAmendment(state:Commerce,owner:string,id:string,input:Ame
   if(added.some(id=>!options.some(service=>service.id===id)))throw Error('Услуга недоступна для этой брони');
  }
  if(b.draft.services.some(id=>!(input.stayTimes?isBookingTimeService(id):id==='sea-early')&&!services.includes(id)))throw Error(novemberEditorialText("Т-0165", 'Эти услуги нельзя изменить здесь', "Нельзя изменить эти услуги здесь"));
- const items=bookingServiceItems({...b.draft,rateId,search,services},nights(search),true);
+ const serviceQuantities={...(input.serviceQuantities??b.draft.serviceQuantities)};
+ for(const id of b.draft.services){
+  if((serviceQuantities[id]??1)<(b.draft.serviceQuantities?.[id]??1))throw Error('Нельзя уменьшить количество уже заказанных услуг');
+ }
+ const items=bookingServiceItems({...b.draft,rateId,search,services,serviceQuantities},nights(search),true);
  // Keep the booked price snapshot unless a different tariff is explicitly selected. Reuse only previously spent points.
  const payment={hotelId:b.draft.hotelId,services:items,wallets:{hotelId:b.draft.hotelId,hotelPoints:b.quote.applied.hotelPoints,keysPoints:b.quote.applied.keysPoints},usePoints:b.draft.usePoints};
  const quote=sameRate&&nights(search)===b.quote.nights
@@ -85,7 +104,7 @@ export function previewAmendment(state:Commerce,owner:string,id:string,input:Ame
  const wallets=readWallets(state.payment,owner,b.draft.hotelId);
  quote.remaining={hotelPoints:wallets.hotelPoints+hotelReturn,keysPoints:wallets.keysPoints+keysReturn};
  const schedule=bookingPayment(quote,b.balancePayments?.length?{...b.draft,cardPaymentPlan:'full'}:b.draft);quote.paymentSchedule=schedule;const nextPaid=schedule.nowMinor;
- return {bookingId:id,revision:b.revision||0,input:{search,services,stayTimes:input.stayTimes&&{...input.stayTimes},roomId,rateId,contact,guests,wishes},draftTimes:timing.stayTimes,timeOrders:timing.orders,...amendmentTotals(b,quote.orderTotalMinor,timing.orders),quote,extraPaid:Math.max(0,nextPaid-b.operation.paidCashMinor),refund:Math.max(0,b.operation.paidCashMinor-nextPaid),dueAtHotel:schedule.laterMinor,hotelReturn,keysReturn};
+ return {bookingId:id,revision:b.revision||0,input:{search,services,serviceQuantities,stayTimes:input.stayTimes&&{...input.stayTimes},roomId,rateId,contact,guests,wishes},draftTimes:timing.stayTimes,timeOrders:timing.orders,...amendmentTotals(b,quote.orderTotalMinor,timing.orders),quote,extraPaid:Math.max(0,nextPaid-b.operation.paidCashMinor),refund:Math.max(0,b.operation.paidCashMinor-nextPaid),dueAtHotel:schedule.laterMinor,hotelReturn,keysReturn};
 }
 export type AmendmentPreview=ReturnType<typeof previewAmendment>;
 export function commitAmendment(state:Commerce,owner:string,expected:AmendmentPreview,requestId:string,outcome:'success'|'failure'='success',now=new Date().toISOString()):Commerce{
@@ -99,7 +118,7 @@ export function commitAmendment(state:Commerce,owner:string,expected:AmendmentPr
  if(fresh.extraPaid>0&&outcome==='failure')throw Error('Доплата не прошла. Исходная бронь сохранена');
  const ids=walletIds(owner,b.draft.hotelId),balances={...state.payment.balances,[ids.hotel]:fresh.quote.remaining.hotelPoints,[ids.keys]:fresh.quote.remaining.keysPoints};
  const operation={...b.operation,orderTotalMinor:fresh.quote.orderTotalMinor,pointsMinor:fresh.quote.applied.pointsMinor,debits:{[ids.hotel]:fresh.quote.applied.hotelPoints,[ids.keys]:fresh.quote.applied.keysPoints},paidCashMinor:fresh.quote.cashDueMinor-fresh.dueAtHotel,dueAtHotelMinor:fresh.dueAtHotel};
- const draft={...b.draft,stayTimes:fresh.draftTimes,search:structuredClone(fresh.input.search),services:[...fresh.input.services],roomId:fresh.input.roomId,rateId:fresh.input.rateId,contact:{...fresh.input.contact},...guestPatch(fresh.input.guests),stayWishes:{options:b.draft.stayWishes?.options||[],note:fresh.input.wishes}};
+ const draft={...b.draft,stayTimes:fresh.draftTimes,search:structuredClone(fresh.input.search),services:[...fresh.input.services],serviceQuantities:{...fresh.input.serviceQuantities},roomId:fresh.input.roomId,rateId:fresh.input.rateId,contact:{...fresh.input.contact},...guestPatch(fresh.input.guests),stayWishes:{options:b.draft.stayWishes?.options||[],note:fresh.input.wishes}};
  const changed:Booking={...b,draft,quote:fresh.quote,operation,revision:(b.revision||0)+1,changes:[...(b.changes||[]),{id:requestId,at:now,fromRevision:b.revision||0,previousSearch:structuredClone(b.draft.search),previousDraft:structuredClone(b.draft),paidMinor:fresh.extraPaid,refundMinor:fresh.refund,returnedHotelPoints:fresh.hotelReturn,returnedKeysPoints:fresh.keysReturn}]};
  const updated:Commerce={...state,bookings:state.bookings.map(v=>v===b?changed:v),payment:{balances,operations:{...state.payment.operations,[operation.id]:operation}},draft:state.draft?.id===b.id&&state.draft.step==='confirmation'?{...draft,step:'confirmation'}:state.draft};
  return applyTimeOrders(updated,b,fresh.timeOrders,requestId,now);

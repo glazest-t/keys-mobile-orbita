@@ -1,11 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCommerce,ensureAccount,decodeCommerce,quoteDraft} from '../app/src/booking/model.ts';
-import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers} from '../app/src/booking/favorites.ts';
+import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers,favoritePriceDrops} from '../app/src/booking/favorites.ts';
 const owner='+79001234567';
 const fixture=()=>{const s=ensureAccount(initialCommerce(),owner);s.search={city:'Сочи',checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2,childrenAges:[]};return s;};
+function savedHotel(){
+ const s=setFavorite(fixture(),owner,'orbit-sea','inbox');
+ const {key}=favoriteLibrary(s,owner).savedPrices['orbit-sea'];
+ const booking=startFavoriteBooking(s,owner,'inbox','orbit-sea','preview');
+ const before=quoteDraft(booking,owner);
+ const change=delta=>({...s,demoOfferPrices:{[key]:before.baseLodgingMinor+delta}});
+ return {s,before,change,draft:booking.draft};
+}
+test('На главной видна только экономия для владельца на те же условия, даже после нового поиска',()=>{
+ const {s,before,change,draft}=savedHotel();
+ assert.deepEqual(favoritePriceDrops(s,owner),[]);
+ assert.deepEqual(favoritePriceDrops(change(200000),owner),[]);
+ assert.deepEqual(favoritePriceDrops(change(-1),owner),[]);
+ const current=decodeCommerce(JSON.stringify({...change(-200000),search:{...s.search,city:'Москва',adults:1,checkOut:'2026-11-18'}}));
+ assert.deepEqual(favoritePriceDrops(current,null),[]);
+ assert.deepEqual(favoritePriceDrops(current,'other'),[]);
+ const [drop]=favoritePriceDrops(current,owner);
+ assert.equal(drop.h.id,'orbit-sea');
+ assert.deepEqual(drop.search,draft.search);
+ assert.equal(drop.previousPriceMinor,before.cashDueMinor);
+ assert.equal(drop.q.cashDueMinor,favoriteOffers(current,owner,'inbox')[0].quote.cashDueMinor);
+ assert.equal(drop.savingMinor,before.cashDueMinor-drop.q.cashDueMinor);
+ assert.ok(drop.savingMinor>0);
+ const soldOutNight={roomId:draft.roomId,date:draft.search.checkIn};
+ assert.deepEqual(favoritePriceDrops({...current,demoTripSession:{owner,original:s,soldOutNight}},owner),[]);
+ const pointsOnly=structuredClone(s);
+ pointsOnly.favoriteLibraries[owner].savedPrices['orbit-sea'].cashDueMinor+=100000;
+ assert.deepEqual(favoritePriceDrops(pointsOnly,owner),[]);
+});
+test('Перенос между подборками сохраняет историю, смена дат и повторное добавление начинают новое сравнение',()=>{
+ const {change}=savedHotel();
+ const s=change(-200000);
+ const moved=setFavorite(saveFavoriteList(s,owner,'sea','Море'),owner,'orbit-sea','sea');
+ assert.equal(favoritePriceDrops(moved,owner).length,1);
+ const updated=saveFavoriteSearch(moved,owner,'sea',{...s.search,checkOut:'2026-11-14'});
+ assert.deepEqual(favoritePriceDrops(updated,owner),[]);
+ assert.deepEqual(favoritePriceDrops(deleteFavoriteList(updated,owner,'sea'),owner),[]);
+ const removed=setFavorite(moved,owner,'orbit-sea',null);
+ assert.deepEqual(favoritePriceDrops(removed,owner),[]);
+ assert.deepEqual(favoritePriceDrops(setFavorite(removed,owner,'orbit-sea','sea'),owner),[]);
+});
 test('Старое избранное доступно без миграции хранилища и раздельно по владельцам',()=>{
  const s={...fixture(),savedHotels:{[owner]:['orbit-sea','pine-sochi'],other:['orbit-city']}};
+ assert.deepEqual(favoritePriceDrops(s,owner),[]);
  assert.deepEqual(favoriteItems(s,owner,'inbox'),['orbit-sea','pine-sochi']);
  const n=setFavorite(saveFavoriteList(s,owner,'sea','Море'),owner,'orbit-sea','sea');
  assert.deepEqual(favoriteItems(n,owner,'inbox'),['pine-sochi']);assert.deepEqual(favoriteItems(n,'other','inbox'),['orbit-city']);

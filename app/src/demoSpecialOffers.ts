@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from 'react';
+import {usePrototypeSelection} from './usePrototypeVariant';
 
 export const specialOffersModes=[
  ['four-types','4 типа спецухи'],
@@ -42,4 +43,8 @@ function subscribe(listener:()=>void){
  };
 }
 
-export function useSpecialOffersMode(){return useSyncExternalStore(subscribe,getSpecialOffersMode,()=>defaultMode);}
+export function useSpecialOffersMode(){
+ const variant=usePrototypeSelection();
+ const mode=useSyncExternalStore(subscribe,getSpecialOffersMode,()=>defaultMode);
+ return variant==='research'?'variant-2':mode;
+}

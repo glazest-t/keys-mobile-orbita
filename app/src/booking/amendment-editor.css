@@ -42,7 +42,8 @@
 .amend-diff-row h3{font:500 15px/21px Onest;margin:0 0 2px}
 .amend-diff-row>div{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;font:400 13px/20px Onest}
 .amend-diff-row>div>span{color:var(--k-text-secondary,var(--theme-secondary,#697082))}
-.amend-diff-row p{overflow-wrap:anywhere}
+.amend-diff-row p{overflow-wrap:anywhere;white-space:pre-line}
+.amend-option-copy>.amend-service-list,.amend-success .amend-service-list{white-space:pre-line}
 .amend-diff-row>div:last-child p{font-weight:500}
 .amend-panel{display:flex;flex-direction:column;gap:18px;padding:0 4px 12px;min-width:0}
 .amend-panel section{display:flex;flex-direction:column;gap:12px}
@@ -132,14 +133,25 @@
  .bottom-sheet .amend-panel-dates,.bottom-sheet .amend-panel-dates .amend-panel-actions{gap:8px}
 }
 .amend-options .amend-option-copy>.amend-add-services{color:var(--theme-link,#2f5bff);font-weight:500}
+.amend-panel.amend-panel-services{gap:0}
+.amend-panel-services .amend-panel-body{padding-bottom:0}
 .amend-services{display:flex;flex-direction:column;gap:10px;flex:none}
-.amend-services :is(.switch-row,.amend-service-locked){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;width:100%;padding:14px;border:1px solid var(--k-border-subtle,var(--theme-border,#e7ecf4));border-radius:16px;background:var(--theme-card,#fff);font:500 14px/20px Onest,sans-serif}
-.amend-services .switch-row[aria-checked=true]{border-color:var(--theme-link,#2f5bff);background:var(--theme-tint,#eaf2ff)}
+.amend-services :is(.switch-row,.amend-service-locked){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center}
+.amend-services :is(.amend-service,.amend-service-locked){width:100%;border:1px solid var(--k-border-subtle,var(--theme-border,#e7ecf4));border-radius:16px;background:var(--theme-card,#fff);font:500 14px/20px Onest,sans-serif}
+.amend-services .amend-service-locked{padding:14px}
+.amend-service .switch-row{width:100%;padding:14px;border:0;border-radius:inherit;background:transparent;font:inherit}
+.amend-service:has(.switch-row[aria-checked=true]){border-color:var(--theme-link,#2f5bff);background:var(--theme-tint,#eaf2ff)}
 .amend-services :is(.switch-row,.amend-service-locked) strong{font:500 15px/21px Onest,sans-serif}
 .amend-services .amend-service-locked:disabled{grid-template-columns:minmax(0,1fr) 44px;background:var(--k-surface-app,#f6f9ff);color:var(--k-text-secondary,var(--theme-secondary,#697082));opacity:1;cursor:default}
 .amend-service-locked small{text-wrap:balance}
 .amend-service-locked .k-icon{justify-self:center}
 .amend-service-price{white-space:nowrap;font-variant-numeric:tabular-nums}
+.amend-service .guest-counter{border:0;border-top:1px solid var(--k-border-subtle,var(--theme-border,#e7ecf4));margin:0 14px;padding:10px 0;gap:10px}
+.amend-service .guest-counter>div{flex:none;gap:8px}
+.amend-service .guest-counter>span strong{font:500 14px/20px Onest,sans-serif}
+.amend-service .guest-counter>div>strong{font:500 16px/22px Onest,sans-serif;font-variant-numeric:tabular-nums}
+.amend-service .counter-button{width:40px;height:40px;padding:0;cursor:pointer}
+.amend-service .counter-button:disabled{cursor:default}
 .amend-booked{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .amend-booked p{display:flex;align-items:center;gap:8px}
 .bottom-sheet .amend-services .switch-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px}

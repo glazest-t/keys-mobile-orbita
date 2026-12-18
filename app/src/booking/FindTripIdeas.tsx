@@ -5,7 +5,8 @@ import {Carousel} from '../mobile';
 import {Icon,StatusBadge} from '../ui';
 import {DesktopCarouselNavigation} from './DesktopCarouselNavigation';
 import {formatMoney} from './model';
-import {tripIdeasFor,tripIdeaPhoto,tripIdeaCollectionKey,type TripIdea} from './tripIdeas';
+import {compactDates} from './search';
+import {tripIdeasFor,tripIdeaPhoto,tripIdeaCollectionKey,tripIdeaSearch,type TripIdea} from './tripIdeas';
 import './trip-ideas.css';
 import './trip-ideas-illustrated.css';
 
@@ -23,33 +24,46 @@ function TripIdeaCover({idea,position=idea.position}:{idea:TripIdea;position?:st
   alt="" draggable={false}/>;
 }
 
-function TripIdeaPrice({idea,condition=idea.condition,caption=idea.priceCaption}:{
- idea:TripIdea;condition?:string;caption?:ReactNode
-}){
+function TripIdeaCondition({condition,calendar}:{condition?:string;calendar:boolean}){
+ if(!condition)return null;
+ return <span className={calendar?'trip-idea-condition trip-idea-calendar-condition k-type-caption':'trip-idea-condition k-type-caption'}>
+  {calendar&&<Icon name="calendar" size={14} outline/>}{condition}
+ </span>;
+}
+
+function TripIdeaPrice({idea,caption=idea.priceCaption}:{idea:TripIdea;caption?:ReactNode}){
  return <>
   <strong className="trip-idea-price"><span>от</span> {formatMoney(idea.fromPrice*100)}</strong>
   <span className="trip-idea-price-caption k-type-caption">{caption}</span>
-  {condition&&<span className={idea.condition?'trip-idea-condition trip-idea-calendar-condition k-type-caption':'trip-idea-condition k-type-caption'}>
-   {idea.condition&&<Icon name="calendar" size={14} outline/>}{condition}
-  </span>}
  </>;
+}
+
+function bindShortWords(text:string){
+ return text.replace(/ (на|за|в|от|и|у|с|до) /gu,' $1\u00a0');
 }
 
 function TripIdeaCard({idea,onOpen}:{idea:TripIdea;onOpen:()=>void}){
  const id=useId();
+ const icon=idea.promotion==='included'?'check':idea.promotion==='none'?'guests':'discount';
+ const calendarLabel=idea.condition??compactDates(tripIdeaSearch(idea));
  return <button className="trip-idea-card" type="button" aria-labelledby={id+'-title'}
-  aria-describedby={id+'-description '+id+'-offer'} onClick={onOpen}>
+  aria-describedby={[id+'-description',idea.badge&&id+'-badge',id+'-offer'].filter(Boolean).join(' ')} onClick={onOpen}>
   <span className="trip-idea-media">
    <TripIdeaCover idea={idea}/>
+   {idea.badge&&<span className="trip-idea-badge trip-idea-badge--feature" id={id+'-badge'}>
+    <Icon name={icon} size={16} inheritColor/>{idea.badge}
+   </span>}
   </span>
   <span className="trip-idea-story">
-   <strong className="trip-idea-title k-type-headline" id={id+'-title'}>{idea.title}</strong>
-   <span className="trip-idea-description" id={id+'-description'}>{idea.description}</span>
+   <strong className="trip-idea-title" id={id+'-title'}>{bindShortWords(idea.title)}</strong>
+   <span className="trip-idea-description" id={id+'-description'}>
+    {bindShortWords(idea.description)}
+    <TripIdeaCondition calendar condition={calendarLabel}/>
+   </span>
   </span>
   <span className="trip-idea-value" id={id+'-offer'}>
-   {idea.badge&&<span className="trip-idea-badge trip-idea-badge--feature">{idea.badge}</span>}
    <TripIdeaPrice idea={idea}/>
-   <span className="trip-idea-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>
+   <span className="trip-idea-arrow" aria-hidden="true"><Icon name="chevron-right" size={20} inheritColor/></span>
   </span>
  </button>;
 }
@@ -75,7 +89,10 @@ function IllustratedTripIdeaCard({idea,expanded,onToggle,onOpen}:{
      <span className="trip-idea-description">{idea.description}</span>
      {idea.included&&<StatusBadge tone="success" icon="check">{idea.included}</StatusBadge>}
     </div>
-    <div className="trip-idea-v3-price" id={id+'-price'}><TripIdeaPrice idea={idea} condition={condition} caption={caption}/></div>
+    <div className="trip-idea-v3-price" id={id+'-price'}>
+     <TripIdeaPrice idea={idea} caption={caption}/>
+     <TripIdeaCondition calendar={!!idea.condition} condition={condition}/>
+    </div>
    </div>
   </div>
   <button type="button" className="trip-idea-v3-toggle" aria-expanded={expanded} aria-controls={id}

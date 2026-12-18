@@ -5,7 +5,6 @@
  --idea-details-visibility:hidden;
  --idea-inset:16px;
  display:grid;
- grid-row:span 6;
  grid-template-columns:minmax(0,1fr);
  align-items:stretch;
  gap:0;

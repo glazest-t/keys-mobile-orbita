@@ -4,6 +4,9 @@
 .desktop-app .trip-home > .mobile-carousel { width: 100%; }
 .desktop-app .desktop-trip-columns { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; width: 100%; align-items: start; }
 .desktop-app .desktop-trip-column { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.desktop-app .desktop-trip-experience:empty { display: none; }
+.desktop-app .pending-trip:has(.desktop-trip-experience:empty) { max-width: 640px; margin-inline: auto; }
+.desktop-app .pending-trip .desktop-trip-columns:has(> .desktop-trip-experience:empty) { grid-template-columns: minmax(0,1fr); }
 .desktop-app .desktop-trip-column > * { margin-block: 0; min-width: 0; }
 .desktop-app .desktop-trip-column > .trip-additions { padding: 20px; border: 1px solid var(--theme-border,#e4e7ef); border-radius: 24px; background: var(--theme-card,#fff); gap: 12px; }
 .desktop-app .desktop-trip-column .trip-service-list { border: 0; border-radius: 0; }
