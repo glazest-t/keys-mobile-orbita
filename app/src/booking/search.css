@@ -375,19 +375,147 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
 }
 .find-familiar-hotels .find-hotel-heading{
  display:grid;
- gap:4px;
+ gap:14px;
 }
-.keys-app .find-familiar-hotels .find-hotel-heading>p{
+.familiar-stay-art{
+ transform:rotate(9deg);
+ filter:drop-shadow(0 5px 5px rgb(38 71 192 / 14%));
+}
+.keys-app .familiar-stay-profile .familiar-stay-details{
  margin:0;
- color:var(--k-text-secondary);
- font:400 15px/21px var(--k-font-text);
+ font:400 16px/22px var(--k-font-text);
+}
+.familiar-stay-details strong{
+ color:var(--theme-link,var(--k-action-primary));
+ font-weight:650;
+}
+.familiar-stay-profile{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-width:0;
+ overflow-wrap:anywhere;
  text-wrap:pretty;
 }
-.find-familiar-hotels .find-hotel-heading strong{font-weight:600;color:var(--k-text-primary)}
+.familiar-stay-profile img{
+ flex:none;
+ object-fit:contain;
+}
+.keys-app .familiar-stay-profile>div>strong{
+ display:block;
+ font:600 16px/21px var(--k-font-text);
+ color:var(--k-text-primary);
+}
+.keys-app .familiar-stay-profile p{
+ margin:3px 0 0;
+ color:var(--k-text-secondary);
+ font:400 14px/19px var(--k-font-text);
+}
+.keys-app .find-familiar-hotels .hotel-rail-card-heading{
+ grid-template-columns:minmax(0,1fr) auto;
+ gap:8px;
+}
+.keys-app .find-familiar-hotels .hotel-rail-card-heading h2{
+ grid-column:1;
+ margin:0;
+ font:600 17px/22px var(--k-font-text);
+}
+.find-familiar-hotels .hotel-star-badge{
+ grid-area:1/2;
+ margin-top:1px;
+}
 .familiar-stay-source{
- overflow-wrap:anywhere;
+ grid-column:1/-1;
  color:var(--k-text-secondary);
  font:400 13px/18px var(--k-font-text);
+ overflow-wrap:anywhere;
+}
+.hotel-list-card-with-footer{
+ display:flex;
+ flex:1;
+ flex-direction:column;
+ padding:0;
+ border:0;
+ width:100%;
+ background:var(--k-action-primary);
+ color:var(--k-text-onAccent);
+ text-align:left;
+}
+.hotel-list-card-with-footer>.hotel-list-card-info{
+ background:var(--theme-card,var(--k-surface-card));
+ border-radius:0 0 var(--k-card-radius) var(--k-card-radius);
+}
+.familiar-stay-reason{
+ --k-interactive-icon-color:var(--k-text-onAccent);
+ position:relative;
+ overflow:hidden;
+ display:grid;
+ width:100%;
+ gap:6px;
+ min-height:96px;
+ align-content:start;
+ padding:12px 14px 14px;
+ font:400 14px/19px var(--k-font-text);
+ color:var(--k-text-onAccent);
+ overflow-wrap:anywhere;
+ text-wrap:pretty;
+}
+.familiar-stay-reason strong{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ text-wrap:balance;
+ font:600 14px/19px var(--k-font-text);
+ color:inherit;
+}
+.familiar-stay-reason .k-icon{flex:none}
+.familiar-stay-reason::before,.familiar-stay-reason::after{
+ content:"";
+ position:absolute;
+ pointer-events:none;
+ width:286px;
+ height:216px;
+ right:-174px;
+ bottom:-114px;
+ mask:url("/brand/illustrations/hotelier-pilot-orbit.svg") center/contain no-repeat;
+ background:currentColor;
+ opacity:.13;
+ transform:rotate(-30deg);
+}
+.familiar-stay-reason::after{transform:rotate(25deg)}
+.keys-app:not(.desktop-app) .find-familiar-hotels .discovery-photo:has(+.hotel-list-card-with-footer){
+ width:100%;
+ height:auto;
+ aspect-ratio:1.38;
+}
+/* Align the photo, price and explanation across the rail, even when a name wraps. */
+@supports (grid-template-rows:subgrid){
+ .find-familiar-hotels .find-hotel-rail>.find-hotel-track:has(.hotel-list-card-with-footer){
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:var(--find-carousel-card-width);
+  grid-template-rows:auto auto auto;
+  row-gap:0;
+ }
+ .find-familiar-hotels .find-hotel-track>.hotel-list-card:has(.hotel-list-card-with-footer){
+  display:grid;
+  grid-row:span 3;
+  grid-template-rows:subgrid;
+ }
+ .find-familiar-hotels .hotel-list-card-with-footer{
+  display:grid;
+  grid-row:span 2;
+  grid-template-rows:subgrid;
+ }
+}
+.keys-app .find-familiar-hotels .find-hotel-track .hotel-list-card-info{column-gap:6px}
+.keys-app .find-familiar-hotels .discovery-price>strong{font-size:16px;line-height:22px}
+.keys-app .find-familiar-hotels .discovery-price{column-gap:4px}
+.keys-app .find-familiar-hotels .discovery-price>b{padding-inline:6px}
+@media(min-width:1240px){
+ .desktop-app .find-familiar-hotels .find-hotel-track{
+  --find-carousel-card-width:calc((100% - 3 * var(--find-hotel-card-gap))/4);
+ }
 }
 .keys-app .find-section.find-top-hotels{
  --find-top-inline-padding:14px;
@@ -578,6 +706,7 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
   gap:4px;
  }
 }
+.find-hotel-track .hotel-list-card-with-footer:focus-visible{outline:2px solid var(--k-text-onAccent);outline-offset:-4px}
 .find-hotel-track .hotel-list-card-info:focus-visible,
 .find-hotel-track .photo-open:focus-visible{
  outline:2px solid var(--k-action-primary);
@@ -603,6 +732,21 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  width:auto;
  padding:0;
  background:none;
+}
+.keys-app .find-familiar-hotels>.find-hotel-navigation:first-child{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+}
+.find-familiar-hotels .find-hotel-navigation .find-hotel-heading{
+ padding-inline-end:0;
+}
+.find-familiar-hotels .desktop-carousel-controls{
+ position:static;
+ grid-area:1/2;
+ align-self:end;
+}
+.find-familiar-hotels .find-hotel-navigation .find-hotel-rail{
+ grid-column:1/-1;
 }
 :is(.discovery-results,.desktop-results-list)>.hotel-offer-rail{
  --find-carousel-card-width:min(100%,292px);

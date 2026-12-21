@@ -4,6 +4,7 @@ import {novemberEditorialText} from '../../../prototype/domain/novemberEditorial
 import {entryEditorialText} from '../entryEditorialText.ts';
 import {isDesktop} from '../desktop/surface';
 import {DesktopSearchBar} from '../desktop/DesktopSearchBar';
+import {usePrototypeIcons} from '../usePrototypeIcons';
 import {usePrototypeText} from '../usePrototypeText';
 import {selectPrototypeText} from '../prototypeText';
 import type {RecentSearch} from './filterSchema';
@@ -21,7 +22,8 @@ import {catalog,formatMoney,hotelPhoto,initialCommerce,searchError,type Commerce
 import {clearFilters,discoveryOffers,publicNightlyPricesByCity} from './offers';
 import {HotelStarsBadge} from './HotelStarsBadge';
 import {HotelOfferRail} from './HotelOfferRail';
-import {familiarStayOffers,similarStayOffers} from './stayRecommendations';
+import {familiarStayContext,familiarStayOffers} from './stayRecommendations';
+import {familiarComparisonTitle,familiarProfile,familiarProfileParts,familiarReason} from './familiarStayCopy';
 import {favoritePriceDrops} from './favorites';
 import {hotelVisual} from './presentation';
 import {compactDates,guestCountLabel} from './search';
@@ -68,6 +70,7 @@ export function FindPage(props:FindPageProps){
 function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onCollection,onOpenPlans,research}:FindPageProps & {research:boolean}){
  const specialOffersMode=useSpecialOffersMode();
  const showTripIdeas=specialOffersMode==='variant-2'||specialOffersMode==='variant-3';
+ const icons=usePrototypeIcons();
  const copy=usePrototypeText();
  const cityPrices=useMemo(()=>research?null:publicNightlyPricesByCity(),[research]);
  const featuredHotels=useMemo(()=>{
@@ -79,15 +82,14 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
   const top=research?[]:offers.filter(({h})=>hotelVisual(h.id).rating>topHotelRating)
    .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.cashDueMinor-b.q.cashDueMinor)
    .slice(0,8);
-  const featuredIds=research?reels.map(({hotelId})=>hotelId):top.map(({h})=>h.id);
   const drops=research?favoritePriceDrops(commerce,owner):[];
-  const excluded=new Set([...featuredIds,...drops.map(({h})=>h.id)]);
-  const similar=similarStayOffers(commerce,owner,offers,excluded);
-  const familiar=research?familiarStayOffers(commerce,owner,offers,new Set([...excluded,...similar.map(({h})=>h.id)])):[];
-  return {search,top,similar,reels,familiar,drops};
+  const excluded=new Set([...reels.map(({hotelId})=>hotelId),...drops.map(({h})=>h.id)]);
+  const familiar=research?familiarStayOffers(commerce,owner,offers,excluded):[];
+  return {search,top,reels,familiar,drops,context:familiarStayContext(familiar)};
  },[commerce,owner,research]);
- const firstSource=featuredHotels.familiar[0]?.match.source;
- const commonSource=firstSource&&featuredHotels.familiar.every(({match})=>match.source.id===firstSource.id)?firstSource:null;
+ const {sources,features}=featuredHotels.context;
+ const commonSource=sources.length===1?sources[0]:null;
+ const compactProfile=isDesktop&&copy==='edited'?familiarProfileParts(features,!commonSource,2):null;
  const openFeaturedHotel=({h,q}:ReturnType<typeof discoveryOffers>[number],initialStep?:'rooms')=>
   onOpen(h.id,q.rateId,{...featuredHotels.search,city:h.city},initialStep);
  const offerCards=specialOffers.map(offer=><button type="button" className="find-offer-card" key={offer.id} data-offer={offer.art} onClick={()=>onCollection(offer.id)}>
@@ -97,7 +99,7 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
  </button>);
  const preferencesArrow=<span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>;
  return <>
- <HotelOfferRail id="find-price-drops" title="Подешевело в избранном"
+ <HotelOfferRail id="find-price-drops" title={selectPrototypeText(copy,'Подешевело в избранном','Что подешевело в избранном')}
   offers={featuredHotels.drops} {...{commerce,owner,setCommerce}} onOpen={({h,q,search})=>onOpen(h.id,q.rateId,search)}
   renderReason={({search})=><span className="favorite-drop-dates">{compactDates(search)} · {guestCountLabel(search)}</span>}
   renderPrice={({previousPriceMinor,q,savingMinor})=><span className="favorite-drop-price">
@@ -111,16 +113,31 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
   <h2 id="find-offers-title">Спецпредложения</h2>
   {isDesktop?<div className="find-offer-track">{offerCards}</div>:<Carousel ariaLabel="Баннеры спецпредложений" contentClassName="find-offer-track">{offerCards}</Carousel>}
  </section>}
- <HotelOfferRail id="find-similar-hotels" title="Похожие на отели из ваших поездок"
-  offers={featuredHotels.similar} {...{commerce,owner,setCommerce}} onOpen={openFeaturedHotel}/>
  {research?<>
   <FindTravelReels reels={featuredHotels.reels} search={featuredHotels.search}
    onBook={offer=>openFeaturedHotel(offer,'rooms')}/>
-  <HotelOfferRail id="find-familiar-hotels" title="Знакомый формат, новое место"
+  <HotelOfferRail id="find-familiar-hotels" title={selectPrototypeText(copy,'Знакомый формат, новое место','Отели на ваш вкус')}
    offers={featuredHotels.familiar} {...{commerce,owner,setCommerce}} onOpen={openFeaturedHotel}
    highlightForOffer={({match})=>match.title}
-   renderReason={commonSource?undefined:({match})=><small className="familiar-stay-source">Как в «{match.source.name}»</small>}>
-   <p>{commonSource?<>Вы бронировали <strong>{commonSource.name}</strong>. Вот чем похожи эти отели</>:'Вы уже выбирали отели с такими преимуществами'}</p>
+   renderReason={({match})=>copy==='standard'&&!commonSource&&<small className="familiar-stay-source">Как в «{match.source.name}»</small>}
+   renderFooter={({match})=>copy==='edited'&&<span className="familiar-stay-reason">
+    <strong><Icon name={icons==='new'?'spark':'star'} size={20} inheritColor/>{familiarComparisonTitle(match.source)}</strong>
+    <span>{familiarReason(match)}</span>
+   </span>}>
+   <div className="familiar-stay-profile">
+    <DeferredImage className={compactProfile?'familiar-stay-art':undefined} src="/brand/illustrations/hotels-for-you.png" alt="" width={56} height={56} draggable={false}/>
+    {compactProfile?<p className="familiar-stay-details">
+     {compactProfile.highlight?<>
+      {compactProfile.intro} <strong>{compactProfile.highlight}.</strong><br/>
+      Подобрали похожие отели для новой поездки.
+     </>:compactProfile.intro+'.'}
+    </p>:<div>
+     {copy==='edited'?<>
+      <strong>{familiarProfile(features,!commonSource)}</strong>
+      <p>Присмотритесь и к этим вариантам</p>
+     </>:<p>{commonSource?<>Вы бронировали <b>{commonSource.name}</b>. Вот чем похожи эти отели</>:'Вы уже выбирали отели с такими преимуществами'}</p>}
+    </div>}
+   </div>
   </HotelOfferRail>
  </>:<>
  <section className="find-section find-feature-section find-cities" aria-labelledby="find-cities-title">

@@ -71,4 +71,13 @@ export function recentSearchQuery({filtersSnapshot:_,styleThemes:__,...query}:Re
 export function searchOptions(s:Commerce):SearchOptions{return structuredClone({searchFilters:normalizeFilters(s.searchFilters),searchSort:sortKey(s.searchSort),priceRangeMinor:priceRange(s),priceMode:priceMode(s),searchDistrict:s.searchDistrict,maxNightly:null,minRating:s.minRating||0,collection:s.collection});}
 export function updateSearchOptions(s:Commerce,patch:SearchOptions):Commerce{const next={...s,...patch};return {...next,recentSearches:s.recentSearches?.map(entry=>JSON.stringify(recentSearchQuery(entry))===JSON.stringify(s.search)?{...recentSearchQuery(entry),filtersSnapshot:searchOptions(next)}:entry)};}
 export const quickFilters=[{label:'Завтрак',values:[token('Питание','Завтрак включён')]},{label:'Бассейн',values:[token('Общие удобства','Бассейн')]},{label:'Спа',values:[token('Общие удобства','Спа')]},{label:'4–5 звёзд',values:[token('Звездность отеля','4 звезды'),token('Звездность отеля','5 звёзд')]},{label:'Бесплатная отмена',values:[token('Оплата','Бесплатная отмена')]}];
+export function filterRailOptions(filters:string[],bannerFilter?:string){
+ const selectedQuick=quickFilters.filter(q=>q.values.every(value=>filters.includes(value)));
+ // A combined chip (4–5 stars) represents both tokens. Keep the latest choice nearest to sort.
+ const selected=new Set<string|typeof quickFilters[number]>();
+ for(const value of [...filters].reverse()){
+  if(value!==bannerFilter)selected.add(selectedQuick.find(q=>q.values.includes(value))??value);
+ }
+ return {selected:[...selected],available:quickFilters.filter(q=>!selected.has(q))};
+}
 export function toggleQuick(s:Commerce,values:string[]):Commerce{let current=normalizeFilters(s.searchFilters);const selected=values.every(v=>current.includes(v));if(values.length===2)current=current.filter(v=>!v.startsWith('Звездность отеля: '));return updateSearchOptions(s,{searchFilters:selected?current.filter(v=>!values.includes(v)):[...current.filter(v=>!values.includes(v)),...values]});}

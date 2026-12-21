@@ -14,9 +14,9 @@ import {HotelSpecialOfferMarker} from './HotelSpecialOfferMarker';
 import type {SpecialOffer} from './specialOffers';
 
 /** Shared search-result card: assistant results use the same photos, favorite action, rating and price. */
-export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOpen,startingNightlyMinor,details,specialOffers,photoNavigation=false,location='details',highlight,stayedHere=false,reason,price}:{
+export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOpen,startingNightlyMinor,details,specialOffers,photoNavigation=false,location='details',highlight,stayedHere=false,reason,price,footer}:{
  hotelId:string;quote?:BookingQuote;commerce:Commerce;owner:string|null;setCommerce:Dispatch<SetStateAction<Commerce>>;
- onOpen:()=>void;startingNightlyMinor?:number;details?:ReactNode;specialOffers?:readonly SpecialOffer[];photoNavigation?:boolean;location?:'details'|'photo'|'city-center';highlight?:string;stayedHere?:boolean;reason?:ReactNode;price?:ReactNode;
+ onOpen:()=>void;startingNightlyMinor?:number;details?:ReactNode;specialOffers?:readonly SpecialOffer[];photoNavigation?:boolean;location?:'details'|'photo'|'city-center';highlight?:string;stayedHere?:boolean;reason?:ReactNode;price?:ReactNode;footer?:ReactNode;
 }){
  const stayedLabel=usePrototypeCopy('Вы тут проживали','Вы уже здесь жили');
  const highlightId=useId();
@@ -27,6 +27,16 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
  const stars=<HotelStarsBadge stars={v.stars}/>;
  const stayBadge=stayedHere&&<span className="hotel-card-stayed"><Icon name="bed" size={14} inheritColor/>{stayedLabel}</span>;
  const heading=location==='photo'?<div className="hotel-rail-card-heading"><h2>{h.name}</h2>{stars}{reason}</div>:<h2>{h.name}</h2>;
+ const info=<>
+   {heading}
+   {location!=='photo'&&<p className="hotel-card-meta">
+    {stars}
+    <span className="hotel-card-address">{address}</span>
+   </p>}
+   {price??(q&&<HotelCardPrice quote={q}/>)}
+   {!q&&startingNightlyMinor!==undefined&&<div className="discovery-price"><strong>от {formatMoney(startingNightlyMinor)}</strong><small className="hotel-starting-price-note">за ночь · ориентир</small></div>}
+   <div className="discovery-rating"><RatingBadge value={v.rating}/><span>{v.reviews} отзывов</span></div>
+ </>;
  return <article className="hotel-list-card" data-hotel-id={h.id}>
   {stayBadge}
   <div className="discovery-photo">
@@ -36,15 +46,8 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
    {!!specialOffers?.length&&<HotelSpecialOfferMarker offers={specialOffers}/>}
    <SavedButton hotelId={h.id} saved={!!commerce.savedHotels?.[owner||'guest']?.includes(h.id)} onClick={()=>setCommerce(s=>toggleFavorite(s,owner,h.id))}/>
   </div>
-  <button className="hotel-list-card-info" onClick={onOpen} aria-describedby={highlight?highlightId:undefined}>
-   {heading}
-   {location!=='photo'&&<p className="hotel-card-meta">
-    {stars}
-    <span className="hotel-card-address">{address}</span>
-   </p>}
-   {price??(q&&<HotelCardPrice quote={q}/>)}
-   {!q&&startingNightlyMinor!==undefined&&<div className="discovery-price"><strong>от {formatMoney(startingNightlyMinor)}</strong><small className="hotel-starting-price-note">за ночь · ориентир</small></div>}
-   <div className="discovery-rating"><RatingBadge value={v.rating}/><span>{v.reviews} отзывов</span></div>
+  <button className={footer?'hotel-list-card-with-footer':'hotel-list-card-info'} onClick={onOpen} aria-describedby={highlight?highlightId:undefined}>
+   {footer?<><div className="hotel-list-card-info">{info}</div>{footer}</>:info}
   </button>
   {details}
  </article>;

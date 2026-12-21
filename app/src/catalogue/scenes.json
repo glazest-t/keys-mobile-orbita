@@ -162,7 +162,11 @@
     "title": "Найти",
     "group": "Поиск и подбор",
     "route": "find",
-    "trip": "completed"
+    "trip": "completed",
+    "pastStays": [
+      {"hotelId": "spb-style-garden", "dates": {"checkIn": "2026-10-14", "checkOut": "2026-10-17"}},
+      {"hotelId": "altai-style-river", "dates": {"checkIn": "2026-09-10", "checkOut": "2026-09-14"}}
+    ]
   },
   {
     "id": "destination",

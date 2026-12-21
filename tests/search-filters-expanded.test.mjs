@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCommerce,startDraft,quoteDraft,searchError,catalog,ensureAccount} from '../app/src/booking/model.ts';
 import {discoveryOffers,clearFilters,districtsFor} from '../app/src/booking/offers.ts';
-import {token,normalizeFilters,priceMode,priceError,convertPriceRange,priceCeiling,compareNumber,sortKey,toggleQuick,updateSearchOptions} from '../app/src/booking/filterSchema.ts';
+import {token,normalizeFilters,priceMode,priceError,convertPriceRange,priceCeiling,compareNumber,sortKey,filterRailOptions,toggleQuick,updateSearchOptions} from '../app/src/booking/filterSchema.ts';
 import {hotelFacets,roomFacets,mealLabel} from '../app/src/booking/searchFacets.ts';
 import {rememberSearch,destinationSuggestions} from '../app/src/booking/search.ts';
 import {hotelVisual} from '../app/src/booking/presentation.ts';
@@ -84,4 +84,16 @@ test('Удалённый фильтр не ограничивает выдачу
   const restored=rememberSearch(state(),{...state().search,filtersSnapshot:{searchFilters:[value,hot]}});
   assert.deepEqual(normalizeFilters(restored.searchFilters),[hot]);
  }
+});
+
+test('Выбранные фильтры идут первыми без дублей, снятые возвращаются на свои места',()=>{
+ const banner=token('Бонусы и скидки','Раннее бронирование');
+ const pool=token('Общие удобства','Бассейн'),balcony=token('Удобства в номере','Балкон');
+ const stars=normalizeFilters(['4–5 звёзд']);
+ const {selected,available}=filterRailOptions([pool,balcony,...stars,banner],banner);
+ assert.deepEqual(selected.map(item=>item.label??item),['4–5 звёзд',balcony,'Бассейн']);
+ assert.deepEqual(available.map(q=>q.label),['Завтрак','Спа','Бесплатная отмена']);
+ const partial=filterRailOptions([stars[0]]);
+ assert.deepEqual(partial.selected,[stars[0]]);
+ assert.deepEqual(partial.available.map(q=>q.label),['Завтрак','Бассейн','Спа','4–5 звёзд','Бесплатная отмена']);
 });

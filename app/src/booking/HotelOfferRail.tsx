@@ -8,8 +8,8 @@ import type {discoveryOffers} from './offers';
 
 type Offer=ReturnType<typeof discoveryOffers>[number];
 
-export function HotelOfferRail<T extends Offer>({id,title,offers,commerce,owner,setCommerce,onOpen,children,location='photo',highlightForOffer,stayedIds,renderReason,renderPrice}:{
- id:string;title:string;offers:readonly T[];commerce:Commerce;owner:string|null;renderReason?:(offer:T)=>ReactNode;renderPrice?:(offer:T)=>ReactNode;
+export function HotelOfferRail<T extends Offer>({id,title,offers,commerce,owner,setCommerce,onOpen,children,location='photo',highlightForOffer,stayedIds,renderReason,renderPrice,renderFooter}:{
+ id:string;title:string;offers:readonly T[];commerce:Commerce;owner:string|null;renderReason?:(offer:T)=>ReactNode;renderPrice?:(offer:T)=>ReactNode;renderFooter?:(offer:T)=>ReactNode;
  setCommerce:Dispatch<SetStateAction<Commerce>>;onOpen:(offer:T)=>void;children?:ReactNode;location?:'photo'|'city-center';highlightForOffer?:(offer:T)=>string|undefined;stayedIds?:ReadonlySet<string>;
 }){
  if(!offers.length)return null;
@@ -21,7 +21,7 @@ export function HotelOfferRail<T extends Offer>({id,title,offers,commerce,owner,
   <Carousel className="find-hotel-rail" contentClassName="find-hotel-track">
    {offers.map(offer=><HotelResultCard key={offer.h.id} hotelId={offer.h.id} quote={offer.q}
     {...{commerce,owner,setCommerce}} photoNavigation highlight={highlightForOffer?.(offer)} stayedHere={stayedIds?.has(offer.h.id)}
-    location={location} reason={renderReason?.(offer)} price={renderPrice?.(offer)} onOpen={()=>onOpen(offer)}/>)}
+    location={location} reason={renderReason?.(offer)} price={renderPrice?.(offer)} footer={renderFooter?.(offer)} onOpen={()=>onOpen(offer)}/>)}
   </Carousel>
  </>;
  return <section className={`find-section find-feature-section hotel-offer-rail ${id}`} aria-labelledby={`${id}-title`}>

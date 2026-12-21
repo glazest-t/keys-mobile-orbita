@@ -1,6 +1,6 @@
 import {visibleBooking} from './bookingShare.ts';
 import {normalizeQuery} from './filterSchema.ts';
-import {basicHotelPreferences,hotelPreferenceFeatures} from './hotelPreferences.ts';
+import {hotelPreferenceFeatures} from './hotelPreferences.ts';
 import {catalog,type Commerce} from './model.ts';
 import type {discoveryOffers} from './offers.ts';
 import {hotelVisual} from './presentation.ts';
@@ -23,19 +23,6 @@ export function resultStayIds(commerce:Commerce,owner:string|null,shown:ReturnTy
  const example=eligible.has('lighthouse-sochi')?'lighthouse-sochi':catalog.hotels.find(h=>eligible.has(h.id))?.id;
  if(example)stayed.add(example);
  return stayed;
-}
-
-function hotelProfile(hotel:Hotel){
- const basic=basicHotelPreferences(hotel.id);
- const features=new Set(hotelPreferenceFeatures(hotel.id).filter(feature=>!basic.includes(feature)));
- return {city:hotel.city,type:hotelFacets(hotel.id)?.type,features};
-}
-
-function similarity(a:ReturnType<typeof hotelProfile>,b:ReturnType<typeof hotelProfile>){
- const shared=[...a.features].filter(feature=>b.features.has(feature)).length;
- if(!shared)return 0;
- const featureOverlap=shared/(a.features.size+b.features.size-shared);
- return featureOverlap+Number(a.city===b.city)*0.1+Number(!!a.type&&a.type===b.type)*0.1;
 }
 
 // Only distinctive shared features belong in the explanation. Everyday amenities
@@ -61,7 +48,8 @@ const familiarFeatures=[
  ['Рядом с достопримечательностями','Достопримечательности рядом'],
 ] as const;
 
-type FamiliarMatch={offer:ReturnType<typeof discoveryOffers>[number];feature:string;title:string;source:Hotel;priority:number};
+export type FamiliarFeature=typeof familiarFeatures[number][0];
+type FamiliarMatch={offer:ReturnType<typeof discoveryOffers>[number];feature:FamiliarFeature;title:string;source:Hotel;priority:number;sourceFeatures:ReadonlySet<string>;features:ReadonlySet<string>};
 
 export function familiarStayOffers(commerce:Commerce,owner:string|null,offers:ReturnType<typeof discoveryOffers>,excluded:ReadonlySet<string>){
  if(!owner)return [];
@@ -89,22 +77,27 @@ export function familiarStayOffers(commerce:Commerce,owner:string|null,offers:Re
    const breakfast=feature==='Завтрак'&&features.has('Гастро')&&source.features.has('Гастро');
    const title=combined?'Спа и бассейн':breakfast?'Вкусные завтраки':label;
    const priority=rating+Number(offer.h.city!==source.hotel.city)+Number(combined||breakfast);
-   matches.push({offer,feature,title,source:source.hotel,priority});
+   matches.push({offer,feature,title,source:source.hotel,priority,sourceFeatures:source.features,features});
   }
  }
- // Prioritize a variety of familiar experiences and destinations in the first few cards.
+ // Show a different past booking first when several can explain the recommendations.
+ const shownSources=new Set<string>();
  const cities=new Set<string>();
  const picked=new Set<string>();
  const shownFeatures=new Set<string>();
  const result=[];
- const score=(m:FamiliarMatch)=>m.priority+Number(!cities.has(m.offer.h.city))*2+Number(!shownFeatures.has(m.feature))*5;
+ const score=(m:FamiliarMatch)=>m.priority+Number(!cities.has(m.offer.h.city))*2+
+  Number(!shownFeatures.has(m.feature))*5+Number(!shownSources.has(m.source.id))*10;
  while(result.length<8){
   let best:FamiliarMatch|undefined;
   for(const match of matches){
    if(!picked.has(match.offer.h.id)&&(!best||score(match)>score(best)))best=match;
   }
   if(!best)break;
-  result.push({...best.offer,match:{feature:best.feature,title:best.title,source:best.source}});
+  const {sourceFeatures,features,feature,title,source}=best;
+  const shared=familiarFeatures.map(([key])=>key).filter(key=>sourceFeatures.has(key)&&features.has(key));
+  result.push({...best.offer,match:{feature,title,source,shared}});
+  shownSources.add(source.id);
   picked.add(best.offer.h.id);
   cities.add(best.offer.h.city);
   shownFeatures.add(best.feature);
@@ -112,15 +105,11 @@ export function familiarStayOffers(commerce:Commerce,owner:string|null,offers:Re
  return result;
 }
 
-export function similarStayOffers(commerce:Commerce,owner:string|null,offers:ReturnType<typeof discoveryOffers>,featuredIds:ReadonlySet<string>){
- if(!owner)return [];
- const stayedIds=stayedHotelIds(commerce,owner);
- if(!stayedIds.size)return [];
- const pastHotels=catalog.hotels.filter(h=>stayedIds.has(h.id)).map(hotelProfile);
- if(!pastHotels.length)return [];
- return offers.filter(({h})=>!stayedIds.has(h.id)&&!featuredIds.has(h.id)).map(offer=>{
-  const profile=hotelProfile(offer.h);
-  const score=Math.max(...pastHotels.map(pastHotel=>similarity(profile,pastHotel)));
-  return {offer,score};
- }).filter(({score})=>score>0).sort((a,b)=>b.score-a.score).slice(0,8).map(({offer})=>offer);
+export function familiarStayContext(offers:ReturnType<typeof familiarStayOffers>){
+ const sources=[...new Map(offers.map(({match})=>[match.source.id,match.source])).values()];
+ const sourceFeatures=sources.map(h=>hotelPreferenceFeatures(h.id));
+ const shared=offers.flatMap(({match})=>match.shared);
+ // A group summary must apply to every booking it names.
+ const features=new Set(shared.filter(key=>sourceFeatures.every(keys=>keys.includes(key))));
+ return {sources,features};
 }
