@@ -24,7 +24,7 @@ import {HotelStarsBadge} from './HotelStarsBadge';
 import {HotelOfferRail} from './HotelOfferRail';
 import {familiarStayContext,familiarStayOffers} from './stayRecommendations';
 import {familiarComparisonTitle,familiarProfile,familiarProfileParts,familiarReason} from './familiarStayCopy';
-import {favoritePriceDrops} from './favorites';
+import {homeFavorites} from './favorites';
 import {hotelVisual} from './presentation';
 import {compactDates,guestCountLabel} from './search';
 import swipeArt from './art/swipe.html?raw';
@@ -82,10 +82,10 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
   const top=research?[]:offers.filter(({h})=>hotelVisual(h.id).rating>topHotelRating)
    .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.lodgingMinor-b.q.lodgingMinor)
    .slice(0,8);
-  const drops=research?favoritePriceDrops(commerce,owner):[];
-  const excluded=new Set([...reels.map(({hotelId})=>hotelId),...drops.map(({h})=>h.id)]);
+  const favorites=research?homeFavorites(commerce,owner):{offers:[],drops:[]};
+  const excluded=new Set([...reels.map(({hotelId})=>hotelId),...favorites.offers.map(({h})=>h.id)]);
   const familiar=research?familiarStayOffers(commerce,owner,offers,excluded):[];
-  return {search,top,reels,familiar,drops,context:familiarStayContext(familiar)};
+  return {search,top,reels,familiar,favorites,context:familiarStayContext(familiar)};
  },[commerce,owner,research]);
  const {sources,features}=featuredHotels.context;
  const commonSource=sources.length===1?sources[0]:null;
@@ -99,15 +99,22 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
  </button>);
  const preferencesArrow=<span className="find-offer-arrow" aria-hidden="true"><Icon name="chevron-right" size={18} inheritColor/></span>;
  return <>
- <HotelOfferRail id="find-price-drops" title={selectPrototypeText(copy,'Подешевело в избранном','Что подешевело в избранном')}
-  offers={featuredHotels.drops} {...{commerce,owner,setCommerce}} onOpen={({h,q,search})=>onOpen(h.id,q.rateId,search)}
-  renderReason={({search})=><span className="favorite-drop-dates">{compactDates(search)} · {guestCountLabel(search)}</span>}
-  renderPrice={({previousPriceMinor,q,savingMinor})=><span className="favorite-drop-price">
-   <span className="favorite-drop-before">{selectPrototypeText(copy,'При добавлении','Прежняя цена')} <s>{formatMoney(previousPriceMinor)}</s></span>
+ <HotelOfferRail id="find-price-drops" title={featuredHotels.favorites.drops.length
+  ?selectPrototypeText(copy,'Подешевело в избранном','Что подешевело в избранном')
+  :selectPrototypeText(copy,'Отели в избранном','Отели в избранном')}
+  offers={featuredHotels.favorites.offers} {...{commerce,owner,setCommerce}}
+  onOpen={({h,q,search})=>q?onOpen(h.id,q.rateId,search):onSearch({...featuredHotels.search,city:h.city})}
+  renderReason={({search,q})=><span className="favorite-drop-dates">{q
+   ?<>{compactDates(search)} · {guestCountLabel(search)}</>
+   :selectPrototypeText(copy,'Нет мест на выбранные даты','На эти даты нет мест')}</span>}
+  renderPrice={({previousPriceMinor,q,savingMinor})=>!q
+   ?<span className="favorite-drop-price">{selectPrototypeText(copy,'Посмотреть другие отели в городе','Другие отели в городе')}<Icon name="chevron-right" size={16} inheritColor/></span>
+   :<span className="favorite-drop-price">
+   {previousPriceMinor!==undefined&&<span className="favorite-drop-before">{selectPrototypeText(copy,'При добавлении','Прежняя цена')} <s>{formatMoney(previousPriceMinor)}</s></span>}
    <strong>{formatMoney(q.lodgingMinor)}</strong>
-   <span className="favorite-drop-saving" aria-label={'Дешевле на '+formatMoney(savingMinor)}>
+   {savingMinor!==undefined&&<span className="favorite-drop-saving" aria-label={'Дешевле на '+formatMoney(savingMinor)}>
     <Icon name="arrow-down" size={16} inheritColor/>{formatMoney(savingMinor)}
-   </span>
+   </span>}
   </span>}/>
  {showTripIdeas?<FindTripIdeas key={specialOffersMode} illustrated={specialOffersMode==='variant-3'} onCollection={onCollection}/>:<section className="find-section find-feature-section find-offers" aria-labelledby="find-offers-title">
   <h2 id="find-offers-title">Спецпредложения</h2>

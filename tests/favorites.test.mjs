@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCommerce,ensureAccount,decodeCommerce,quoteDraft} from '../app/src/booking/model.ts';
-import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers,favoritePriceDrops} from '../app/src/booking/favorites.ts';
+import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers,favoritePriceDrops,homeFavorites} from '../app/src/booking/favorites.ts';
 const owner='+79001234567';
 const fixture=()=>{const s=ensureAccount(initialCommerce(),owner);s.search={city:'Сочи',checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2,childrenAges:[]};return s;};
 function savedHotel(state=fixture()){
@@ -110,4 +110,44 @@ test('Отель наследует параметры списка; возвр�
  assert.equal(n.draft.returnTo,'favorite-list');assert.equal(n.draft.favoriteListId,'a');assert.equal(n.draft.search.adults,1);assert.equal(n.draft.search.checkOut,'2026-11-16');assert.deepEqual(n.search,s.search);
  assert.equal(quoteDraft(n,owner).cashDueMinor,favoriteOffers(s,owner,'a')[0].quote.cashDueMinor);
  assert.throws(()=>startFavoriteBooking(s,'other','a','orbit-sea','draft'),/не найден/);
+});
+
+test('Блок на главной появляется с первым отелем и исчезает после удаления последнего',()=>{
+ for(const user of [null,owner]){
+  const key=user||'guest';
+  const empty=fixture();
+  assert.deepEqual(homeFavorites(empty,user).offers,[]);
+  const saved=setFavorite(empty,key,'orbit-sea','inbox');
+  const {offers,drops}=homeFavorites(saved,user);
+  assert.deepEqual(drops,[]);
+  assert.equal(offers.length,1);
+  assert.ok(offers[0].q.lodgingMinor>0);
+  assert.equal(offers[0].savingMinor,undefined);
+  assert.equal(offers[0].previousPriceMinor,undefined);
+  assert.deepEqual(homeFavorites(saved,'other').offers,[]);
+  assert.deepEqual(homeFavorites(setFavorite(saved,key,'orbit-sea',null),user).offers,[]);
+ }
+});
+test('Если подешевевшие отели убрали, остаются другие сохранённые без ложной скидки',()=>{
+ const {change}=savedHotel();
+ const mixed=setFavorite(change(-200000),owner,'pine-sochi','inbox');
+ const result=homeFavorites(mixed,owner);
+ assert.deepEqual(result.offers.map(o=>o.h.id),['orbit-sea']);
+ assert.ok(result.offers[0].savingMinor>0);
+ const remaining=homeFavorites(setFavorite(mixed,owner,'orbit-sea',null),owner);
+ assert.deepEqual(remaining.offers.map(o=>o.h.id),['pine-sochi']);
+ assert.deepEqual(remaining.drops,[]);
+ const higher=homeFavorites(change(200000),owner);
+ assert.equal(higher.offers.length,1);
+ assert.equal(higher.offers[0].savingMinor,undefined);
+});
+test('У старого избранного без прошлой цены и с прошедшими датами остаются карточки',()=>{
+ const state=fixture();
+ state.savedHotels={[owner]:['orbit-sea']};
+ state.favoriteLibraries={[owner]:favoriteLibrary(state,owner)};
+ state.favoriteLibraries[owner].lists[0].search.checkIn='2025-11-13';
+ const [card]=homeFavorites(state,owner).offers;
+ assert.equal(card.search.checkIn,state.search.checkIn);
+ assert.ok(card.q.lodgingMinor>0);
+ assert.equal(card.previousPriceMinor,undefined);
 });

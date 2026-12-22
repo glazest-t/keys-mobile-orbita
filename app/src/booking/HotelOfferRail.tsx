@@ -6,7 +6,8 @@ import {HotelResultCard} from './HotelResultCard';
 import type {Commerce} from './model';
 import type {discoveryOffers} from './offers';
 
-type Offer=ReturnType<typeof discoveryOffers>[number];
+type SearchOffer=ReturnType<typeof discoveryOffers>[number];
+type Offer={h:SearchOffer['h'];q?:SearchOffer['q']};
 
 export function HotelOfferRail<T extends Offer>({id,title,offers,commerce,owner,setCommerce,onOpen,children,location='photo',highlightForOffer,stayedIds,renderReason,renderPrice,renderFooter}:{
  id:string;title:string;offers:readonly T[];commerce:Commerce;owner:string|null;renderReason?:(offer:T)=>ReactNode;renderPrice?:(offer:T)=>ReactNode;renderFooter?:(offer:T)=>ReactNode;

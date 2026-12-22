@@ -1,5 +1,5 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
-import {catalog,startDraft,previewBookingQuote,pricedBookingRates,searchError,type Commerce,type Search} from './model.ts';
+import {catalog,initialCommerce,startDraft,previewBookingQuote,pricedBookingRates,searchError,type Commerce,type Search} from './model.ts';
 import {roundToRubles} from './formatMoney.ts';
 import {watchKey} from './priceWatch.ts';
 
@@ -49,18 +49,34 @@ function rememberPrices(s:Commerce,owner:string,lib:FavoriteLibrary,hotelIds:str
  return {...lib,savedPrices};
 }
 
-export function favoritePriceDrops(s:Commerce,user:string|null){
- const owner=user||'guest';
- const lib=favoriteLibrary(s,owner);
- return (s.savedHotels?.[owner]??[]).flatMap(id=>{
-  const saved=lib.savedPrices?.[id],list=lib.lists.find(l=>l.id===lib.assignment[id]);
-  if(!saved||!list)return [];
-  const offer=favoriteRate(s,owner,id,list.search);
-  // Never attribute another room, a new points balance or a sub-ruble change to a price drop.
-  if(!offer||offer.key!==saved.key||roundToRubles(offer.q.lodgingMinor)>=roundToRubles(saved.lodgingMinor))return [];
+type HomeFavorite={
+ h:typeof catalog.hotels[number]; search:Search; q?:ReturnType<typeof previewBookingQuote>;
+ previousPriceMinor?:number; savingMinor?:number;
+};
+
+// Keep the rail useful before the first price change, including for older saved lists.
+export function homeFavorites(s:Commerce,user:string|null){
+ const owner=user||'guest',lib=favoriteLibrary(s,owner);
+ const favorites:HomeFavorite[]=[],drops:(NonNullable<ReturnType<typeof favoriteRate>>&{previousPriceMinor:number;savingMinor:number})[]=[];
+ for(const id of s.savedHotels?.[owner]??[]){
+  const h=catalog.hotels.find(h=>h.id===id);
+  if(!h)continue;
+  const list=lib.lists.find(l=>l.id===lib.assignment[id]);
+  const savedSearch={...(list?.search??s.search),city:h.city};
+  const search=searchError(savedSearch)?{...(searchError(s.search)?initialCommerce().search:s.search),city:h.city}:savedSearch;
+  const offer=favoriteRate(s,owner,id,search);
+  favorites.push({h,search,q:offer?.q});
+  const saved=lib.savedPrices?.[id];
+  // Compare only the same stay and rate, independently of the points balance.
+  if(!offer||!saved||offer.key!==saved.key)continue;
   const savingMinor=(roundToRubles(saved.lodgingMinor)-roundToRubles(offer.q.lodgingMinor))*100;
-  return [{...offer,previousPriceMinor:saved.lodgingMinor,savingMinor}];
- }).sort((a,b)=>b.savingMinor-a.savingMinor);
+  if(savingMinor>0)drops.push({...offer,previousPriceMinor:saved.lodgingMinor,savingMinor});
+ }
+ drops.sort((a,b)=>b.savingMinor-a.savingMinor);
+ return {drops,offers:drops.length?drops:favorites};
+}
+export function favoritePriceDrops(s:Commerce,user:string|null){
+ return homeFavorites(s,user).drops;
 }
 function write(s:Commerce,owner:string,library:FavoriteLibrary):Commerce{return {...s,favoriteLibraries:{...s.favoriteLibraries,[owner]:library}};}
 export function favoriteNavigation(s:Commerce,owner:string,patch:Partial<Pick<FavoriteLibrary,'selectedId'|'returnTo'>>){return write(s,owner,{...favoriteLibrary(s,owner),...patch});}
