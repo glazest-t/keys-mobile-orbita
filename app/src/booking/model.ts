@@ -3,7 +3,7 @@ import {novemberEditorialText} from '../../../prototype/domain/novemberEditorial
 import {roomFiltersFromSearch,type RoomSelectionFilters} from './roomFilters.ts';
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import {cancellationPolicyFor,bookingCancellationPolicy,policyDeadline,policyPenalty} from './bookingCancellation.ts';
-import {getPrototypeVariant} from '../prototypeVariant.ts';
+import {getPrototypeSelection,getPrototypeVariant} from '../prototypeVariant.ts';
 import {canBookRate} from './rateAccess.ts';
 import {bookingPayment} from './bookingPayment.ts';
 import {normalizeContactPhone} from '../travelers/contactPhone.ts';
@@ -166,8 +166,12 @@ export function quoteDraft(state:Commerce,owner:string|null):BookingQuote{
  const demoDiscounts=d.demoLodgingDiscounts?.filter(({kind})=>
   (kind!=='long-stay'||stayNights>=minimumLongStayNights)&&(kind!=='early-booking'||isEarlyOfferCheckIn(d.search.checkIn)));
  const lodgingDiscounts=demoDiscounts?[...demoDiscounts,regularDiscount]:[regularDiscount];
+ const favorite=state.favoriteLibraries?.[owner||'guest']?.savedPrices?.[d.hotelId];
+ const key=state.demoOfferPrices||favorite?.demoBaseMinor?watchKey(owner,d):'';
+ const favoriteBase=favorite?.demoBaseMinor&&favorite.key===key&&getPrototypeSelection()==='research'
+  ?favorite.demoBaseMinor:undefined;
  const quote=calculateBookingQuote({
-  baseLodgingOverrideMinor:state.demoOfferPrices?.[watchKey(owner,d)],hotelId:d.hotelId,
+  baseLodgingOverrideMinor:state.demoOfferPrices?.[key]??favoriteBase,hotelId:d.hotelId,
   nights:stayNights,rate,hotelierStatus:account?.hotelierStatus||'none',lodgingDiscounts,
   services,wallets:programWallets(state,owner,d.hotelId),usePoints:d.usePoints,
   pointsLimit:getPrototypeVariant()==='november'?d.pointsToUse:undefined,

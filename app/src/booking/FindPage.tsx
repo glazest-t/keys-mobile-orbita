@@ -1,5 +1,5 @@
 import {DeferredImage} from '../DeferredImage';
-import {useMemo,type Dispatch,type SetStateAction} from 'react';
+import {useLayoutEffect,useMemo,type Dispatch,type SetStateAction} from 'react';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {entryEditorialText} from '../entryEditorialText.ts';
 import {isDesktop} from '../desktop/surface';
@@ -24,7 +24,7 @@ import {HotelStarsBadge} from './HotelStarsBadge';
 import {HotelOfferRail} from './HotelOfferRail';
 import {familiarStayContext,familiarStayOffers} from './stayRecommendations';
 import {familiarComparisonTitle,familiarProfile,familiarProfileParts,familiarReason} from './familiarStayCopy';
-import {homeFavorites} from './favorites';
+import {homeFavorites,previewFavoriteDiscounts} from './favorites';
 import {hotelVisual} from './presentation';
 import {compactDates,guestCountLabel} from './search';
 import swipeArt from './art/swipe.html?raw';
@@ -68,6 +68,11 @@ export function FindPage(props:FindPageProps){
 }
 
 function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onCollection,onOpenPlans,research}:FindPageProps & {research:boolean}){
+ const savedIds=commerce.savedHotels?.[owner||'guest'];
+ const library=commerce.favoriteLibraries?.[owner||'guest'];
+ useLayoutEffect(()=>{
+  if(research&&savedIds?.length)setCommerce(state=>previewFavoriteDiscounts(state,owner));
+ },[research,owner,savedIds,library,setCommerce]);
  const specialOffersMode=useSpecialOffersMode();
  const showTripIdeas=specialOffersMode==='variant-2'||specialOffersMode==='variant-3';
  const icons=usePrototypeIcons();
@@ -112,9 +117,10 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
    :<span className="favorite-drop-price">
    {previousPriceMinor!==undefined&&<span className="favorite-drop-before">{selectPrototypeText(copy,'При добавлении','Прежняя цена')} <s>{formatMoney(previousPriceMinor)}</s></span>}
    <strong>{formatMoney(q.lodgingMinor)}</strong>
-   {savingMinor!==undefined&&<span className="favorite-drop-saving" aria-label={'Дешевле на '+formatMoney(savingMinor)}>
-    <Icon name="arrow-down" size={16} inheritColor/>{formatMoney(savingMinor)}
-   </span>}
+   {savingMinor!==undefined&&previousPriceMinor!==undefined&&<>
+    <span className="favorite-drop-saving">{savingMinor*100<previousPriceMinor?'Менее 1%':'−'+Math.round(savingMinor/previousPriceMinor*100)+'%'}</span>
+    <span className="favorite-drop-benefit">Экономия {formatMoney(savingMinor)}</span>
+   </>}
   </span>}/>
  {showTripIdeas?<FindTripIdeas key={specialOffersMode} illustrated={specialOffersMode==='variant-3'} onCollection={onCollection}/>:<section className="find-section find-feature-section find-offers" aria-labelledby="find-offers-title">
   <h2 id="find-offers-title">Спецпредложения</h2>

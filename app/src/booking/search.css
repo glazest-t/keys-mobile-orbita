@@ -675,6 +675,11 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  font:500 20px/26px var(--k-font-display);
  letter-spacing:-.03em;
 }
+.favorite-drop-benefit{
+ flex-basis:100%;
+ color:var(--theme-success,#11664a);
+ font:500 14px/18px var(--k-font-text);
+}
 .favorite-drop-saving{
  display:inline-flex;
  align-items:center;

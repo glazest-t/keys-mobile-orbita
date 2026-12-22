@@ -16,7 +16,7 @@ export const favoriteCountLabel=(n:number)=>`${n} ${n%10===1&&n%100!==11?novembe
 export type FavoriteList={id:string;name:string;search:Search};
 /** Only the system inbox label is editorial; stored/user-created names stay intact. */
 export function favoriteListName(list:Pick<FavoriteList,'id'|'name'>){return list.id===INBOX?novemberEditorialText('Т-0816',list.name,'Без подборки'):list.name;}
-type SavedPrice={key:string;lodgingMinor:number;cashDueMinor:number};
+type SavedPrice={key:string;lodgingMinor:number;cashDueMinor:number;demoBaseMinor?:number};
 export type FavoriteLibrary={lists:FavoriteList[];assignment:Record<string,string>;notes:Record<string,string>;selectedId:string;returnTo:string;savedPrices?:Record<string,SavedPrice>};
 const copySearch=(s:Search):Search=>({...s,childrenAges:[...s.childrenAges],withPet:false,businessTrip:false,byCar:false});
 export function favoriteLibrary(s:Commerce,owner:string):FavoriteLibrary{
@@ -49,6 +49,37 @@ function rememberPrices(s:Commerce,owner:string,lib:FavoriteLibrary,hotelIds:str
  return {...lib,savedPrices};
 }
 
+function homeFavoriteSearch(s:Commerce,lib:FavoriteLibrary,id:string,city:string){
+ const list=lib.lists.find(l=>l.id===lib.assignment[id]);
+ const savedSearch={...(list?.search??s.search),city};
+ if(!searchError(savedSearch))return savedSearch;
+ return {...(searchError(s.search)?initialCommerce().search:s.search),city};
+}
+
+// On return to the research home, simulate one lower rate for the exact saved stay.
+// Explicit price events and existing drops take precedence over the demonstration.
+export function previewFavoriteDiscounts(s:Commerce,user:string|null):Commerce{
+ const owner=user||'guest',lib=favoriteLibrary(s,owner);
+ const savedPrices={...lib.savedPrices};
+ let changed=false;
+ for(const id of s.savedHotels?.[owner]??[]){
+  const hotel=catalog.hotels.find(h=>h.id===id);
+  if(!hotel)continue;
+  const search=homeFavoriteSearch(s,lib,id,hotel.city);
+  const offer=favoriteRate(s,owner,id,search);
+  if(!offer||s.demoOfferPrices?.[offer.key]!==undefined)continue;
+  const saved=savedPrices[id];
+  if(saved&&s.demoOfferPrices?.[saved.key]!==undefined)continue;
+  if(saved?.key===offer.key&&(saved.demoBaseMinor!==undefined||saved.lodgingMinor!==offer.q.lodgingMinor))continue;
+  const {baseLodgingMinor,lodgingMinor,cashDueMinor}=offer.q;
+  const demoBaseMinor=Math.round(baseLodgingMinor*0.9/100)*100;
+  if(demoBaseMinor<100||demoBaseMinor>=baseLodgingMinor)continue;
+  savedPrices[id]={key:offer.key,lodgingMinor,cashDueMinor,demoBaseMinor};
+  changed=true;
+ }
+ return changed?write(s,owner,{...lib,savedPrices}):s;
+}
+
 type HomeFavorite={
  h:typeof catalog.hotels[number]; search:Search; q?:ReturnType<typeof previewBookingQuote>;
  previousPriceMinor?:number; savingMinor?:number;
@@ -61,9 +92,7 @@ export function homeFavorites(s:Commerce,user:string|null){
  for(const id of s.savedHotels?.[owner]??[]){
   const h=catalog.hotels.find(h=>h.id===id);
   if(!h)continue;
-  const list=lib.lists.find(l=>l.id===lib.assignment[id]);
-  const savedSearch={...(list?.search??s.search),city:h.city};
-  const search=searchError(savedSearch)?{...(searchError(s.search)?initialCommerce().search:s.search),city:h.city}:savedSearch;
+  const search=homeFavoriteSearch(s,lib,id,h.city);
   const offer=favoriteRate(s,owner,id,search);
   favorites.push({h,search,q:offer?.q});
   const saved=lib.savedPrices?.[id];

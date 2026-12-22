@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialCommerce,ensureAccount,decodeCommerce,quoteDraft} from '../app/src/booking/model.ts';
-import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers,favoritePriceDrops,homeFavorites} from '../app/src/booking/favorites.ts';
+import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers,favoritePriceDrops,homeFavorites,previewFavoriteDiscounts} from '../app/src/booking/favorites.ts';
 const owner='+79001234567';
 const fixture=()=>{const s=ensureAccount(initialCommerce(),owner);s.search={city:'Сочи',checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2,childrenAges:[]};return s;};
 function savedHotel(state=fixture()){
@@ -150,4 +150,39 @@ test('У старого избранного без прошлой цены и �
  assert.equal(card.search.checkIn,state.search.checkIn);
  assert.ok(card.q.lodgingMinor>0);
  assert.equal(card.previousPriceMinor,undefined);
+});
+
+test('В исследовании цена избранного снижается один раз и совпадает с ценой при открытии',()=>{
+ const previous=Object.getOwnPropertyDescriptor(globalThis,'location');
+ try{
+  globalThis.location={href:'https://example.test/?variant=research'};
+  for(const user of [owner,null]){
+   const key=user||'guest';
+   const empty=fixture();
+   assert.equal(previewFavoriteDiscounts(empty,user),empty);
+   const saved=setFavorite(empty,key,'orbit-sea','inbox');
+   const original=homeFavorites(saved,user).offers[0];
+   const reduced=previewFavoriteDiscounts(saved,user);
+   const [card]=homeFavorites(reduced,user).drops;
+   assert.equal(card.previousPriceMinor,original.q.lodgingMinor);
+   assert.ok(Math.abs(card.q.lodgingMinor-card.previousPriceMinor*0.9)<100);
+   assert.equal(previewFavoriteDiscounts(reduced,user),reduced);
+   assert.equal(previewFavoriteDiscounts(reduced,'other'),reduced);
+   assert.equal(favoriteOffers(reduced,key,'inbox')[0].quote.lodgingMinor,card.q.lodgingMinor);
+   const restored=decodeCommerce(JSON.stringify(reduced));
+   assert.equal(homeFavorites(restored,user).offers[0].q.lodgingMinor,card.q.lodgingMinor);
+   const removed=setFavorite(reduced,key,'orbit-sea',null);
+   assert.deepEqual(homeFavorites(removed,user).offers,[]);
+   const again=previewFavoriteDiscounts(setFavorite(removed,key,'orbit-sea','inbox'),user);
+   assert.equal(homeFavorites(again,user).offers[0].q.lodgingMinor,card.q.lodgingMinor);
+   globalThis.location.href='https://example.test/?variant=current';
+   assert.equal(homeFavorites(reduced,user).offers[0].q.lodgingMinor,original.q.lodgingMinor);
+   globalThis.location.href='https://example.test/?variant=research';
+  }
+  const {change}=savedHotel();
+  for(const delta of [-200000,200000]){
+   const edited=change(delta);
+   assert.equal(previewFavoriteDiscounts(edited,owner),edited);
+  }
+ }finally{if(previous)Object.defineProperty(globalThis,'location',previous);else delete globalThis.location;}
 });
