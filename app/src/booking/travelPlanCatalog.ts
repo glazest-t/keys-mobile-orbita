@@ -1,3 +1,4 @@
+import {kazanId,kazanHotel,kazanNight,sourceHotel,sourceRates,sourceRooms,extraResorts,extraRates,extraRooms as moreRooms} from './resortCatalog.ts';
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import base from '../../../spec/demo-data.json' with {type:'json'};
 import plans from '../../../spec/travel-plan-offers.json' with {type:'json'};
@@ -143,14 +144,26 @@ const planPrices=thematicOffers.flatMap(({plan,priceFactor})=>{
  });
 });
 
+const resortRooms=[...sourceRooms,...moreRooms];
 export const bookingCatalog={
  ...source,
- rooms:[...source.rooms,...extraRooms,...planRooms.values()],
- rates:[...source.rates,...tripIdeaInventory.rates.map(friendlyRate),...supplementalRates,...planPrices],
- availability:[...source.availability,...supplementalAvailability,...Array.from(planRooms.keys(),roomId=>({roomId,from:availableFrom,to:'2027-12-31',availableFrom,remaining:3}))],
+ hotels:[...source.hotels.map(h=>h.id===kazanId?kazanHotel:h),sourceHotel,...extraResorts.map(r=>r.hotel)] as (typeof source.hotels[number]&{pricing?:'perGuest'})[],
+ rooms:[...source.rooms,...extraRooms,...planRooms.values(),...resortRooms],
+ rates:[...source.rates,...tripIdeaInventory.rates.map(friendlyRate),...supplementalRates,...planPrices,...sourceRates,...extraRates] as CatalogRate[],
+ availability:[...source.availability,...resortRooms.map(({id:roomId})=>({roomId,from:'2026-01-01',to:'2029-12-31',remaining:10,availableFrom:'2026-01-01'})),...supplementalAvailability,...Array.from(planRooms.keys(),roomId=>({roomId,from:availableFrom,to:'2027-12-31',availableFrom,remaining:3}))],
 };
 export const catalogRoomsByHotel=indexBy(bookingCatalog.rooms,room=>room.hotelId);
 export const catalogRatesByRoom=indexBy(bookingCatalog.rates,rate=>rate.roomId);
+// Сохраняем старые тарифы для просмотра бронирований. Для новых поездок
+// в «Равновесие» после выбора номера гость выбирает только путёвку.
+const kazanUpgrades=new Map<string,number>();
+for(const room of catalogRoomsByHotel.get(kazanId)??[]){
+ const rate=catalogRatesByRoom.get(room.id)!.find(r=>r.kind==='standard')!;
+ catalogRatesByRoom.set(room.id,[rate]);
+ // Распределяем разницу с ценой базового номера на двух гостей.
+ kazanUpgrades.set(room.id,Math.max(0,rate.nightlyMinor/2-kazanNight));
+}
+export const kazanUpgrade=(roomId:string)=>kazanUpgrades.get(roomId)??0;
 export const catalogRateById=new Map(bookingCatalog.rates.map(rate=>[rate.id,rate]));
 export function travelPlanBreakfast(rateId:string){
  return travelPlanServices(rateId).find(service=>breakfastServices.has(service.id));

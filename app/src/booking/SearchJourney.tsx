@@ -5,7 +5,7 @@ import {Button,Icon,IconButton} from '../ui';
 import {Calendar,GuestFields} from './SearchControls';
 import {DestinationSuggestionTitle} from './DestinationSuggestionTitle';
 import {catalog,searchError,type Commerce,type Search} from './model';
-import {compactDates,destinationSuggestions,guestCountLabel,popularCities,tripFeaturesLabel,validDateRange} from './search';
+import {anyCity,compactDates,destinationSuggestions,homeSearchState,guestCountLabel,popularCities,tripFeaturesLabel,validDateRange} from './search';
 import './search-journey.css';
 
 type Step='city'|'dates'|'guests';
@@ -23,7 +23,7 @@ export function SearchJourney({commerce,initialStep,onApply,onClose}:{commerce:C
  const selectedHotel=catalog.hotels.find(h=>h.id===hotelId);
  const searchQuery=query?.trim()??'';
  const destinationValue=query??(selectedHotel?.name||draft.city);
- const suggestions=destinationSuggestions(searchQuery,{...commerce,search:draft});
+ const suggestions=destinationSuggestions(searchQuery,{...homeSearchState(commerce),search:draft});
  const datesError=validDateRange({...draft,adults:1,childrenAges:[]}),guestsError=draft.childrenAges.some(age=>age<0);
  const summaries={city:selectedHotel?.name||draft.city||'Выберите направление',dates:compactDates(draft),guests:guestsChosen?guestCountLabel(draft):'Добавить гостей'};
  function open(next:Step){if(next==='guests')setGuestsChosen(true);keyboard.hide();setError('');setStep(next);requestAnimationFrame(()=>scroll.current?.scrollTo({top:0,behavior:'instant'}));}
@@ -34,10 +34,10 @@ export function SearchJourney({commerce,initialStep,onApply,onClose}:{commerce:C
   if(step==='city'){if(searchQuery){const match=suggestions.find(s=>s.title.toLocaleLowerCase('ru')===searchQuery.toLocaleLowerCase('ru'))||suggestions[0];if(match)select(match.city,match.hotelId);}else if(destinationValue.trim())open('dates');return;}
   if(step==='dates'){if(!datesError)open('guests');return;}
   const validation=searchError(draft);
-  if(validation){setError(validation);if(!draft.city)open('city');else if(datesError)open('dates');return;}
+  if(validation){setError(validation);if(!draft.city)open('city');else if(datesError)open('dates');else if(guestsError)open('guests');return;}
   keyboard.hide();setError(onApply(draft,hotelId)||'');
  }
- const disabled=step==='city'?(searchQuery?suggestions.length===0:!destinationValue.trim()):step==='dates'?!!datesError:guestsError;
+ const disabled=step==='city'?(searchQuery?suggestions.length===0:!destinationValue.trim()):step==='dates'?!!datesError:step==='guests'&&guestsError;
  return <div className="search-journey">
   <header className="search-journey-heading"><IconButton name="close" label="Закрыть поиск" onClick={onClose}/></header>
   <div className="search-journey-scroll" ref={scroll}>
@@ -52,8 +52,8 @@ export function SearchJourney({commerce,initialStep,onApply,onClose}:{commerce:C
        <KeyboardInput aria-label={novemberEditorialText("Т-2025", "город или название отеля", "Город или название места")} placeholder={novemberEditorialText("Т-2026", 'город или название отеля', "Город или название места")} value={destinationValue} onChange={e=>e.target.value?setQuery(e.target.value):clearDestination()} onKeyDown={e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();next();}}} enterKeyHint="search"/>
        {destinationValue&&<IconButton name="close" label="Очистить направление" onClick={clearDestination}/>}
       </div>
-      <p className="search-journey-label">{searchQuery?'Города и отели':'Популярные направления'}</p>
-      <div className="search-journey-destinations">{searchQuery?suggestions.map(s=><button type="button" key={s.id} onClick={()=>select(s.city,s.hotelId)}><span className="icon-tile"><Icon name={s.hotelId?'room':'pin'} size={20} inheritColor/></span><span><strong><DestinationSuggestionTitle title={s.title} hotelId={s.hotelId}/></strong><small>{s.subtitle}</small></span></button>):popularCities.map(city=><button type="button" key={city} onClick={()=>select(city)}><span className="icon-tile"><Icon name="pin" size={20} inheritColor/></span><span><strong>{city}</strong></span></button>)}</div>
+      <p className="search-journey-label">{searchQuery?'Города и места размещения':'Популярные направления'}</p>
+      <div className="search-journey-destinations">{searchQuery?suggestions.map(s=><button type="button" key={s.id} onClick={()=>select(s.city,s.hotelId)}><span className="icon-tile"><Icon name={s.hotelId?'room':'pin'} size={20} inheritColor/></span><span><strong><DestinationSuggestionTitle title={s.title} hotelId={s.hotelId}/></strong><small>{s.subtitle}</small></span></button>):[anyCity,...popularCities].map(city=><button type="button" key={city} onClick={()=>select(city)}><span className="icon-tile"><Icon name="pin" size={20} inheritColor/></span><span><strong>{city}</strong></span></button>)}</div>
       {searchQuery&&!suggestions.length&&<p className="search-journey-label">Ничего не нашли. Попробуйте другое название.</p>}
      </>}
      {key==='dates'&&<Calendar value={draft} onChange={change}/>}

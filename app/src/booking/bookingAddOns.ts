@@ -1,3 +1,5 @@
+import {kazanId} from './resortCatalog.ts';
+import {sourceId,isResort} from './sanatorium.ts';
 import data from '../../../spec/demo-data.json' with {type:'json'};
 import type {Draft} from './model.ts';
 import {bookingCatalog,catalogRateById,travelPlanRate} from './travelPlanCatalog.ts';
@@ -49,6 +51,12 @@ const hotelsWithExistingAddOns=new Set(data.services.filter(service=>detailsById
 
 // Prices and assortments are demonstration data; amenities limit services that require on-site facilities.
 const generated=bookingCatalog.hotels.flatMap(({id:hotelId}):BookingService[]=>{
+ if(isResort(hotelId)&&hotelId!==kazanId){
+  const id=hotelId===sourceId?'istochnik-transfer':hotelId+'-transfer',title='Трансфер в санаторий';
+  const {unitPriceMinor,...info}=offers.transfer;
+  detailsById.set(id,{...info,title,kind:'transfer',caption:'Для всех гостей'});
+  return [{id,hotelId,title,unitPriceMinor:200000}];
+ }
  const existing=hotelsWithExistingAddOns.has(hotelId);
  const facets=hotelFacets(hotelId);
  const type=facets?.type??'Гостиница';
@@ -86,10 +94,11 @@ export function bookingServiceIncludedInRate(id:string,rateId:string){
  return false;
 }
 
-export function availableBookingAddOns(draft:Pick<Draft,'hotelId'|'rateId'>,scope:'booking'|'amendment'='booking'){
+export function availableBookingAddOns(draft:Pick<Draft,'hotelId'|'rateId'|'spa'>,scope:'booking'|'amendment'='booking'){
  return bookingServices.filter(service=>{
   if(service.hotelId!==draft.hotelId)return false;
   const details=bookingAddOnDetails(service.id);
+  if(draft.spa&&draft.hotelId===kazanId&&details&&['breakfast','dinner','fitness'].includes(details.kind))return false;
   return details&&(!details.amendmentOnly||scope==='amendment')&&!bookingServiceIncludedInRate(service.id,draft.rateId);
  });
 }

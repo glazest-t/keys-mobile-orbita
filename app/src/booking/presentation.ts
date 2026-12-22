@@ -1,3 +1,5 @@
+import {extraResort} from './resortCatalog.ts';
+import {sourceVisual,sourceId} from './sanatorium.ts';
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import editorial from '../../../spec/hotel-editorial.json' with {type:'json'};
 import highlights from '../../../spec/hotel-highlights.json' with {type:'json'};
@@ -20,6 +22,8 @@ export const visuals:Record<string,HotelVisual>={
 };
 Object.assign(visuals,addedVisuals);
 export function hotelVisual(id:string):HotelVisual{
+ if(id===sourceId)return sourceVisual;
+ const resort=extraResort(id);if(resort)return resort.visual;
  const visual:HotelVisual=tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
  if(!visual.editedDescription)return visual;
  return {...visual,description:editorialText('hotel-description',visual.description,visual.editedDescription)};
@@ -37,6 +41,9 @@ export function hotelCenterDistance(id:string,city:string){
 }
 const hotelHighlights:Partial<Record<string,string|Record<PrototypeText,string>>>=highlights;
 export function hotelHighlight(id:string,mode:PrototypeText){
+ const resort=extraResort(id);
+ if(resort)return mode==='edited'?(resort.city==='Кисловодск'?'Тёплый бассейн':resort.stars===5?'Релакс в спа':'Детям тут раздолье'):resort.highlight;
+ if(id===sourceId)return mode==='edited'?'Горы как на ладони':'Вид на горы';
  const label=hotelHighlights[id];
  return typeof label==='object'?label[mode]:label;
 }

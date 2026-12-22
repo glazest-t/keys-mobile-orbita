@@ -1,3 +1,5 @@
+import {resortMode} from './sanatoriumSearch.ts';
+import {isResort} from './sanatorium.ts';
 import {calculateBookingQuote,type BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {getPrototypeVariant} from '../prototypeVariant.ts';
 import {swipePreferenceScore,travelStyleMatch} from './swipePreferences.ts';
@@ -48,7 +50,7 @@ export function matchesHotelFilter(commerce:Commerce,id:string,group:string,valu
  if(group==='Возможности бронирования')return !!h?.booking.includes(value)||value==='Можно с детьми'&&!!plan?.party.maxChildren;
  if(group==='Парковка')return (h?.parking.includes(value)??false);
  if(group==='Общие удобства')return !!h?.amenities.includes(value)||value==='Детская комната'&&!!plan?.includedServiceIds.includes('kids-room');
- if(group==='Оплата')return value==='Бесплатная отмена'?Date.now()<=Date.parse(cancellationDeadline(commerce.search)):(h?.payment.includes(value)??false);
+ if(group==='Оплата')return value==='Бесплатная отмена'?!isResort(id)&&Date.now()<=Date.parse(cancellationDeadline(commerce.search)):(h?.payment.includes(value)??false);
  if(!group)return value==='У моря'?(visual.styles.includes(value)||visual.distance.includes('моря')):value==='В центре'?visual.distance.includes('центре'):visual.styles.includes(value)||visual.amenities.includes(value);
  // Room and meal groups are matched together on an available room/rate in searchHotels.
  return undefined;
@@ -100,7 +102,9 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
   const styleMatches=new Map(hotels.map(({h})=>[h.id,travelStyleMatch(h.id,themes).percent]));
   return hotels.sort((a,b)=>Number(!!travelPlanRate(b.q.rateId))-Number(!!travelPlanRate(a.q.rateId))||compareNumber(styleMatches.get(a.h.id),styleMatches.get(b.h.id),true));
  }
+ const preferPrograms=sort==='recommended'&&resortMode(filters);
  hotels.sort((a,b)=>{
+  if(preferPrograms&&a.h.pricing!==b.h.pricing)return Number(b.h.pricing==='perGuest')-Number(a.h.pricing==='perGuest');
   const av=hotelVisual(a.h.id),bv=hotelVisual(b.h.id);
   if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.lodgingMinor,b.q.lodgingMinor,sort==='price-desc');
   if(sort==='stars-asc'||sort==='stars-desc')return compareNumber(av.stars<0?NaN:av.stars,bv.stars<0?NaN:bv.stars,sort==='stars-desc');

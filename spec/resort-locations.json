@@ -1,0 +1,42 @@
+{
+  "istochnik-23199": {
+    "coordinates": [
+      43.035051,
+      44.132854
+    ],
+    "source": "https://www.delfin-tour.ru/hotels/9465.html",
+    "sourceName": "Источник, Железноводск",
+    "address": "ул. Ленина, 22",
+    "checkedAt": "2026-12-22"
+  },
+  "essentuki-istochnik": {
+    "coordinates": [
+      42.865312,
+      44.050971
+    ],
+    "source": "https://istochnik-kmv.ru/contacts/",
+    "sourceName": "Источник, Ессентуки",
+    "address": "ул. Семашко, 6–8",
+    "checkedAt": "2026-12-22"
+  },
+  "rus-essentuki": {
+    "coordinates": [
+      42.853407,
+      44.060044
+    ],
+    "source": "https://essentuki.ru/sanatoriums/sanatorium-rus/",
+    "sourceName": "Русь, Ессентуки",
+    "address": "ул. Пушкина, 16",
+    "checkedAt": "2026-12-22"
+  },
+  "solnechny-kislovodsk": {
+    "coordinates": [
+      42.7179,
+      43.9152
+    ],
+    "source": "https://www.multitour.ru/hotel/kmv/kislovodsk/solnechniy/map/",
+    "sourceName": "Солнечный, Кисловодск",
+    "address": "ул. Куйбышева, 66, стр. 1",
+    "checkedAt": "2026-12-22"
+  }
+}

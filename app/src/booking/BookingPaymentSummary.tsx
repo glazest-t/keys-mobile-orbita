@@ -1,3 +1,4 @@
+import {spaBasket} from './sanatorium.ts';
 import {usePrototypeCopy} from '../usePrototypeText';
 import {isDesktop} from '../desktop/surface';
 import {PendingPaymentButton,PendingCancellationButton} from './PendingBooking';
@@ -37,7 +38,7 @@ function LodgingCostLine({checkIn,nights,amount,discounted}:{checkIn:string;nigh
 function CostLines({draft,quote}:{draft:Draft;quote:BookingQuote}){
  const subtotal=usePrototypeCopy('Итого по брони',quote.applied.pointsMinor?'До списания баллов':'Итого по брони');
  const {price,services}=bookingCostLines(draft,quote);
- return <><div className="payment-cost-groups"><div className="payment-summary-group"><LodgingCostLine checkIn={draft.search.checkIn} nights={quote.nights} amount={price.baseMinor} discounted={price.discountMinor>0}/>{services.map(s=><MoneyRow key={s.id} label={s.title} detail={s.detail} amount={s.amount}/>)}</div>
+ return <><div className="payment-cost-groups"><div className="payment-summary-group">{draft.spa?spaBasket(draft).rows.map(({seat,program,price})=><MoneyRow key={seat.key} label={program?.name||'Путёвка'} detail={seat.label} amount={price}/>):<LodgingCostLine checkIn={draft.search.checkIn} nights={quote.nights} amount={price.baseMinor} discounted={price.discountMinor>0}/>}{services.map(s=><MoneyRow key={s.id} label={s.title} detail={s.detail} amount={s.amount}/>)}</div>
  {price.discountMinor>0&&<div className="payment-summary-group"><MoneyRow label={<>{price.friendly?"Friendly Rate":"Скидка на проживание"} <b>−{price.percent}%</b></>} amount={-price.discountMinor} tone="saving"/></div>}</div>
  <MoneyRow label={subtotal} detail="Налоги и сборы включены" amount={quote.orderTotalMinor} tone="subtotal"/></>;
 }
@@ -51,7 +52,7 @@ function PointsLines({quote,extra=0,confirmed=false}:{quote:BookingQuote;extra?:
 }
 export function PaymentSchedule({draft,quote}:{draft:Draft;quote:BookingQuote}){
  const now=quote.paymentSchedule?.nowMinor??(draft.method==='at_hotel'?0:quote.cashDueMinor),later=quote.cashDueMinor-now;
- return <section className="payment-summary-settlement" aria-label="Когда платить"><MoneyRow label="Сейчас к оплате" amount={now} tone="total"/>{later>0&&<MoneyRow label="При заселении" amount={later}/>}{now===0&&later>0&&<p className="payment-summary-note">При бронировании ничего не списываем.</p>}{quote.cashDueMinor===0&&<p className="payment-summary-note">Стоимость полностью покрыта баллами.</p>}</section>;
+ return <section className="payment-summary-settlement" aria-label="Когда платить"><MoneyRow label="Сейчас к оплате" amount={now} tone="total"/>{later>0&&<MoneyRow label={draft.spa?'До заезда':'При заселении'} amount={later}/>}{now===0&&later>0&&<p className="payment-summary-note">При бронировании ничего не списываем.</p>}{quote.cashDueMinor===0&&<p className="payment-summary-note">Стоимость полностью покрыта баллами.</p>}</section>;
 }
 export function DraftPaymentSummary({draft,quote,pointsControl,showSettlement=true}:{draft:Draft;quote:BookingQuote;pointsControl?:ReactNode;showSettlement?:boolean}){
  return <div className="payment-summary"><CostLines draft={draft} quote={quote}/>{pointsControl}<PointsLines quote={quote}/>
@@ -73,8 +74,8 @@ export function BookingPaymentSummary({booking:b,commerce,setCommerce,failNext,o
  <PointsLines quote={q} extra={v.servicePoints} confirmed/>
  {v.cancelled?<section className="payment-summary-settlement"><h3>Возврат и удержание</h3><MoneyRow label="Возврат денег" amount={v.refundCash}/>{!!v.returnedPoints&&<MoneyRow label="Возврат баллов">{(v.returnedPoints/100).toLocaleString('ru-RU')} баллов</MoneyRow>}<MoneyRow label="Удержано" amount={v.penalty}/>{v.due>0&&<MoneyRow label="Осталось оплатить" amount={v.due} tone="total"/>}</section>:<>
  {v.points>0&&<MoneyRow label="Итого деньгами" amount={v.total-v.points} tone="subtotal"/>}
- <section className="payment-summary-settlement"><MoneyRow label="Уже оплачено деньгами" amount={v.cash}/><MoneyRow label="Осталось оплатить" amount={v.due} detail={v.due>0&&v.serviceDue===0?(b.stay?"В отеле":"При заселении"):undefined} tone={v.due>0?"total":""}/>
- {v.due>0&&<>{v.serviceDue>0&&b.operation.dueAtHotelMinor>0&&<MoneyRow label="По бронированию" detail={b.stay?'В отеле':'При заселении'} amount={b.operation.dueAtHotelMinor}/>} {v.serviceDue>0&&<MoneyRow label="За услуги вне брони" detail={b.stay?'В отеле при выезде':'По условиям услуг'} amount={v.serviceDue}/>}</>}
+ <section className="payment-summary-settlement"><MoneyRow label="Уже оплачено деньгами" amount={v.cash}/><MoneyRow label="Осталось оплатить" amount={v.due} detail={v.due>0&&v.serviceDue===0?(b.draft.spa?"До заезда":b.stay?"В отеле":"При заселении"):undefined} tone={v.due>0?"total":""}/>
+ {v.due>0&&<>{v.serviceDue>0&&b.operation.dueAtHotelMinor>0&&<MoneyRow label="По бронированию" detail={b.draft.spa?'До заезда':b.stay?'В отеле':'При заселении'} amount={b.operation.dueAtHotelMinor}/>} {v.serviceDue>0&&<MoneyRow label="За услуги вне брони" detail={b.stay?'В отеле при выезде':'По условиям услуг'} amount={v.serviceDue}/>}</>}
  {b.operation.dueAtHotelMinor>0&&<BookingPaymentStatus hideStatus booking={b} commerce={commerce} setCommerce={setCommerce} failNext={failNext} onPaymentAttempt={onPaymentAttempt} linkLabel="Оплатить остаток брони"/>}
  </section></>}</div>{children}</section>;
 }

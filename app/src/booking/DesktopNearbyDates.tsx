@@ -7,7 +7,7 @@ import {nearbyDateOffers,withDemoNearbyDate} from './nearbyDates';
 
 export function DesktopNearbyDates({commerce,owner,onApply}:{commerce:Commerce;owner:string|null;onApply:(search:Search,pricedCommerce:Commerce)=>void|string}){
  const [error,setError]=useState('');
- const pricedCommerce=useMemo(()=>withDemoNearbyDate(commerce,owner),[commerce,owner]);
+ const pricedCommerce=useMemo(()=>commerce.draft?.spa?commerce:withDemoNearbyDate(commerce,owner),[commerce,owner]);
  const offers=useMemo(()=>nearbyDateOffers(pricedCommerce,owner),[pricedCommerce,owner]);
  const selectedDate=offers.find(offer=>offer.selected)?.search.checkIn;
  const revealSelected=useCallback((viewport:HTMLElement)=>{

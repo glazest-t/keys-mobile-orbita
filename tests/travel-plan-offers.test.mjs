@@ -48,12 +48,17 @@ test('The approved catalog is bookable and keeps the exact approved titles and i
   assert.equal(friendly.nightlyMinor,Math.round(rate.nightlyMinor*.65));
  }
 });
-test('Every hotel has three public room categories and every room has three distinct public rates',()=>{
+test('Every room-priced hotel has three public room categories and every room has three distinct public rates',()=>{
  const base=search([]);
  for(const hotel of catalog.hotels){
-  const state={...base,search:{...base.search,city:hotel.city,adults:1}};
+  const state={...base,search:{...base.search,city:hotel.city,adults:1,checkOut:hotel.pricing==='perGuest'?'2026-12-15':base.search.checkOut}};
   const draft=startDraft(state,hotel.id,'public-room-options',owner);
   const regular=roomOffers(draft,owner);
+  if(hotel.pricing==='perGuest'){
+   assert.ok(draft.draft.spa);
+   assert.ok(regular.length>=2&&regular.every(room=>room.rates.length===1));
+   continue;
+  }
   assert.ok(new Set(regular.map(({room})=>room.title)).size>=3,hotel.id);
   for(const {room,rates} of regular){
    assert.ok(rates.length>=3,room.id);

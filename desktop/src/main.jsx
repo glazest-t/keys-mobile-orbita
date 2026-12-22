@@ -31,3 +31,5 @@ import './hover.css';
 import './focus.css';
 
 import './payment-summary.css';
+
+import './sanatorium.css';

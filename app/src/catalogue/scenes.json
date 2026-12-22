@@ -353,6 +353,54 @@
     "wish": true
   },
   {
+    "id": "sanatorium-find",
+    "title": "Санатории · с главного экрана",
+    "group": "Поиск и подбор",
+    "route": "find"
+  },
+  {
+    "id": "sanatorium-family-four",
+    "title": "Санатории · двое взрослых и дети 5 и 15 лет",
+    "group": "Поиск и подбор",
+    "route": "results"
+  },
+  {
+    "id": "sanatorium-compare-family",
+    "title": "Санатории · иммунитет для семьи",
+    "group": "Поиск и подбор",
+    "route": "results"
+  },
+  {
+    "id": "sanatorium-results",
+    "title": "Санатории · сравнение путёвок",
+    "group": "Поиск и подбор",
+    "route": "results"
+  },
+  {
+    "id": "sanatorium-kazan",
+    "title": "Равновесие · путёвки по гостям",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "kazan-health-rate",
+    "step": "hotel"
+  },
+  {
+    "id": "sanatorium",
+    "title": "Источник · санаторий",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "istochnik-double-stay",
+    "step": "hotel"
+  },
+  {
+    "id": "sanatorium-family",
+    "title": "Источник · путёвки для семьи",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "istochnik-double-stay",
+    "step": "rooms"
+  },
+  {
     "id": "booking-hotel",
     "title": "Об отеле",
     "group": "Отель и бронирование",

@@ -1,5 +1,6 @@
 import {bookingDay} from './bookingDay.ts';
 import {searchOptions,normalizeQuery,normalizeSpecialOfferCollection,recentSearchQuery,type RecentSearch} from './filterSchema.ts';
+import {isProgramFilter,resortMode,resortType} from './sanatoriumSearch.ts';
 import {hotelFacets} from './searchFacets.ts';
 import {catalog,nights,searchHotels,searchError,type Commerce,type Search} from './model.ts';
 import {minimumEarlyBookingDays,minimumLongStayNights,specialOffer} from './specialOffers.ts';
@@ -19,19 +20,34 @@ export function compactDates({checkIn,checkOut}:Pick<Search,'checkIn'|'checkOut'
 
 export const popularCities=['Сочи','Москва','Санкт-Петербург','Казань','Калининград','Алтай'];
 const catalogCities=[...new Set([...popularCities,...catalog.hotels.map(hotel=>hotel.city)])];
+// A fresh home query must not inherit a hidden sanatorium selection.
+// Opening a recent query explicitly restores its own snapshot in rememberSearch.
+export function homeSearchState(state:Commerce):Commerce{
+ const searchFilters=resortMode(state.searchFilters)
+  ?state.searchFilters?.filter(v=>v!==resortType&&!isProgramFilter(v))
+  :state.searchFilters;
+ return {...state,collection:undefined,searchFilters};
+}
 export function rememberSearch(state:Commerce,value:RecentSearch):Commerce{
  const {filtersSnapshot}=value;
  const search=recentSearchQuery(value);
  const restored=normalizeSpecialOfferCollection(filtersSnapshot?{...state,...structuredClone(filtersSnapshot)}:state);
  const next={...restored,search:structuredClone(search),searchDistrict:restored.searchDistrict?.city===search.city?restored.searchDistrict:undefined};
  const entry={...structuredClone(search),filtersSnapshot:searchOptions(next)};
- const key=JSON.stringify(search);
- return {...next,recentSearches:[entry,...(state.recentSearches||[]).filter(s=>JSON.stringify(recentSearchQuery(s))!==key)].slice(0,6)};
+ const historyKey=(s:RecentSearch)=>JSON.stringify([recentSearchQuery(s),resortMode(s.filtersSnapshot?.searchFilters)]);
+ const key=historyKey(entry);
+ return {...next,recentSearches:[entry,...(state.recentSearches||[]).filter(s=>historyKey(s)!==key)].slice(0,6)};
 }
 export const anyCity='Любой город';
 export function destinationSuggestions(query:string,state:Commerce,inResults=false){
  const q=normalizeQuery(query);
  if(!q&&!inResults)return [];
+ if(resortMode(state.searchFilters)){
+  const resorts=catalog.hotels.filter(h=>hotelFacets(h.id)?.type==='Санаторий');
+  const cities=[anyCity,...new Set(resorts.map(h=>h.city))].filter(city=>normalizeQuery(city).includes(q));
+  return [...cities.map(city=>({id:city,title:city,city,hotelId:undefined as string|undefined,subtitle:''})),
+   ...resorts.filter(h=>normalizeQuery(h.name+' '+h.city).includes(q)).map(h=>({id:h.id,title:h.name,city:h.city,hotelId:undefined as string|undefined,subtitle:h.city}))];
+ }
  const ideaId=tripIdeaCollection(state.collection)?.id;
  const collection=inResults&&ideaId?tripIdeaInventory.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId):null;
  // On focus show the collection's own destinations. A typed city can also be outside it.

@@ -1,3 +1,5 @@
+import {matchesResortSearch,resortSuggestions,resortMode} from './sanatoriumSearch.ts';
+import {isResort,spaPartyError,spaBasket,spaGuestError,emptySpa,type SpaState} from './sanatorium.ts';
 import {bookingDay} from './bookingDay.ts';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {roomFiltersFromSearch,type RoomSelectionFilters} from './roomFilters.ts';
@@ -30,7 +32,7 @@ const availabilityByRoom=new Map(data.availability.map(slot=>[slot.roomId,slot])
 export const COMMERCE_KEY='keys-orbita-booking-v1';
 export type Search={city:string;checkIn:string;checkOut:string;adults:number;childrenAges:number[];withPet?:boolean;businessTrip?:boolean;byCar?:boolean};
 export type Contact={citizenship?:string;name:string;surname:string;phone:string;email:string};
-export type Draft={owner?:string|null;hotelLoyaltyEnrolledFor?:string;demoLodgingDiscounts?:LodgingDiscount[];travelPlanThemes?:string[];marketingConsent?:boolean;roomFilters?:RoomSelectionFilters;pointsToUse?:number;stayTimes?:Partial<Record<'arrival'|'departure',string>>;cardPaymentPlan?:import('./bookingPayment.ts').CardPaymentPlan;returnTo?:'find'|'ai-assistant'|`hotel-chat/${string}`|'profile-history'|`profile-trip/${string}`|`loyalty-program/${string}`|'swipe'|'notifications'|'price-watches'|'wish-search'|'preferences'|'favorites'|'favorite-list'|'favorite-map';favoriteListId?:string;preferenceMatches?:string[];id:string;hotelId:string;roomId:string;rateId:string;search:Search;services:string[];serviceQuantities?:Record<string,number>;usePoints:boolean;method:'online'|'at_hotel';paymentOption?:import('./paymentOptions').OnlinePaymentOption;bookingFor?:'self'|'other';guestTravelerId?:string;contact:Contact;additionalGuest?:{name:string;surname:string};otherGuests?:{name:string;surname:string}[];stayWishes?:{options:string[];note:string};step:string};
+export type Draft={spa?:SpaState;owner?:string|null;hotelLoyaltyEnrolledFor?:string;demoLodgingDiscounts?:LodgingDiscount[];travelPlanThemes?:string[];marketingConsent?:boolean;roomFilters?:RoomSelectionFilters;pointsToUse?:number;stayTimes?:Partial<Record<'arrival'|'departure',string>>;cardPaymentPlan?:import('./bookingPayment.ts').CardPaymentPlan;returnTo?:'find'|'ai-assistant'|`hotel-chat/${string}`|'profile-history'|`profile-trip/${string}`|`loyalty-program/${string}`|'swipe'|'notifications'|'price-watches'|'wish-search'|'preferences'|'favorites'|'favorite-list'|'favorite-map';favoriteListId?:string;preferenceMatches?:string[];id:string;hotelId:string;roomId:string;rateId:string;search:Search;services:string[];serviceQuantities?:Record<string,number>;usePoints:boolean;method:'online'|'at_hotel';paymentOption?:import('./paymentOptions').OnlinePaymentOption;bookingFor?:'self'|'other';guestTravelerId?:string;contact:Contact;additionalGuest?:{name:string;surname:string};otherGuests?:{name:string;surname:string}[];stayWishes?:{options:string[];note:string};step:string};
 export type Booking={cancellationPolicy?:import('./bookingCancellation.ts').CancellationPolicy;balancePayments?:import('./bookingBalance.ts').BalancePayment[];hotelLoyalty?:import('../rewards/loyalty.ts').HotelLoyaltySnapshot;number?:string;timeServiceAvailability?:Partial<Record<'arrival'|'departure',boolean>>;review?:import('./stayReview.ts').StayReview;deposit?:import('./deposit.ts').Deposit;problems?:import('./stayProblems.ts').StayProblem[];stay?:import('./stay.ts').Stay;serviceRequests?:import('./serviceRequests.ts').ServiceRequest[];id:string;owner:string;draft:Draft;quote:BookingQuote;operation:Operation;createdAt:string;revision?:number;changes?:import('./amendment.ts').BookingChange[]};
 export type Commerce={finderLibraries?:Record<string,import('../assistant/model.ts').FinderLibrary>;hotelLoyaltySeeds?:Record<string,Record<string,{year:string;amountMinor:number}>>;hotelLoyaltyAwards?:Record<string,import('../rewards/loyalty.ts').HotelLoyaltyAward[]>;demoPointsHistory?:Record<string,import('../rewards/points.ts').PointEntry[]>;wishSearchReturnTo?:'find'|'chats';hiddenTrips?:Record<string,string[]>;historyReturnTo?:string;historyDemo?:boolean;welcomePoints?:Record<string,{amount:number;at:string}>;hotelConversations?:Record<string,Record<string,import('./chatThreads.ts').HotelConversation>>;chatReads?:Record<string,Record<string,string>>;chatReturnTo?:string;helpReturnTo?:'profile'|'chats';chatBrowse?:Record<string,{list?:string;new?:string}>;historyBrowse?:Record<string,{query:string;filter:string}>;rewardsBrowse?:Record<string,{query:string;filter:string}>;hotelMemberships?:Record<string,Record<string,boolean>>;rewardsReturnTo?:string;hotelierInviters?:Record<string,import('../hotelier/verification.ts').HotelierInvitationData>;hotelierParticipants?:Record<string,boolean>;hotelierBannerDismissed?:Record<string,string>;hotelierEmailDrafts?:Record<string,string>;hotelierVerifications?:Record<string,import('../hotelier/verification.ts').Verification>;appNotices?:import('./notifications.ts').AppNotice[];swipePreferences?:Record<string,import('./swipePreferences.ts').SwipePreferences>;demoTripSession?:import('./demoTripScenarios.ts').DemoTripSession;swipeHistories?:Record<string,import('./swipeDiscovery.ts').SwipeHistory>;notificationsReturnTo?:string;notificationHotelId?:string;notificationChatBookingId?:string;priceEvents?:import('./priceEvents.ts').PriceEvent[];priceNotices?:import('./priceEvents.ts').PriceNotice[];demoOfferPrices?:Record<string,number>;freeTextDrafts?:Record<string,import('./preferences.ts').PreferenceDraft>;favoriteLibraries?:Record<string,import('./favorites.ts').FavoriteLibrary>;preferenceDrafts?:Record<string,import('./preferences.ts').PreferenceDraft>;version:1;chatDrafts?:Record<string,string>;bookingShares?:import('./bookingShare.ts').BookingShare[];bookingManagers?:Record<string,string[]>;tripMessages?:Record<string,import('./trip.ts').TripMessage[]>;priceWatches?:Record<string,import('./priceWatch').PriceWatch>;recentSearches?:import('./filterSchema.ts').RecentSearch[];priceMode?:'stay'|'night';searchDistrict?:{city:string;name:string};viewedHotels?:string[];collection?:string;maxNightly?:number|null;priceRangeMinor?:{min:number|null;max:number|null};minRating?:number;searchFilters?:string[];searchSort?:string;savedHotels?:Record<string,string[]>;search:Search;draft:Draft|null;bookings:Booking[];payment:PaymentState;accounts:Record<string,{hotelierStatus:import('../hotelier/verification.ts').HotelierStatus;loyalty:boolean}>;selectedBooking:string|null};
 function currentSearchDates(search:Search,today=bookingDay()):Search{
@@ -65,6 +67,7 @@ export function available(state:Commerce,roomId:string,s:Search,today?:string){
  if(searchError(s,today))return false;
  const room=roomsById.get(roomId),slot=availabilityByRoom.get(roomId);
  if(!room||!slot||room.maxGuests<s.adults+s.childrenAges.length)return false;
+ if(isResort(room.hotelId)&&spaPartyError(s,room.hotelId))return false;
  if(!travelPlanFitsRoom(roomId,s.adults,s.childrenAges.length))return false;
  // Snapshot offers extend the demo catalogue from the date the source was captured.
  if(slot.availableFrom&&s.checkIn<slot.availableFrom)return false;
@@ -96,10 +99,11 @@ export function bookingRateChoices(state:Commerce,hotelId:string,owner:string|nu
 }
 export function searchHotels(state:Commerce,{includeStyleExamples=false,themes=[]}:{includeStyleExamples?:boolean;themes?:readonly string[]}={}){
  const ideaId=tripIdeaCollection(state.collection)?.id;
- return data.hotels.filter(h=>tripIdeaHotel(h.id)?.ideaId===ideaId&&(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&bookingRateChoices(state,h.id,null,{fromSearch:true,themes}).length>0);
+ const resorts=resortMode(state.searchFilters);
+ return data.hotels.filter(h=>(!resorts||hotelFacets(h.id)?.type==='Санаторий')&&matchesResortSearch(state.searchFilters,state.search,h.id)&&tripIdeaHotel(h.id)?.ideaId===ideaId&&(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&bookingRateChoices(state,h.id,null,{fromSearch:true,themes}).length>0);
 }
 function newDraft(state:Commerce,hotelId:string,id:string,owner:string|null,rate:CatalogRate,themes:readonly string[]):Draft{
- return {id,owner,hotelId,roomFilters:roomFiltersFromSearch(state.searchFilters),roomId:rate.roomId,rateId:rate.id,search:{...state.search,childrenAges:[...state.search.childrenAges]},travelPlanThemes:[...themes],services:[],usePoints:!!owner,method:'online',paymentOption:'sbp',contact:{name:'',surname:'',phone:'',email:''},step:'hotel'};
+ return {id,owner,hotelId,...(isResort(hotelId)?{spa:{...emptySpa(),suggestions:resortSuggestions(state.searchFilters,state.search,hotelId)},cardPaymentPlan:'night' as const}:{}),roomFilters:roomFiltersFromSearch(state.searchFilters),roomId:rate.roomId,rateId:rate.id,search:{...state.search,childrenAges:[...state.search.childrenAges]},travelPlanThemes:[...themes],services:[],usePoints:!!owner&&!isResort(hotelId),method:'online',paymentOption:'sbp',contact:{name:'',surname:'',phone:'',email:''},step:'hotel'};
 }
 // Keep the selected collection and travel requirements consistent from search to rooms.
 export function bookingPriceOrder(themes:readonly string[],children:number,collection?:string){
@@ -166,13 +170,14 @@ export function quoteDraft(state:Commerce,owner:string|null):BookingQuote{
  const demoDiscounts=d.demoLodgingDiscounts?.filter(({kind})=>
   (kind!=='long-stay'||stayNights>=minimumLongStayNights)&&(kind!=='early-booking'||isEarlyOfferCheckIn(d.search.checkIn)));
  const lodgingDiscounts=demoDiscounts?[...demoDiscounts,regularDiscount]:[regularDiscount];
+ const spa=d.spa?spaBasket(d):null;
  const favorite=state.favoriteLibraries?.[owner||'guest']?.savedPrices?.[d.hotelId];
  const key=state.demoOfferPrices||favorite?.demoBaseMinor?watchKey(owner,d):'';
  const favoriteBase=favorite?.demoBaseMinor&&favorite.key===key&&getPrototypeSelection()==='research'
   ?favorite.demoBaseMinor:undefined;
  const quote=calculateBookingQuote({
-  baseLodgingOverrideMinor:state.demoOfferPrices?.[key]??favoriteBase,hotelId:d.hotelId,
-  nights:stayNights,rate,hotelierStatus:account?.hotelierStatus||'none',lodgingDiscounts,
+  baseLodgingOverrideMinor:spa?.complete?spa.total:state.demoOfferPrices?.[key]??favoriteBase??spa?.minimum,hotelId:d.hotelId,
+  nights:stayNights,rate,hotelierStatus:account?.hotelierStatus||'none',lodgingDiscounts:spa?[]:lodgingDiscounts,
   services,wallets:programWallets(state,owner,d.hotelId),usePoints:d.usePoints,
   pointsLimit:getPrototypeVariant()==='november'?d.pointsToUse:undefined,
  });
@@ -183,6 +188,10 @@ export function commitBooking(state:Commerce,owner:string,expected:BookingQuote,
  const duplicate=state.bookings.find(b=>b.owner===owner&&b.id===d.id);
  if(duplicate){if(duplicate.operation.status==='cancelled')throw Error('Бронь уже отменена');return {...state,selectedBooking:d.id};}
  if(Object.keys(contactErrors(d.contact)).length)throw Error('Проверьте данные гостя');
+ if(isResort(d.hotelId)){
+  const error=spaPartyError(d.search,d.hotelId)||spaGuestError(d);
+  if(error)throw Error(error);
+ }
  if(additionalGuestError(d))throw Error(additionalGuestError(d));
  if((d.stayWishes?.note.length||0)>WISH_LIMIT)throw Error('Сократите пожелание до 500 символов');
  if(!available(state,d.roomId,d.search,bookingDay(Date.parse(now))))throw Error('Условия изменились. Проверьте даты и наличие');
@@ -211,7 +220,8 @@ export function cancellationPreview(b:Booking,now=new Date().toISOString()){
  if(!Number.isFinite(Date.parse(now)))throw Error('Не удалось определить срок отмены');
  if(Date.parse(now)>=Date.parse(b.draft.search.checkIn+'T15:00:00+03:00'))throw Error(editorialText("РШ-233", "Срок заезда наступил. Для отмены свяжитесь с отелем", "Время заезда наступило. Для отмены свяжитесь с отелем"));
  const policy=bookingCancellationPolicy(b);
- const penalty=Date.parse(now)<=Date.parse(policyDeadline(b.draft.search.checkIn,policy))?0:policyPenalty(b.quote.lodgingMinor,b.quote.nights,policy);
+ const free=policy.afterPayment?b.operation.status==='awaiting_payment':Date.parse(now)<=Date.parse(policyDeadline(b.draft.search.checkIn,policy));
+ const penalty=free?0:policyPenalty(b.quote.lodgingMinor,b.quote.nights,policy);
  const cashKept=Math.min(penalty,b.operation.paidCashMinor);
  let pointsKept=Math.min(Math.floor((penalty-cashKept)/100),b.operation.pointsMinor/100);
  const due=penalty-cashKept-pointsKept*100,pointReturns:Record<string,number>={};

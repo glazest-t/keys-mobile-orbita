@@ -15,7 +15,7 @@ export function CheckoutReview({draft,quote,price,busy,error,onPay,hotelLoyalty}
  const terms=cancellationTerms(draft.search.checkIn,policy);
  const heading=usePrototypeCopy(terms[0],cancellationSummary(draft.search.checkIn,policy));
  const penalty=quote?policyPenalty(quote.lodgingMinor,quote.nights,policy):0;
- const shortPenalty=policy.penalty.kind==='none'?'Без удержаний.':quote?`При отмене позже — ${formatMoney(penalty)}${policy.penalty.kind==='first_night'?' за первую ночь':''}.`:terms[1];
+ const shortPenalty=policy.afterPayment?terms[1]:policy.penalty.kind==='none'?'Без удержаний.':quote?`При отмене позже — ${formatMoney(penalty)}${policy.penalty.kind==='first_night'?' за первую ночь':''}.`:terms[1];
  const penaltyText=usePrototypeCopy(terms[1]??'',shortPenalty);
  const schedule=quote&&(quote.paymentSchedule??bookingPayment(quote,draft));
  const now=schedule?.nowMinor??0,later=schedule?.laterMinor??0;
@@ -32,14 +32,14 @@ export function CheckoutReview({draft,quote,price,busy,error,onPay,hotelLoyalty}
   <section className="checkout-cancellation" aria-label="Условия отмены и проживания">
    <Icon name="info" size={20} inheritColor/>
    <div><strong>{heading}</strong>{penaltyText&&<p>{penaltyText}</p>}
-    <details className="checkout-hotel-rules"><summary>Правила гостиницы <Icon name="chevron-down" size={16} inheritColor/></summary><div><p>Заезд с {hotel.checkInTime} · Выезд до {hotel.checkOutTime}</p>{terms.map(term=><p key={term}>{term}</p>)}</div></details>
+    <details className="checkout-hotel-rules"><summary>{draft.spa?'Правила санатория':'Правила гостиницы'} <Icon name="chevron-down" size={16} inheritColor/></summary><div><p>Заезд с {hotel.checkInTime} · Выезд до {hotel.checkOutTime}</p>{terms.map(term=><p key={term}>{term}</p>)}</div></details>
    </div>
   </section>
   <BookingLegal actionLabel={actionLabel}>
    {error&&<p className="booking-error" role="alert">{error}</p>}
    {later>0&&<dl className="checkout-payment-split" aria-label="Когда платить">
     <div><dt>Сейчас к оплате</dt><dd>{formatMoney(now)}</dd></div>
-    <div><dt>При заселении</dt><dd>{formatMoney(later)}</dd></div>
+    <div><dt>{draft.spa?'До заезда':'При заселении'}</dt><dd>{formatMoney(later)}</dd></div>
    </dl>}
    <Button className="checkout-pay-button" busy={busy} disabled={!quote} onClick={onPay}>
     <span>{actionLabel}{actionLabel==='Оплатить'&&<> · <strong className="checkout-pay-amount">{formatMoney(now)}</strong></>}</span>

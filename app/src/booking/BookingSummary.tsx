@@ -1,3 +1,4 @@
+import {SpaSummary} from './ResortBooking';
 import {Icon} from '../ui';
 import {catalog,dateLabel,guestLabel,hotelPhoto,nights,type Draft} from './model';
 import {includedRateDescriptions,rateTitle} from './roomOffers';
@@ -29,7 +30,7 @@ export function BookingInclusions({draft,example}:{draft:Draft;example?:BookingS
  );
 }
 
-export function BookingSummary({draft,example}:{draft:Draft;example?:BookingSummaryExample}){
+export function BookingSummary({draft,example,onPick}:{draft:Draft;example?:BookingSummaryExample;onPick?:(key:string)=>void}){
  const hotel=catalog.hotels.find(h=>h.id===draft.hotelId)!;
  const room=catalog.rooms.find(r=>r.id===draft.roomId)!;
  const rate=catalog.rates.find(r=>r.id===draft.rateId)!;
@@ -39,9 +40,9 @@ export function BookingSummary({draft,example}:{draft:Draft;example?:BookingSumm
    <div className="booking-summary-copy">
     <strong>{hotel.name}</strong>
     <p>{dateLabel(draft.search)} · {nights(draft.search)} ноч. · {guestLabel(draft.search)}</p>
-    <small>{room.title} · {example?.rateTitle??rateTitle(rate)}</small>
+    <small>{room.title} · {draft.spa?'Путёвки по гостям':example?.rateTitle??rateTitle(rate)}</small>
    </div>
-   <BookingInclusions draft={draft} example={example}/>
+   {draft.spa?<SpaSummary draft={draft} onPick={onPick}/>:<BookingInclusions draft={draft} example={example}/>}
   </div>
  );
 }

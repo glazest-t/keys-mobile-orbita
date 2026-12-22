@@ -1,10 +1,12 @@
 import locations from '../../../spec/map-locations.json' with {type:'json'};
+import resortLocations from '../../../spec/resort-locations.json' with {type:'json'};
 import catalogue from '../../../spec/demo-data.json' with {type:'json'};
 import facets from '../../../spec/search-facets.json' with {type:'json'};
 import {tripIdeaHotel} from '../booking/tripIdeaCatalog.ts';
 export type Coordinates = [number, number];
 export type Location = {coordinates:number[];source:string;sourceName:string;address:string;fullAddress?:string;checkedAt:string;demo?:false};
-export const hotelLocation = (id:string) => (locations as Record<string,Location>)[id];
+const mappedHotels:Record<string,Location>={...locations,...resortLocations};
+export const hotelLocation = (id:string) => mappedHotels[id];
 // Fictional catalogue entries can appear on the search map without becoming routable addresses.
 export function hotelSearchCoordinates(id:string){
  return hotelLocation(id)?.coordinates??tripIdeaHotel(id)?.hotel.demoMapCoordinates??catalogue.hotels.find(hotel=>hotel.id===id)?.demoMapCoordinates;
@@ -61,4 +63,8 @@ export function locationBounds(points:number[][]){
  if(!points.length)return null;
  return {southWest:[Math.min(...points.map(p=>p[0])),Math.min(...points.map(p=>p[1]))],northEast:[Math.max(...points.map(p=>p[0])),Math.max(...points.map(p=>p[1]))]};
 }
-export function twoGisPlaceUrl(id:string){const place=hotelLocation(id);return place?.source;}
+export function twoGisPlaceUrl(id:string){
+ const place=hotelLocation(id);
+ if(!place)return;
+ return place.source.startsWith('https://2gis.ru/')?place.source:`https://2gis.ru/geo/${place.coordinates.join(',')}`;
+}

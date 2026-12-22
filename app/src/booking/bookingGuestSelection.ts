@@ -1,7 +1,8 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import type {Contact,Draft} from './model.ts';
 import {blankTraveler,saveTraveler,validateTraveler,type State,type User,type Traveler} from '../state.ts';
-import {bookingGuests,guestPatch,type GuestName} from './bookingParty.ts';
+import {bookingGuests,guestPatch,updateResortGuest,type GuestName} from './bookingParty.ts';
+import {spaSeats} from './sanatorium.ts';
 import {normalizeContactPhone} from '../travelers/contactPhone.ts';
 const personKey=(person:{name:string;surname:string})=>`${person.name.trim()} ${person.surname.trim()}`.toLocaleLowerCase('ru');
 export function selfBookingContact(user:User){const t=user.travelers.find(t=>t.primary);return {name:t?.name||user.name,surname:t?.surname||'Примерова',phone:t?.phone||user.phone,email:t?.email||'guest@example.test'};}
@@ -14,9 +15,22 @@ export function changeBookingFor(draft:Draft,user:User,mode:'self'|'other'):Part
  if(mode==='self')return {bookingFor:mode,guestTravelerId:user.travelers.find(t=>t.primary)?.id,contact:selfBookingContact(user),...guestPatch(bookingGuests(draft).filter(g=>personKey(g)!==personKey(selfBookingContact(user))))};
  return {bookingFor:mode,guestTravelerId:undefined,contact:{name:'',surname:'',phone:'',email:selfBookingContact(user).email}};
 }
-export function availableBookingTravelers(draft:Draft,user:User,index?:number){
- const used=new Set([personKey(draft.contact),...bookingGuests(draft).filter((_,i)=>i!==index).map(personKey)]);
+export function availableBookingTravelers(draft:Draft,user:User,index?:number|'contact'){
+ const used=new Set(bookingGuests(draft).filter((_,i)=>i!==index).map(personKey));
+ if(index!=='contact')used.add(personKey(draft.contact));
  return user.travelers.filter(t=>t.name.trim()&&t.surname.trim()&&!used.has(personKey(t)));
+}
+export function selectResortTraveler(draft:Draft,user:User,index:number,traveler:Traveler):Partial<Draft>{
+ const seat=spaSeats(draft.search)[index];
+ if(!draft.spa||!seat||!availableBookingTravelers(draft,user,index?index-1:'contact').some(t=>t.id===traveler.id))return {};
+ const people={...draft.spa.people};
+ if(index===0){
+  const selection=selectBookingPerson(draft,user,traveler);
+  const contact=selection.contact!;
+  delete people[seat.key];
+  return {...selection,contact:{...contact,phone:contact.phone||user.phone,citizenship:traveler.citizenship},spa:{...draft.spa,people}};
+ }
+ return updateResortGuest(draft,index-1,{name:traveler.name,surname:traveler.surname,citizenship:traveler.citizenship||undefined});
 }
 export type BookingCompanion=GuestName&Partial<Pick<Contact,'phone'|'email'|'citizenship'>>;
 export function saveBookingCompanion(state:State,owner:string,guest:BookingCompanion,id:string):State{

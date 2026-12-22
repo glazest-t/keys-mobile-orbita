@@ -540,7 +540,7 @@
       ],
       "payment": [
         "Оплата картой",
-        "Оплата на месте"
+        "Онлайн"
       ]
     },
     "moscow-izmaylovo-tvoy-otel": {
@@ -5648,7 +5648,7 @@
         "/assets/hotels/kazan/kazan-health-room.webp",
         "/assets/hotels/kazan/kazan-health-spa.webp"
       ],
-      "description": "Санаторий в районе Московский."
+      "description": "Санаторий в Московском районе Казани с бассейном, спа и детской комнатой. Для каждого гостя можно выбрать отдых без лечения или программу с процедурами."
     },
     "moscow-izmaylovo-tvoy-otel": {
       "styles": [

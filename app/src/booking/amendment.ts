@@ -1,3 +1,4 @@
+import {spaSeats,spaGuestError} from './sanatorium.ts';
 import {bookingDay} from './bookingDay.ts';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {amendmentTotals,bookedTime,resolveAmendmentTimes,applyTimeOrders,type AmendmentTimes} from './amendmentTimes.ts';
@@ -76,6 +77,11 @@ export function previewAmendment(state:Commerce,owner:string,id:string,input:Ame
  const rate=catalog.rates.find(r=>r.id===rateId&&r.roomId===roomId&&r.hotelId===b.draft.hotelId)!;
  if(!rate)throw Error('Тариф недоступен');
  const sameRate=rateId===b.draft.rateId;
+ if(b.draft.spa){
+  const before=b.draft.search;
+  if(before.adults!==search.adults||JSON.stringify(before.childrenAges)!==JSON.stringify(search.childrenAges)||nights(search)!==nights(before))
+   throw Error('Для смены состава гостей или срока путёвок свяжитесь с санаторием');
+ }
  if(!sameRate&&!canBookRate(state,owner,rate))throw Error(novemberEditorialText("Т-0161", 'Этот тариф недоступен для вашего профиля', "Тариф недоступен"));
  const contact={...(input.contact||b.draft.contact)},guests=input.guests?input.guests.map(g=>({...g})):bookingGuests({...b.draft,...trimGuests(b.draft,search)}),wishes=input.wishes??b.draft.stayWishes?.note??'';
  if(input.contact&&JSON.stringify(contact)!==JSON.stringify(b.draft.contact)&&Object.keys(contactErrors(contact)).length)throw Error(novemberEditorialText("Т-0162", 'Проверьте имя, фамилию, телефон и почту основного гостя', "Проверьте данные основного гостя"));
@@ -97,7 +103,7 @@ export function previewAmendment(state:Commerce,owner:string,id:string,input:Ame
  const items=bookingServiceItems({...b.draft,rateId,search,services,serviceQuantities},nights(search),true);
  // Keep the booked price snapshot unless a different tariff is explicitly selected. Reuse only previously spent points.
  const payment={hotelId:b.draft.hotelId,services:items,wallets:{hotelId:b.draft.hotelId,hotelPoints:b.quote.applied.hotelPoints,keysPoints:b.quote.applied.keysPoints},usePoints:b.draft.usePoints};
- const quote=sameRate&&nights(search)===b.quote.nights
+ const quote=(sameRate||b.draft.spa)&&nights(search)===b.quote.nights
   ? {...b.quote,...calculatePayment({...payment,lodgingMinor:b.quote.lodgingMinor,hotelBenefitsAllowed:b.quote.hotelBenefitsAllowed,pointsLimit:b.quote.pointsLimit})}
   : calculateBookingQuote({...payment,baseLodgingOverrideMinor:sameRate?Math.round(b.quote.baseLodgingMinor*nights(search)/b.quote.nights):undefined,nights:nights(search),rate:{...rate,nightlyMinor:sameRate?Math.round(b.quote.baseLodgingMinor/b.quote.nights):rate.nightlyMinor},hotelierStatus:'approved',hotelDiscountBasisPoints:sameRate?(b.quote.baseLodgingMinor?Math.round(b.quote.hotelDiscountMinor/b.quote.baseLodgingMinor*10000):0):Math.max(promotionBasisPoints(b.draft.hotelId),hotelProgramDiscount(state,owner,b.draft.hotelId))});
  const hotelReturn=b.quote.applied.hotelPoints-quote.applied.hotelPoints,keysReturn=b.quote.applied.keysPoints-quote.applied.keysPoints;
@@ -119,6 +125,14 @@ export function commitAmendment(state:Commerce,owner:string,expected:AmendmentPr
  const ids=walletIds(owner,b.draft.hotelId),balances={...state.payment.balances,[ids.hotel]:fresh.quote.remaining.hotelPoints,[ids.keys]:fresh.quote.remaining.keysPoints};
  const operation={...b.operation,orderTotalMinor:fresh.quote.orderTotalMinor,pointsMinor:fresh.quote.applied.pointsMinor,debits:{[ids.hotel]:fresh.quote.applied.hotelPoints,[ids.keys]:fresh.quote.applied.keysPoints},paidCashMinor:fresh.quote.cashDueMinor-fresh.dueAtHotel,dueAtHotelMinor:fresh.dueAtHotel};
  const draft={...b.draft,stayTimes:fresh.draftTimes,search:structuredClone(fresh.input.search),services:[...fresh.input.services],serviceQuantities:{...fresh.input.serviceQuantities},roomId:fresh.input.roomId,rateId:fresh.input.rateId,contact:{...fresh.input.contact},...guestPatch(fresh.input.guests),stayWishes:{options:b.draft.stayWishes?.options||[],note:fresh.input.wishes}};
+ if(draft.spa){
+  draft.spa=structuredClone(draft.spa);
+  spaSeats(draft.search).slice(1).forEach(({key},i)=>{
+   draft.spa!.people[key]={...draft.spa!.people[key],name:fresh.input.guests[i]?.name,surname:fresh.input.guests[i]?.surname};
+  });
+  const problem=spaGuestError(draft);
+  if(problem)throw Error(problem);
+ }
  const changed:Booking={...b,draft,quote:fresh.quote,operation,revision:(b.revision||0)+1,changes:[...(b.changes||[]),{id:requestId,at:now,fromRevision:b.revision||0,previousSearch:structuredClone(b.draft.search),previousDraft:structuredClone(b.draft),paidMinor:fresh.extraPaid,refundMinor:fresh.refund,returnedHotelPoints:fresh.hotelReturn,returnedKeysPoints:fresh.keysReturn}]};
  const updated:Commerce={...state,bookings:state.bookings.map(v=>v===b?changed:v),payment:{balances,operations:{...state.payment.operations,[operation.id]:operation}},draft:state.draft?.id===b.id&&state.draft.step==='confirmation'?{...draft,step:'confirmation'}:state.draft};
  return applyTimeOrders(updated,b,fresh.timeOrders,requestId,now);

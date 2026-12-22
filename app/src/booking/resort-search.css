@@ -1,0 +1,49 @@
+.resort-result-count{margin:0 2px;font:500 17px/24px Unbounded}
+
+/* Keep navigation within reach while scrolling through the full list of programs. */
+.filter-editor-content:has(.resort-editor-sections) .filter-editor-header{
+ position:sticky;top:var(--device-safe-area-top,54px);z-index:2;
+ background:var(--theme-tint,#eaf2ff);margin:-8px -16px 0;padding:8px 16px 12px;gap:8px
+}
+.filter-editor-content:has(.resort-editor-sections) .filter-editor-header h2{
+ font:500 16px/21px Unbounded;letter-spacing:-.4px;text-wrap:balance
+}
+.filter-editor-content:has(.resort-editor-sections) .filter-editor-header button{flex:none}
+.filter-editor-scroll:has(.resort-editor-sections)>.mobile-scroll{
+ scroll-padding-top:calc(var(--device-safe-area-top,54px) + 72px);
+ scroll-padding-bottom:116px
+}
+.resort-editor-sections{display:flex;flex-direction:column;gap:12px}
+.filter-editor .resort-profiles .filter-chip.selected{border-color:var(--theme-link,#2f5bff)}
+.filter-section:has(:is(.resort-profiles,.resort-options)) .filter-section-body{padding-top:8px}
+.resort-profiles{gap:8px}
+.filter-editor .resort-profiles .filter-chip{padding-inline:11px}
+.resort-options{font:400 14px/20px Onest;color:var(--theme-secondary,#5a6072)}
+.resort-options p{font:inherit;margin:0 0 4px;text-wrap:pretty}
+.resort-program{
+ display:grid;grid-template-columns:64px minmax(0,1fr) 22px;gap:12px;align-items:center;
+ width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--theme-border,#e4e7ef);
+ background:none;text-align:left;cursor:pointer;color:inherit
+}
+.resort-program:last-child{padding-bottom:0;border:0}
+.resort-program img{width:100%;aspect-ratio:1;border-radius:14px;object-fit:cover}
+.resort-program-info{display:grid;gap:2px;min-width:0;font:400 13px/18px Onest;overflow-wrap:anywhere}
+.resort-program-info strong{font:500 15px/20px Onest;color:var(--theme-text,#101320);text-wrap:pretty}
+.resort-program-price,.resort-program-unavailable{margin-top:2px}
+.resort-program-price b{font:600 14px/20px Onest;color:var(--theme-text,#101320);white-space:nowrap}
+.resort-program-check{
+ display:grid;place-items:center;width:22px;height:22px;border-radius:7px;
+ box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--theme-secondary,#5a6072) 45%,var(--theme-card,#fff))
+}
+.resort-program[aria-pressed=true] .resort-program-check{
+ background:var(--k-action-primary,#2f5bff);color:white;box-shadow:none;--k-interactive-icon-color:white
+}
+.resort-program[aria-pressed=true] strong{color:var(--theme-link,#2f5bff)}
+html[data-app-theme="dark"] .filter-editor-content:has(.resort-editor-sections) .filter-editor-header{
+ background:var(--k-surface-app)
+}
+.filter-editor-content:has(.resort-editor-sections){container-type:inline-size}
+@container (max-width:340px){
+ .filter-editor-content:has(.resort-editor-sections) .filter-editor-header h2{font-size:15px}
+ .resort-program{grid-template-columns:52px minmax(0,1fr) 22px;gap:10px}
+}

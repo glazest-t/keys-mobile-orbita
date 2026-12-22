@@ -15,7 +15,8 @@ test('Each hotel has bookable extras appropriate to its accommodation and facili
   const rates=catalog.rates.filter(rate=>rate.hotelId===hotel.id);
   for(const rate of rates){
    const services=availableBookingAddOns(draftFor(hotel.id,rate.id));
-   assert.ok(services.length>=2,hotel.id);
+   if(hotel.pricing==='perGuest'&&hotel.id!=='kazan-health')assert.deepEqual(kinds(services),['transfer']);
+   else assert.ok(services.length>=2,hotel.id);
    assert.equal(new Set(services.map(service=>service.id)).size,services.length,hotel.id);
    assert.ok(services.every(service=>service.unitPriceMinor>0&&!service.stayTime),hotel.id);
    if(!hotelFacets(hotel.id).amenities.includes('Спа'))assert.ok(!kinds(services).includes('spa'),hotel.id);

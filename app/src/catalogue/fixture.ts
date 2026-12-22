@@ -94,10 +94,27 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.collection)commerce={...commerce,collection:String(scene.collection),search:collectionSearch(commerce.search,String(scene.collection))};
  if(scene.wish){const d=freeTextDraft(commerce,owner);commerce=saveFreeText(commerce,owner,{...d,stage:'results',wishText:'Отель у моря со спа',wishAppliedText:'Отель у моря со спа',wishInterests:['sea','spa'],mode:'city',city:'Сочи'});}
  if(scene.adults)commerce={...commerce,search:{...commerce.search,adults:Number(scene.adults)}};
+ if(['sanatorium-find','sanatorium-results','sanatorium-compare-family','sanatorium-family-four'].includes(scene.id)){
+  const family=scene.id==='sanatorium-compare-family';
+  const checkIn=bookingDay(Math.max(now+7*86400000,Date.parse('2027-02-01T00:00:00Z')));
+  const checkOut=new Date(Date.parse(checkIn)+10*86400000).toISOString().slice(0,10);
+  const four=scene.id==='sanatorium-family-four';
+  const searchFilters=scene.id==='sanatorium-find'?[]:['Тип размещения: Санаторий'];
+  if(family)searchFilters.push('Профиль лечения: Иммунитет');
+  if(four)searchFilters.push('Профиль лечения: Общее оздоровление');
+  commerce={...commerce,search:{city:'Любой город',checkIn,checkOut,adults:2,childrenAges:four?[5,15]:family?[8]:[]},searchFilters};
+ }
+ if(scene.id.startsWith('sanatorium')){
+  state.users[owner].travelers.push({...blankTraveler('spa-companion'),name:'Мария',surname:'Орлова',citizenship:'Россия',phoneOptional:true});
+ }
+ if(hotelId==='istochnik-23199'||scene.id==='sanatorium-kazan'){
+  const checkIn=bookingDay(now+7*86400000),checkOut=bookingDay(now+14*86400000);
+  commerce={...commerce,search:{city:scene.id==='sanatorium-kazan'?'Казань':'Железноводск',checkIn,checkOut,adults:2,childrenAges:scene.id==='sanatorium-family'?[8]:[]}};
+ }
  if(scene.step){
   commerce=startDraft(commerce,hotelId,'catalogue-draft',owner);
   if(rate)commerce=selectRoomRate(commerce,owner,rate.id);
-  commerce={...commerce,draft:{...commerce.draft!,step:scene.step,contact:{name:'Татьяна',surname:'Соколова',phone:owner,email:'tatyana@example.test'}}};
+  commerce={...commerce,draft:{...commerce.draft!,step:isDesktop&&commerce.draft?.spa&&scene.step==='rooms'?'hotel':scene.step,contact:{name:'Татьяна',surname:'Соколова',phone:owner,email:'tatyana@example.test'}}};
   if(scene.lodgingPriceMinor!==undefined){
    const key=watchKey(owner,commerce.draft!);
    commerce={...commerce,demoOfferPrices:{...commerce.demoOfferPrices,[key]:scene.lodgingPriceMinor}};

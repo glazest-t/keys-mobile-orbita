@@ -1,4 +1,23 @@
 .booking-wishes-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.booking-add-guest:has(.guest-program){row-gap:6px;overflow-wrap:anywhere;background:var(--theme-card,#fff)}
+.resort-guest-title{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 6px;max-width:100%}
+.resort-guest-kind{color:var(--theme-secondary,#5a6072);font:400 13px/18px Onest}
+.guest-program{display:flex;min-width:0}
+.booking-add-guest .guest-program{flex-basis:100%;justify-content:center}
+.guest-form-card>.guest-program{grid-column:1/-1}
+.bottom-sheet:has(.additional-guest-form)>.sheet-header:has(.sheet-description){
+ display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;flex-shrink:0;
+}
+.bottom-sheet:has(.additional-guest-form) .sheet-title{flex:none;max-width:100%}
+.bottom-sheet:has(.additional-guest-form) .sheet-description{
+ min-width:0;margin:0;border-radius:10px;overflow-wrap:anywhere;white-space:normal;
+ font:600 13px/18px var(--k-font-text,Onest);background:var(--theme-tint,#eaf2ff);
+}
+.bottom-sheet:has(.additional-guest-form) .sheet-description,
+.guest-program .k-status.k-status--info{font-size:13px;line-height:18px;padding:5px 10px;color:color-mix(in srgb,var(--theme-link,#2f5bff) 72%,var(--theme-text,#101320))}
+.guest-program .k-status>.k-status-label{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.guest-program strong{font-weight:600}
+.primary-guest-heading .room-link{flex:none;gap:4px}
 .guest-editor{display:flex;flex-direction:column;gap:16px}
 .booking-save-guest{display:flex;align-items:center;gap:8px;min-height:44px;font:500 14px/20px Onest,sans-serif;cursor:pointer}
 .guest-form-card>.booking-save-guest{grid-column:1/-1}

@@ -1,7 +1,9 @@
+import {ResortSections} from './ResortFilters';
+import {toggleResortFilter,resortMode} from './sanatoriumSearch';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {useNovember} from '../usePrototypeVariant';
 import {useGuestProfile} from '../useGuestProfile';
-import {useEffect,useLayoutEffect,useRef,useState,type Dispatch,type SetStateAction,type CSSProperties} from 'react';
+import {Fragment,useEffect,useLayoutEffect,useRef,useState,type Dispatch,type SetStateAction,type CSSProperties} from 'react';
 import {FilterEditorDialog,FilterEditorLayout,FilterSection} from './FilterEditor';
 import {Carousel,KeyboardInput,useKeyboard} from '../mobile';
 import {Switch} from '../ui';
@@ -27,7 +29,7 @@ function FilterFields({commerce,owner,onApply,onClose,getResultCount,embedded=fa
  const districts=november?[]:districtsFor(commerce,owner);
  const filters=draft.searchFilters,range=draft.priceRangeMinor,mode=draft.priceMode,nightCount=Math.max(1,nights(commerce.search)||1),error=priceError(range);
  const count=error?0:getResultCount?getResultCount(draft):discoveryOffers({...draft,swipePreferences:commerce.swipePreferences},owner,{rankByStyle:!!owner||guestProfile}).length,ceiling=priceCeiling(range,mode),low=range.min??0,high=range.max??ceiling;
- const toggle=(key:string)=>setDraft(s=>({...s,searchFilters:s.searchFilters.includes(key)?s.searchFilters.filter(v=>v!==key):[...s.searchFilters,key]}));
+ const toggle=(key:string)=>setDraft(s=>({...s,searchFilters:toggleResortFilter(s.searchFilters,key)}));
  const reset=()=>setDraft({...clearFilters(commerce),searchFilters:[],priceMode:'stay',priceRangeMinor:{min:null,max:null}});
  const setMode=(next:PriceMode)=>setDraft(s=>({...s,priceMode:next,priceRangeMinor:convertPriceRange(s.priceRangeMinor,next,nightCount),maxNightly:null}));
  const update=(key:'min'|'max',value:string)=>{const digits=value.replace(/\D/g,'').slice(0,9);setDraft(s=>({...s,maxNightly:null,priceRangeMinor:{...s.priceRangeMinor,[key]:digits?Number(digits)*100:null}}));};
@@ -65,10 +67,12 @@ function FilterFields({commerce,owner,onApply,onClose,getResultCount,embedded=fa
  </section>
  {filterGroups.filter(group=>!november||group.name!=='Сеть отеля').map(group=>{
   const isRooms=group.name==='Комнаты';
-  return <FilterSection key={group.name} title={group.name==='Общие удобства'?'Удобства в отеле':group.name} count={groupValues(filters,group.name).length+(isRooms&&roomArea>0?1:0)}>
+  return <Fragment key={group.name}><FilterSection title={group.name==='Общие удобства'?'Удобства в отеле':group.name} count={groupValues(filters,group.name).length+(isRooms&&roomArea>0?1:0)}>
    <div className="filter-styles">{group.values.map(value=>{const key=token(group.name,value);return <button className={'filter-chip '+(filters.includes(key)?'selected':'')} key={key} aria-pressed={filters.includes(key)} onClick={()=>toggle(key)}>{value==='Одна двуспальная'?'Двуспальная':value}</button>;})}</div>
    {isRooms&&roomAreaField}
-  </FilterSection>;
+  </FilterSection>
+  {group.name==='Тип размещения'&&!getResultCount&&resortMode(filters)&&<ResortSections filters={filters} search={draft.search} toggle={toggle}/>}
+  </Fragment>;
  })}
  {!november&&districts.length>0&&<FilterSection title="Район" count={draft.searchDistrict?.city===commerce.search.city?1:0}><div className="filter-styles">{['Все районы',...districts].map((name,i)=><button className={'filter-chip '+((i===0?!draft.searchDistrict:draft.searchDistrict?.name===name)?'selected':'')} key={name} aria-pressed={i===0?!draft.searchDistrict:draft.searchDistrict?.name===name} onClick={()=>setDraft(s=>({...s,searchDistrict:i?{city:commerce.search.city,name}:undefined}))}>{name}</button>)}</div></FilterSection>}
  {count===0&&!error&&<p className="filter-empty" role="status">Нет вариантов. Попробуйте изменить фильтры</p>}

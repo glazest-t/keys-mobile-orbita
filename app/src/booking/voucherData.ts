@@ -1,3 +1,5 @@
+import {sharedServices} from './voucherOptions.ts';
+import {spaBasket,programMeal} from './sanatorium.ts';
 import {bookingNumber} from './bookingNumber.ts';
 import {bookingCancellationPolicy,cancellationTerms} from './bookingCancellation.ts';
 import {catalog,guestLabel,type Booking} from './model.ts';
@@ -33,7 +35,7 @@ export function bookingVoucher(b:Booking):VoucherRow[][]{
  const number=bookingNumber(b);
  const room=catalog.rooms.find(r=>r.id===draft.roomId)!;
  const rate=catalog.rates.find(r=>r.id===draft.rateId)!;
- const tariff=rateTitle(rate);
+ const tariff=draft.spa?spaBasket(draft).rows.map(({seat,program})=>seat.label+' — '+program?.name).join(', '):rateTitle(rate);
  const guests=search.adults+search.childrenAges.length;
  const created=timestamp.format(new Date(b.createdAt)).replace(/ г\. в /,', ')+' (мск)';
  const cancelled=operation.status==='cancelled';
@@ -49,7 +51,8 @@ export function bookingVoucher(b:Booking):VoucherRow[][]{
   b.stay?.status==='checked_out'?'Поездка завершена. Документы доступны в истории поездок.':
   'Чтобы изменить даты, номер, контакты или отменить бронь, откройте детали поездки в «Ключах». Возможность изменений зависит от тарифа.';
  const reference=[contact('Служебный номер',number),contact('Код доступа','K7M4Q2')];
- const included=includedRateServices(rate).map(service=>service.title);
+ const spaGuests=draft.spa?spaBasket(draft).rows:undefined;
+ const included=spaGuests?[...sharedServices(draft.hotelId,spaGuests.map(row=>row.program)),...spaGuests.map(({seat,program})=>seat.label+' — '+programMeal(program!))]:includedRateServices(rate).map(service=>service.title);
  const nights=quote.nights;
  const lodging=roundToRubles(quote.lodgingMinor);
  const perNight=Math.floor(lodging/nights);

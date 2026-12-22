@@ -1,3 +1,4 @@
+import {catalogRatesByRoom} from '../app/src/booking/travelPlanCatalog.ts';
 import {beforeEach as beforeFixtureTest} from 'node:test';
 // November fixture dates must not expire as the real calendar advances.
 beforeFixtureTest(t=>t.mock.timers.enable({apis:['Date'],now:new Date('2026-11-01T12:00:00Z')}));
@@ -86,12 +87,13 @@ test('Пропуск подтверждения сохраняет интере�
  assert.equal(restored.hotelierVerifications?.[owner],undefined);assert.equal(restored.hotelierInviters[owner].name,'Ирина');
  assert.equal(catalog.rates.find(r=>r.id===startDraft(restored,'orbit-sea','skip',owner).draft.rateId).kind,'standard');
 });
-test('В каждом отеле есть FR −35%; открывается только владельцу подтверждённого статуса',async()=>{
+test('В каждом отеле с оплатой за номер есть FR −35%; открывается только владельцу подтверждённого статуса',async()=>{
  const {selectRoomRate,roomOffers,updateRoomSearch}=await import('../app/src/booking/roomOffers.ts');
  const {ratePrice}=await import('../app/src/booking/friendlyRate.ts');
  const state=ensureAccount(base(),other);state.accounts[owner].hotelierStatus='approved';
- assert.equal(new Set(catalog.rates.filter(r=>r.kind==='friendly_rate').map(r=>r.hotelId)).size,catalog.hotels.length);
- for(const regular of catalog.rates.filter(r=>r.kind==='standard')){
+ const roomHotels=new Set(catalog.hotels.filter(h=>h.pricing!=='perGuest').map(h=>h.id));
+ assert.deepEqual(new Set([...catalogRatesByRoom.values()].flat().filter(r=>r.kind==='friendly_rate').map(r=>r.hotelId)),roomHotels);
+ for(const regular of catalog.rates.filter(r=>r.kind==='standard'&&roomHotels.has(r.hotelId))){
   const fr=catalog.rates.find(r=>r.baseRateId===regular.id);assert.ok(fr,regular.id);
   assert.equal(fr.nightlyMinor,Math.round(regular.nightlyMinor*.65));assert.equal(fr.mealPlan,regular.mealPlan);
  }

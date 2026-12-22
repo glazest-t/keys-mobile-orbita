@@ -1,0 +1,126 @@
+.spa-summary,.spa-info,.spa-sheet{
+ color:var(--theme-text,#101320);font:400 14px/20px var(--k-font-text,Onest);
+}
+:where(.spa-list,.spa-seats,.spa-summary) button:where(:not(.k-button)){
+ border:0;background:none;color:inherit;text-align:left;padding:0;cursor:pointer;font:inherit;
+}
+:is(.spa-info,.spa-summary,.spa-sheet) p{font:400 14px/20px Onest;margin:0;color:var(--theme-secondary,#5a6072)}
+:is(.spa-info,.spa-summary,.spa-seats) small{display:block;color:var(--theme-secondary,#5a6072);font:400 13px/18px Onest}
+.spa-info :is(h1,h2,h3){margin:0;text-align:left}
+.keys-app .spa-info h2{font:500 18px/25px Unbounded;letter-spacing:-.5px}
+.spa-list button,.spa-summary>button,.spa-summary>div,.spa-docs summary,.spa-title,.spa-info>div{
+ display:flex;align-items:center;gap:12px;width:100%;min-width:0;
+}
+.spa-list,.spa-docs,.spa-summary:not(.booking-summary *){
+ background:var(--theme-card,#fff);border-radius:20px;border:1px solid var(--theme-border,#e4e7ef);overflow:hidden;
+}
+.spa-list button>span:not(.k-icon),.spa-summary .spa-guest-program{min-width:0;flex:1}
+.spa-list b,.spa-summary b{font:500 16px/21px Onest;letter-spacing:-.2px}
+.spa-programs .section-label button{flex:none}
+.spa-programs .section-label button[aria-expanded=true] .k-icon{transform:rotate(180deg)}
+.spa-list button{padding:12px 14px}
+.spa-list button>span:not(.k-icon){display:grid;gap:3px}
+.spa-list small{font:400 13px/18px Onest;color:var(--theme-secondary,#5a6072)}
+.spa-list .spa-match,.spa-list button>.k-icon{color:var(--theme-link,#2f5bff)}
+.spa-list button+button,.spa-summary>:is(button,div)+:is(button,div){border-top:1px solid var(--theme-border,#e4e7ef)}
+.spa-list img,.spa-title img{width:54px;height:54px;object-fit:cover;border-radius:14px;flex:none}
+.spa-list b,.spa-list small,.spa-summary span{overflow-wrap:anywhere}
+.spa-docs summary{list-style:none;cursor:pointer;min-height:48px;color:var(--theme-link,#2f5bff);font:500 14px/20px Onest}
+.spa-docs summary{padding:0 12px;gap:8px}
+.spa-docs summary .k-icon:last-child{margin-left:auto}
+.spa-docs summary::-webkit-details-marker{display:none}
+.spa-docs[open] summary .k-icon:last-child{transform:rotate(180deg)}
+.spa-docs p{padding:0 14px 12px}
+.spa-seats{display:flex;gap:6px;padding:0 14px}
+.spa-seats button{display:flex;flex-direction:column;justify-content:center;flex:1;min-width:0;gap:2px;height:56px;padding:6px 9px;border-radius:15px;background:var(--theme-card,#fff);border:1px solid var(--theme-border,#e4e7ef)}
+.spa-seats button[aria-pressed=true]{color:var(--theme-link,#2f5bff);border-color:var(--theme-link,#2f5bff);background:var(--theme-tint,#eaf2ff);box-shadow:inset 0 0 0 .5px var(--theme-link,#2f5bff)}
+.spa-seats button b,.spa-seats button small{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spa-seats button b{font:500 14px/19px Onest}
+.spa-seats button small .k-icon{vertical-align:-2px;margin-right:2px;color:var(--theme-link,#2f5bff)}
+.spa-seats button small{font-size:12px}
+.spa-seats:has(:nth-child(3)) button b{font-size:12px}
+.spa-info,.spa-summary{display:flex;flex-direction:column}
+.spa-info{gap:12px;margin:6px 0 16px}
+.spa-info h3{font:600 16px/22px Onest}
+.spa-info>div:not(.spa-title){gap:8px}
+.spa-summary{grid-column:1/-1;width:100%;min-width:0}
+.spa-summary>div,.spa-summary>button{padding:10px 0;justify-content:space-between}
+.spa-summary:not(.booking-summary *){padding:4px 12px 12px}
+.spa-summary .spa-docs{background:var(--theme-tint,#eaf2ff);border:none;border-radius:12px;margin-top:8px}
+.spa-summary .spa-guest-price{display:inline-flex;flex:none;align-items:center;gap:12px}
+.spa-guest-price strong{font:500 15px/21px Onest;white-space:nowrap;font-variant-numeric:tabular-nums}
+.spa-arrival-docs summary{padding-block:10px}
+.spa-arrival-docs summary>span:not(.k-icon){flex:1;min-width:0}
+.spa-arrival-docs summary small{margin-top:2px;text-wrap:pretty}
+.spa-card-guests{margin:0 12px 12px;padding:10px 12px;border-radius:10px;background:var(--theme-card,#fff);overflow-wrap:anywhere}
+.spa-card-guests h4{margin:0;font:500 14px/20px Onest}
+.spa-card-guests ul{margin:4px 0 0;padding:0;list-style:none;font:400 14px/20px Onest}
+.spa-card-guests li+li{margin-top:6px}
+@media(max-width:370px){.spa-seats button{padding-inline:5px}}
+
+.spa-info .spa-title>div{min-width:0;overflow-wrap:anywhere}
+.spa-seats button[aria-pressed=true] small{color:inherit}
+.spa-seats:has(:nth-child(3)) button{padding-inline:6px}
+.spa-seats button[aria-pressed=true]{background:var(--theme-tint,#eaf2ff)}
+.room-rate-price.resort-room-price{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;border:0;padding:14px}
+.room-rate-price.resort-room-price>button{width:auto;min-width:124px;padding-inline:16px}
+.spa-program-header{height:188px;background:var(--k-surface-app)}
+.spa-program-header .spa-seats{padding:4px 16px 8px}
+.room-programs{min-width:0}
+.room-programs>.room-filter-rail{width:auto;margin:-6px -16px -12px}
+.spa-selected-room,.spa-program-title{display:flex;align-items:center;gap:12px}
+.spa-selected-room{height:64px;padding:4px 16px 8px;font:500 15px/20px Onest;color:var(--theme-text,#101320)}
+.spa-selected-room img{width:72px;height:52px;flex:none;border-radius:12px;object-fit:cover}
+.spa-program-title img{width:52px;height:52px;object-fit:cover;border-radius:14px;flex:none}
+.keys-app .spa-program-title h3{font:500 16px/21px Onest;letter-spacing:-.2px;margin:0 0 2px}
+.spa-program-title span,.room-program-hint{font:400 13px/18px Onest;color:var(--theme-secondary,#5a6072)}
+.room-programs .room-program{width:100%;gap:10px}
+.room-program.selected{border-color:var(--theme-link,#2f5bff);box-shadow:inset 0 0 0 .5px var(--theme-link,#2f5bff)}
+.room-program .room-rate-price{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.room-program .room-rate-price>button{width:auto;min-width:124px;padding-inline:16px}
+.room-program.selected .room-rate-price>button{background:var(--theme-tint,#eaf2ff);color:var(--theme-link,#2f5bff)}
+.spa-program-title .spa-program-chosen{display:inline-flex;align-items:center;gap:3px;margin-left:auto;flex:none;font:500 12px/18px Onest;color:var(--theme-link,#2f5bff)}
+.spa-program-title>div{min-width:0;overflow-wrap:anywhere}
+.room-program .room-program-match{color:var(--theme-link,#2f5bff)}
+.room-program-sum{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;background:none;color:inherit;width:100%;text-align:left;padding:0;min-height:32px;font:500 14px/19px Onest}
+.room-program-sum strong{display:flex;align-items:center;gap:4px;white-space:nowrap;font:500 16px/22px Unbounded;letter-spacing:-.4px}
+.spa-program-footer .room-program-sum{min-height:28px}
+.spa-program-footer .room-program-sum .k-icon{color:var(--theme-link,#2f5bff)}
+
+.voucher-filters section h3{margin:8px 0 2px;font:600 16px/22px Onest}
+.voucher-filters label,.voucher-retained{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font:400 15px/21px Onest}
+.voucher-filters input{flex:none;width:21px;height:21px;margin:0;accent-color:var(--theme-link,#2f5bff)}
+.voucher-filters label:has(input:disabled),.room-programs .filter-chip:disabled{opacity:.45}
+.voucher-retained{font-size:13px}
+.voucher-retained .room-link{flex:none}
+.room-program .voucher-feature{margin:3px 0 0;color:var(--theme-secondary,#5a6072);font:400 13px/18px Onest}
+.room-program .voucher-duration{font-weight:500}
+.room-program .room-rate-price>button:only-child{width:100%;background:var(--theme-tint,#eaf2ff);color:var(--theme-link,#2f5bff)}
+.spa-info>div>.k-icon{flex:none}
+
+.bottom-sheet:has(.voucher-dates) .sheet-content{display:flex;min-height:0;padding-bottom:max(24px,var(--device-safe-area-bottom,24px))}
+.sheet-body.voucher-dates{width:100%;min-height:0;gap:12px;padding:4px 0 0}
+.voucher-dates header{display:grid;gap:4px}
+.voucher-dates header strong{font:500 16px/22px Onest}
+.voucher-dates header span,.voucher-dates p{margin:0;font:400 14px/20px Onest;color:var(--theme-secondary,#5a6072)}
+.voucher-dates :is(.date-calendar,.calendar-month-browser){display:flex;flex-direction:column;min-height:0}
+.voucher-dates :is(header,.calendar-selection,.k-button){flex:none}
+.voucher-dates .calendar-selection{color:var(--k-text-primary);font-weight:500}
+.voucher-dates .field-error{color:var(--theme-error,#ac293e)}
+
+.spa-card-help-link{
+ display:flex;align-items:center;gap:6px;min-height:36px;padding:4px 0;
+ border:0;background:none;color:var(--theme-link,#2f5bff);text-align:left;
+ font:500 14px/20px var(--k-font-text,Onest);cursor:pointer
+}
+.spa-card-help-link>.k-icon{flex:none}
+.spa-card-help-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+.room-rate-rules .spa-card-help-link{width:100%;margin:-5px 0;font:inherit;color:inherit}
+.room-rate-rules .spa-card-help-link>.k-icon:first-child{margin-right:2px;opacity:.7}
+.room-rate-rules .spa-card-help-link>.k-icon:last-child{color:var(--theme-link,#2f5bff)}
+.spa-arrival-docs .spa-card-help-link{margin:0 12px 10px}
+.sheet-body.spa-card-help{display:flex;flex-direction:column;gap:18px}
+.spa-card-help-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--theme-tint,#eaf2ff);color:var(--theme-link,#2f5bff);font:500 14px/20px Onest}
+.spa-card-help-status>.k-icon{flex:none}
+.spa-card-help h3{margin:0 0 4px;font:600 16px/22px Onest}
+.spa-card-help p{margin:0;font:400 15px/21px Onest;color:var(--theme-secondary,#5a6072)}

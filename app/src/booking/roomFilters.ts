@@ -2,7 +2,7 @@ import {filterGroups,groupValues,queenBedLabel} from './filterSchema.ts';
 import type {Commerce} from './model.ts';
 
 export type RoomFilterKey='meals'|'beds'|'views'|'payments'|'cancellations';
-export type RoomSelectionFilters=Record<RoomFilterKey,string[]>;
+export type RoomSelectionFilters=Record<RoomFilterKey,string[]>&{treatment?:string[]};
 export const emptyRoomSelectionFilters=():RoomSelectionFilters=>({meals:[],beds:[],views:[],payments:[],cancellations:[]});
 export function roomFiltersFromSearch(filters:string[]=[]):RoomSelectionFilters{
  const payment=groupValues(filters,'Оплата');

@@ -1,3 +1,4 @@
+import {spaBasket} from './sanatorium';
 import {RoomFilterBar} from './RoomFilterBar';
 import {activeRoomFilters,emptyRoomSelectionFilters,updateRoomFilters} from './roomFilters';
 import {amenityIcon} from './amenityIcons';
@@ -90,7 +91,11 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
    </Carousel>
    {equipmentSummary&&<p className="room-equipment-summary">{equipmentSummary}</p>}
    {visual.amenities.length>0&&<button className="room-link" onClick={()=>setEquipment(room.id)}>Оснащение номера<Icon name="chevron-right" size={14} inheritColor/></button>}
-  </div><Carousel ariaLabel={'Тарифы: '+room.title} contentClassName="room-offer-rates">
+  </div>
+  {d.spa?<div className="room-rate-price resort-room-price">
+   <strong>от {formatMoney(spaBasket({...d,roomId:room.id}).minimum)}</strong>
+   <button type="button" aria-label={'Выбрать номер · '+room.title} onClick={()=>onChoose(rates[0].rate.id)}>Выбрать</button>
+  </div>:<Carousel ariaLabel={'Тарифы: '+room.title} contentClassName="room-offer-rates">
    {rates.map(({rate:r,quote:q})=>{
     const appearance=rateAppearance(r);
     const price=ratePrice(q);
@@ -116,10 +121,10 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
      </div>
     </section>;
    })}
-  </Carousel></article>;};
+  </Carousel>}</article>;};
  return <><Container className={"booking-scroll "+(isDesktop?"page-scroll":"rooms-filtered-scroll")}>{header}{isDesktop&&<RoomFilterBar commerce={commerce} setCommerce={setCommerce} owner={owner} disabled={!active}/>}<Content className="booking-content rooms-page" inert={!active} aria-hidden={!active}><div className="rooms-selection">
 
-  {!matching.length&&!other.length&&<section className="room-empty"><h2>Нет подходящих предложений</h2><p>{hasFilters?'Измените или сбросьте фильтры, чтобы увидеть другие номера и тарифы.':'Измените даты или состав гостей.'}</p>{hasFilters&&<Button variant="secondary" onClick={()=>setCommerce(state=>updateRoomFilters(state,emptyRoomSelectionFilters()))}>Сбросить фильтры</Button>}<Button variant="ghost" onClick={()=>onEdit('dates')}>Изменить даты</Button></section>}
+  {!matching.length&&!other.length&&<section className="room-empty"><h2>Нет подходящих предложений</h2><p>{hasFilters?(d.spa?'Измените или сбросьте фильтры, чтобы увидеть другие номера и путёвки.':'Измените или сбросьте фильтры, чтобы увидеть другие номера и тарифы.'):'Измените даты или состав гостей.'}</p>{hasFilters&&<Button variant="secondary" onClick={()=>setCommerce(state=>updateRoomFilters(state,emptyRoomSelectionFilters()))}>Сбросить фильтры</Button>}<Button variant="ghost" onClick={()=>onEdit('dates')}>Изменить даты</Button></section>}
   {matching.map(renderOffer)}
   {other.length>0&&<details className="room-other-offers" key={d.id}>
    <summary>

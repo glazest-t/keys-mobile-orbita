@@ -1,3 +1,4 @@
+import {resortMode} from './sanatoriumSearch';
 import {createContext,useContext,useId,useMemo,useRef,useState,type ReactNode} from 'react';
 import {FlowStack,KeyboardInput,MobileScroll,useKeyboard,type FlowScreen} from '../mobile';
 import {Button,Icon,IconButton} from '../ui';
@@ -11,9 +12,9 @@ import './results-search.css';
 
 export const searchDatesAndGuestsTitle='Когда и кто';
 
-type Props={value:Search;commerce?:Commerce;onApply:(search:Search,hotelId?:string)=>void|string;onClose:()=>void;showTripFeatures?:boolean};
+type Props={sourceAges?:boolean;value:Search;commerce?:Commerce;onApply:(search:Search,hotelId?:string)=>void|string;onClose:()=>void;showTripFeatures?:boolean};
 type Destination=ReturnType<typeof destinationSuggestions>[number];
-const SearchState=createContext<{draft:Search;setDraft:(value:Search)=>void;destination?:ReactNode;noMatch:boolean;apply:()=>void;close:()=>void;showTripFeatures:boolean;error:string}|null>(null);
+const SearchState=createContext<{sourceAges?:boolean;draft:Search;setDraft:(value:Search)=>void;destination?:ReactNode;noMatch:boolean;apply:()=>void;close:()=>void;showTripFeatures:boolean;error:string}|null>(null);
 
 function DestinationField({value,options,onChange,onSelect,onEnter}:{value:string;options:Destination[];onChange:(text:string)=>void;onSelect:(choice:Destination)=>void;onEnter:()=>void}){
  const [open,setOpen]=useState(false);
@@ -48,7 +49,7 @@ function Header(){
 }
 function Content(){
  const c=useContext(SearchState)!;
- return <MobileScroll className="page-scroll"><Header/><main className="when-content results-query-content">{c.destination}<Calendar value={c.draft} onChange={c.setDraft}/><GuestFields value={c.draft} onChange={c.setDraft} showTripFeatures={c.showTripFeatures}/></main></MobileScroll>;
+ return <MobileScroll className="page-scroll"><Header/><main className="when-content results-query-content">{c.destination}<Calendar value={c.draft} onChange={c.setDraft}/><GuestFields sourceAges={c.sourceAges} value={c.draft} onChange={c.setDraft} showTripFeatures={c.showTripFeatures}/></main></MobileScroll>;
 }
 function Footer(){
  const c=useContext(SearchState)!,error=validDateRange(c.draft),count=nights(c.draft);
@@ -58,7 +59,7 @@ function Footer(){
  return <footer className="results-query-footer">{message&&<p className="field-error" role="alert">{message}</p>}<Button disabled={!!error||c.noMatch} onClick={c.apply} aria-label={c.draft.checkOut?`Применить поиск: ${dates}, ${count} ${nightLabel}`:'Выберите дату выезда'}>{c.draft.checkOut?`${dates} · ${count} ${nightLabel}`:'Выберите дату выезда'}</Button></footer>;
 }
 const screen:FlowScreen={id:'results-query',headerHeight:0,footerHeight:76,footer:()=> <Footer/>,render:()=> <Content/>};
-export function ResultsSearch({value,commerce,onApply,onClose,showTripFeatures=true}:Props){
+export function ResultsSearch({value,commerce,sourceAges=false,onApply,onClose,showTripFeatures=true}:Props){
  const [draft,setDraft]=useState(()=>structuredClone(value)),[error,setError]=useState('');
  const [query,setQuery]=useState<string|null>(null),[hotel,setHotel]=useState<Destination>();
  const keyboard=useKeyboard();
@@ -78,5 +79,5 @@ export function ResultsSearch({value,commerce,onApply,onClose,showTripFeatures=t
   const search=query===null?draft:{...draft,city:match?.city||anyCity};
   setError(onApply(search,match?.hotelId??hotel?.hotelId)||'');
  }
- return <div className="results-query-flow"><SearchState.Provider value={{draft,setDraft:value=>{setError('');setDraft(value);},destination,noMatch,error,showTripFeatures,close:onClose,apply}}><FlowStack initial={screen}/></SearchState.Provider></div>;
+ return <div className="results-query-flow"><SearchState.Provider value={{sourceAges:sourceAges||draft.city==="Железноводск"||resortMode(commerce?.searchFilters),draft,setDraft:value=>{setError('');setDraft(value);},destination,noMatch,error,showTripFeatures,close:onClose,apply}}><FlowStack initial={screen}/></SearchState.Provider></div>;
 }

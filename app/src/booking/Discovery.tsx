@@ -1,3 +1,6 @@
+import {resortMode,proposedStay,resortType} from './sanatoriumSearch';
+import {duration,nightText,spaPartyError} from './sanatorium';
+import {rememberSearch,compactDates} from './search';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {GuestStyleMatch} from './GuestStyleMatch';
 import {DialogActions} from '../dialogActions';
@@ -40,6 +43,11 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
  const discountRailTitle=selectPrototypeText(textMode,'Спецпредложения','Выгодные предложения');
  const hotelHighlight=(id:string)=>getHotelHighlight(id,textMode);
  const filters=commerce.searchFilters||[];
+ const resort=resortMode(filters);
+
+ const changeStay=resort?proposedStay(filters,commerce.search):undefined;
+ const guestProblem=resort&&(commerce.search.city==='Железноводск'||commerce.search.adults+commerce.search.childrenAges.length>4)&&spaPartyError(commerce.search);
+ const resetResorts=()=>setCommerce(s=>rememberSearch({...clearFilters({...s,recentSearches:[]}),recentSearches:s.recentSearches,searchFilters:[resortType]},{...s.search,city:'Любой город'}));
  const {hotels,loading,error,retry}=useSearchResults(commerce,owner);
  const searchKey=JSON.stringify([commerce.search,hotels.map(({h,q})=>[h.id,q.lodgingMinor])]);
  const [view,setView]=useState<{key:string;ids:string[]}|null>(null);
@@ -86,17 +94,23 @@ export function DiscoveryResults({commerce,setCommerce,owner,onOpen,onEdit,onMap
  </section>;
  const previewPrice=focused&&ratePrice(focused.q);
  const preview=focused&&previewPrice&&<div className="desktop-map-preview"><button className="desktop-map-preview-open" onClick={()=>onOpen(focused.h.id,focused.q.rateId)} aria-label={`Открыть отель ${focused.h.name}`}><img src={hotelVisual(focused.h.id).photos[0]} alt=""/><span><strong>{focused.h.name}</strong><HotelStarsBadge stars={hotelVisual(focused.h.id).stars}/><span className="desktop-map-preview-rating"><RatingBadge value={hotelVisual(focused.h.id).rating}/><small>{hotelVisual(focused.h.id).reviews} отзывов</small></span><span className="desktop-map-preview-price"><b>{formatMoney(focused.q.lodgingMinor)}</b>{previewPrice.discountMinor>0&&<><s>{formatMoney(previewPrice.baseMinor)}</s><span className={'desktop-map-preview-discount'+(previewPrice.friendly?' friendly-discount':'')} aria-label={`Скидка ${previewPrice.percent}%`}>−{previewPrice.percent}%</span></>}</span></span></button></div>;
- const map=hotels.length>0&&<SourceMap key={`${searchKey}:${resetViewKey}`} selected={focused?.h.id} preview={preview} onPreviewDismiss={isDesktop?()=>setFocus(null):undefined} onHover={isDesktop?selectHotel:undefined} onVisibleChange={isDesktop?ids=>setView({key:searchKey,ids}):undefined} items={hotels.map(v=>({id:v.h.id,price:v.q.lodgingMinor,discountPercent:mapDiscountPercent(v.q)}))} onSelect={isDesktop?selectHotel:onMap} onExpand={()=>onMap()}/>;
+ const map=(isDesktop||!resort)&&hotels.length>0&&<SourceMap key={`${searchKey}:${resetViewKey}`} selected={focused?.h.id} preview={preview} onPreviewDismiss={isDesktop?()=>setFocus(null):undefined} onHover={isDesktop?selectHotel:undefined} onVisibleChange={isDesktop?ids=>setView({key:searchKey,ids}):undefined} items={hotels.map(v=>({id:v.h.id,price:v.q.lodgingMinor,discountPercent:mapDiscountPercent(v.q)}))} onSelect={isDesktop?selectHotel:onMap} onExpand={()=>onMap()}/>;
  const cards=shown.map(({h,q})=><HotelResultCard key={h.id} hotelId={h.id} quote={q} highlight={hotelHighlight(h.id)} stayedHere={stayedIds.has(h.id)}
   specialOffers={appliedSpecialOffers(commerce,h.id,q)} {...{commerce,owner,setCommerce}}
   onOpen={()=>onOpen(h.id,q.rateId)} details={<GuestStyleMatch hotelId={h.id} commerce={commerce} owner={owner} offer={q}/>}/>);
  const results=<>
+  {resort&&!!shown.length&&<h2 className="resort-result-count">{shown.length} {shown.length===1?'санаторий':shown.length<5?'санатория':'санаториев'}</h2>}
   {cards.slice(0,discountRailPosition)}
   <HotelOfferRail id="results-special-offers" title={discountRailTitle} offers={discounted} highlightForOffer={({h})=>hotelHighlight(h.id)} stayedIds={stayedIds}
    location="city-center" {...{commerce,owner,setCommerce}} onOpen={openRailHotel}/>
   {cards.slice(discountRailPosition)}
   {isDesktop&&hotels.length>0&&!shown.length&&<Empty icon="map" title="В этой области нет отелей" action={<Button variant="secondary" onClick={resetMap}>Показать все отели</Button>}>Отдалите или переместите карту.</Empty>}
-  {!hotels.length&&<Empty icon="nav-search" title="Нет вариантов" action={<DialogActions><Button onClick={()=>{setCommerce(clearFilters);}}>Сбросить фильтры</Button><Button variant="secondary" onClick={()=>onEdit('dates')}>Изменить даты</Button></DialogActions>}>Попробуйте изменить фильтры или даты.</Empty>}
+  {resort&&!hotels.length&&<Empty icon="nav-search" title="Нет подходящих санаториев" action={<DialogActions>
+   {changeStay&&!guestProblem&&<Button onClick={()=>setCommerce(s=>rememberSearch(s,changeStay))}>Выбрать {compactDates(changeStay)}</Button>}
+   {!isDesktop&&<Button variant="secondary" onClick={()=>onEdit('resort')}>Изменить поиск</Button>}
+   <Button variant="ghost" onClick={resetResorts}>Все санатории</Button></DialogActions>}>
+   {guestProblem||(changeStay?'Подходящий срок для выбранной программы — '+nightText(duration(changeStay))+'.':'Попробуйте другой город или снимите часть фильтров.')}</Empty>}
+  {!resort&&!hotels.length&&<Empty icon="nav-search" title="Нет вариантов" action={<DialogActions><Button onClick={()=>{setCommerce(clearFilters);}}>Сбросить фильтры</Button><Button variant="secondary" onClick={()=>onEdit('dates')}>Изменить даты</Button></DialogActions>}>Попробуйте изменить фильтры или даты.</Empty>}
  </>;
  const content=loading?<SearchResultsLoading mobile={!isDesktop}/>:error?<Empty icon="nav-search" title={novemberEditorialText("Т-0728", "Не удалось загрузить отели", "Не удалось загрузить варианты")} action={<Button onClick={retry}>Попробовать снова</Button>}>Повторите поиск.</Empty>:results;
  if(isDesktop)return <div className="desktop-results-layout">{searchHeader}<DesktopFilters commerce={commerce} setCommerce={setCommerce} owner={owner}/><section className="desktop-results-list" aria-label="Найденные отели" aria-busy={loading}><SearchFilterRail commerce={commerce} setCommerce={setCommerce} owner={owner} showSpecialOfferBanner/>{visibleIds!==null&&<div className="desktop-map-results-status" aria-live="polite"><span>В области карты: {shown.length}</span><button className="text-action" onClick={resetMap}>Показать все</button></div>}{banner}{offerBanner}{content}</section><aside className="desktop-results-map" aria-label="Отели на карте">{loading?<SearchMapLoading/>:map||<div className="desktop-map-empty"><Icon outline name="map" size={32}/><p>На карте пока нет отелей<br/>по выбранным условиям</p></div>}</aside></div>;

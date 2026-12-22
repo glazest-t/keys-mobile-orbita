@@ -1,3 +1,5 @@
+import {ResortFilterButton} from './ResortFilters';
+import {resortMode,isProgramFilter,resortType} from './sanatoriumSearch';
 import {useGuestProfile} from '../useGuestProfile';
 import {GuestStyleEditor} from './GuestStyleEditor';
 import {applySwipePreferences} from './swipePreferences';
@@ -22,7 +24,10 @@ export function SearchFilterRail({commerce,setCommerce,owner,map=false,getResult
  const [sheet,setSheet]=useState<'filters'|'sort'|'district'|null>(null),filters=normalizeFilters(commerce.searchFilters).filter(f=>!november||!f.startsWith('Сеть отеля: ')),sort=sortKey(commerce.searchSort),count=filterCount(commerce),districts=districtsFor(commerce,owner),district=commerce.searchDistrict?.city===commerce.search.city?commerce.searchDistrict.name:undefined;
  const featuredOffer=showSpecialOfferBanner?featuredSpecialOffer(filters):undefined;
  const bannerFilter=featuredOffer?token(bonusFilterGroup,featuredOffer.title):undefined;
- const {selected,available}=filterRailOptions(filters,bannerFilter);
+ const hotelSearch=!getResultCount;
+ const resort=hotelSearch&&resortMode(filters);
+ const railFilters=hotelSearch?filters.filter(v=>v!==resortType&&!isProgramFilter(v)):filters;
+ const {selected,available}=filterRailOptions(railFilters,bannerFilter);
  const range=priceRange(commerce),hasRange=range.min!==null||range.max!==null;const money=(v:number)=>Math.round(v/100).toLocaleString('ru');
  const rangeLabel=[range.min!==null?`от ${money(range.min)}`:'',range.max!==null?`до ${money(range.max)}`:''].filter(Boolean).join(' ')+` ₽ ${priceMode(commerce)==='night'?'за ночь':'за проживание'}`;
  const sortLabel=sortOptions.find(([key])=>key===sort)![1];
@@ -48,6 +53,7 @@ export function SearchFilterRail({commerce,setCommerce,owner,map=false,getResult
  return <><Carousel ariaLabel={map?'Фильтры карты':'Фильтры отелей'} className={map?'map-filter-rail':'results-controls-rail'} contentClassName="discovery-chip-track">
  {!hideAllFilters&&<button className="filter-chip all-filters-chip" aria-haspopup="dialog" aria-expanded={sheet==='filters'} onClick={()=>setSheet('filters')}><Icon name="preferences" size={16}/>Фильтры{count>0&&<b>{count}</b>}</button>}
  <button ref={sortButton} className={'filter-chip sort-icon-chip '+(sort!=='recommended'?'selected':'')} aria-label={`Сортировка: ${sortLabel}`} aria-haspopup="dialog" aria-expanded={sheet==='sort'} onClick={()=>setSheet('sort')}><Icon name="sort" size={18} inheritColor/></button>
+ {resort&&<ResortFilterButton owner={owner} commerce={commerce} setCommerce={setCommerce}/>}
  {chips}
  </Carousel>
  {canEditStyle&&editingStyle&&<GuestStyleEditor themes={styleThemes} onClose={()=>setEditingStyle(false)} onSave={themes=>{setCommerce(s=>applySwipePreferences(s,styleOwner,themes));setEditingStyle(false);}}/>}

@@ -113,7 +113,7 @@ import {startSwipeBooking} from './booking/swipeDiscovery';
 import {FindPage} from './booking/FindPage';
 import {BenefitsBanner} from './booking/BenefitsBannerComparison';
 import {DestinationSearch,SearchDateFlow} from './booking/SearchScreens';
-import {rememberSearch,collectionSearch} from './booking/search';
+import {rememberSearch,collectionSearch,homeSearchState} from './booking/search';
 import './booking/search.css';
 import {COMMERCE_KEY,initialCommerce,decodeCommerce,ensureAccount,startDraft,searchError,dateLabel,guestLabel,cancelBooking,catalog,type Commerce,type Search} from './booking/model';
 import {TabContent,Toast,ExpandingMap,interactionMotion,useAppViewportGuard} from './interactions';
@@ -320,7 +320,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
   try{
    const editing=route==='search-params'||route==='results'||route==='results-map';
    const returnTo=route==='results-map'||(route==='search-params'&&searchReturn.current==='results-map')?'results-map':'results';
-   const next=rememberSearch(editing?base:{...base,collection:undefined},value);
+   const next=rememberSearch(editing?base:homeSearchState(base),value);
    const prepared=hotelId?startDraft(next,hotelId,crypto.randomUUID(),user?.phone,undefined,{fromSearch:editing,themes:searchPlanThemes(next,user?.phone||null)}):next;
    if(hotelId)hotelReturn.current=route==='find'?'find':returnTo;
    setCommerce(prepared);
@@ -518,7 +518,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  }else if(route==='terms'){body=<TermsPage initialDocument={termsDocument}/>;
  }else if(route==='welcome'||route==='hotelier-pilot'){body=null;
  }else if(route==='booking-flow'){body=null;
- }else if(route==='results'||route==='results-map'){body=<DiscoveryResults setCommerce={setCommerce} commerce={commerce} owner={user?.phone||null} onOpen={openHotel} onEdit={openSheet} onMap={expandMap} searchHeader={isDesktop?<ResultsHeader commerce={commerce} setCommerce={setCommerce} owner={user?.phone||null} onBack={()=>go('find')} onEdit={editResultsSearch} onField={openSheet} onSearch={search}/>:undefined}/>;
+ }else if(route==='results'||route==='results-map'){body=<DiscoveryResults setCommerce={setCommerce} commerce={commerce} owner={user?.phone||null} onOpen={openHotel} onEdit={field=>field==='resort'?editResultsSearch():openSheet(field)} onMap={expandMap} searchHeader={isDesktop?<ResultsHeader commerce={commerce} setCommerce={setCommerce} owner={user?.phone||null} onBack={()=>go('find')} onEdit={editResultsSearch} onField={openSheet} onSearch={search}/>:undefined}/>;
  }else if(route==='booking-record'||route.startsWith('trip-')){body=currentBooking?null:<Empty icon="nav-trips" title={editorialText("РШ-355", "Поездка не найдена", "Не нашли поездку. Проверьте правильность введённых данных")} action={<Button onClick={()=>go('trips')}>{editorialText("РШ-357", "К поездкам", "Мои поездки")}</Button>}>{editorialText("РШ-356", "Откройте поездку из своего профиля.", "Откройте поездку из своего профиля")}</Empty>;
  }else if(route==='phone'){
   body=<form className="auth-content auth-step" onSubmit={e=>{e.preventDefault();send();}} id="phone-form"><h1>{state.hotelierOnboarding?editorialText('ОТ-013',<>У каждой поездки<br/>свой характер</>,'Вход в «Ключи»'):<>У каждой поездки<br/>свой характер</>}</h1><div className="login-art-source" role="img" aria-label="Карточка отеля у моря на орбите" dangerouslySetInnerHTML={{__html:loginArt}}/><p className="auth-caption">{state.hotelierOnboarding&&state.returnTo==='hotelier'?editorialText('ОТ-014','Подберём отель под ваши планы','После входа подтвердите статус отельера, чтобы открыть Friendly Rate.'):entryEditorialText("ДОП-008", "Подберём отель под ваши планы", "Подберём, где остановиться")}</p><PhoneField label={entryEditorialText('ДОП-009','Номер телефона','Телефон')} value={phone} onValueChange={value=>{setPhone(value);setError('');}} error={error}/></form>;

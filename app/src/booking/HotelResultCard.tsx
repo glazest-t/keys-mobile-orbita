@@ -2,10 +2,12 @@ import {useId,type Dispatch,type SetStateAction,type ReactNode} from 'react';
 import type {BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {catalog,formatMoney,type Commerce} from './model';
 import {hotelCenterDistance,hotelStickerText,hotelVisual} from './presentation';
+import {hotelFacets} from './searchFacets';
 import {HotelCardPhotos} from './HotelCardPhotos';
 import {SavedButton} from './SavedHotelButton';
 import {toggleFavorite} from './FavoriteSaving';
 import {RatingBadge} from './RatingBadge';
+import {formatReviewCount} from './rating';
 import {HotelCardPrice} from './HotelCardPrice';
 import {HotelStarsBadge} from './HotelStarsBadge';
 import {Icon} from '../ui';
@@ -22,7 +24,8 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
  const highlightId=useId();
  const sticker=highlight&&hotelStickerText(highlight);
  const h=catalog.hotels.find(h=>h.id===hotelId);if(!h)return null;const v=hotelVisual(h.id);
- const distance=location==='city-center'?hotelCenterDistance(h.id,h.city):v.distance===highlight?'':v.distance;
+ const cityOnly=hotelFacets(h.id)?.type==='Санаторий';
+ const distance=cityOnly?'':location==='city-center'?hotelCenterDistance(h.id,h.city):v.distance===highlight?'':v.distance;
  const address=<><Icon name="pin" size={14}/>{h.city}{distance&&` · ${distance}`}</>;
  const stars=<HotelStarsBadge stars={v.stars}/>;
  const stayBadge=stayedHere&&<span className="hotel-card-stayed"><Icon name="bed" size={14} inheritColor/>{stayedLabel}</span>;
@@ -35,7 +38,7 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
    </p>}
    {price??(q&&<HotelCardPrice quote={q}/>)}
    {!q&&startingNightlyMinor!==undefined&&<div className="discovery-price"><strong>от {formatMoney(startingNightlyMinor)}</strong><small className="hotel-starting-price-note">за ночь · ориентир</small></div>}
-   <div className="discovery-rating"><RatingBadge value={v.rating}/><span>{v.reviews} отзывов</span></div>
+   {v.reviews>0&&<div className="discovery-rating"><RatingBadge value={v.rating}/><span>{formatReviewCount(v.reviews)}</span></div>}
  </>;
  return <article className="hotel-list-card" data-hotel-id={h.id}>
   {stayBadge}
