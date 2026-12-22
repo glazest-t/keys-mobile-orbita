@@ -10,10 +10,10 @@ const base=()=>{const s=ensureAccount(initialCommerce(),owner);s.search={...s.se
 test('Соседние даты сохраняют гостей и длительность, цена совпадает с карточками после выбора',()=>{
  const s=base(),snapshot=JSON.stringify(s),offers=nearbyDateOffers(s,owner);
  assert.equal(offers.length,11);assert.equal(offers.filter(o=>o.selected).length,1);
- for(const offer of offers){assert.equal(nights(offer.search),2);assert.equal(offer.search.adults,2);if(offer.priceMinor!==null){const next=updateRoomSearch(s,owner,offer.search);assert.equal(offer.priceMinor,Math.min(...roomOffers(next,owner).flatMap(r=>r.rates.map(v=>v.quote.cashDueMinor))));}}
+ for(const offer of offers){assert.equal(nights(offer.search),2);assert.equal(offer.search.adults,2);if(offer.priceMinor!==null){const next=updateRoomSearch(s,owner,offer.search);assert.equal(offer.priceMinor,Math.min(...roomOffers(next,owner).flatMap(r=>r.rates.map(v=>v.quote.lodgingMinor))));}}
  assert.equal(JSON.stringify(s),snapshot);
 });
-test('Дешевле только при меньшей доступной цене, без услуг и с учётом баллов',()=>{
+test('Дешевле только при меньшей доступной цене, без услуг и до списания баллов',()=>{
  const s=base();s.draft.services=['sea-transfer'];s.draft.usePoints=true;
  const before=nearbyDateOffers(s,owner),target=before.find(o=>!o.selected&&o.priceMinor!==null),baseline=before.find(o=>o.selected).priceMinor;
  s.demoOfferPrices={};
@@ -35,20 +35,12 @@ test('В каждом доступном отеле есть один более
   let state;try{state=startDraft(initial,hotel.id,'demo-nearby-'+hotel.id,owner);}catch{continue;}
   const snapshot=JSON.stringify(state),priced=withDemoNearbyDate(state,owner);
   const offers=nearbyDateOffers(priced,owner),cheaper=offers.filter(offer=>offer.cheaper);
-  // A stay already covered in full cannot have a lower cash price.
-  const current=offers.find(o=>o.selected);
-  assert.ok(current&&current.priceMinor!==null);
-  if(current.priceMinor===0){
-   assert.equal(cheaper.length,0);
-   assert.equal(priced,state);
-   checked++;
-   continue;
-  }
+  assert.ok(offers.find(o=>o.selected)?.priceMinor>0,hotel.id);
   assert.equal(cheaper.length,1,hotel.id);
   assert.equal(JSON.stringify(state),snapshot);
   assert.equal(withDemoNearbyDate(priced,owner),priced);
   const selected=updateRoomSearch(priced,owner,cheaper[0].search);
-  assert.equal(Math.min(...roomOffers(selected,owner).flatMap(room=>room.rates.map(rate=>rate.quote.cashDueMinor))),cheaper[0].priceMinor);
+  assert.equal(Math.min(...roomOffers(selected,owner).flatMap(room=>room.rates.map(rate=>rate.quote.lodgingMinor))),cheaper[0].priceMinor);
   assert.equal(withDemoNearbyDate(selected,owner),selected,'Не создавать новую скидку после выбора');
   checked++;
  }

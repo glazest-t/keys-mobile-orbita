@@ -42,9 +42,9 @@ export function preferenceOffers(s:Commerce,owner:string,d:PreferenceDraft){
  if(preferenceError(d))return [];
  const clean=preferenceSearchCommerce(s,d);
  const base=d.source==='text'?discoveryOffers(clean,owner):searchHotels(clean).map(h=>({h,q:previewBookingQuote(startDraft(clean,h.id,'preference-preview',owner),owner)}));
- const result=base.map(o=>({...o,...matchedPreferences(o.h.id,d)})).filter(x=>(x.total===0||x.matched.length>0)&&(d.budgetMinor===null||x.q.cashDueMinor<=d.budgetMinor*x.q.nights));
+ const result=base.map(o=>({...o,...matchedPreferences(o.h.id,d)})).filter(x=>(x.total===0||x.matched.length>0)&&(d.budgetMinor===null||x.q.lodgingMinor<=d.budgetMinor*x.q.nights));
  if(d.source==='text'&&sortKey(clean.searchSort)!=='recommended')return result;
- return result.sort((a,b)=>d.source!=='text'&&d.sort==='price'?a.q.cashDueMinor-b.q.cashDueMinor:d.source!=='text'&&d.sort==='rating'?hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating:b.matched.length-a.matched.length||hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.h.id.localeCompare(b.h.id));
+ return result.sort((a,b)=>d.source!=='text'&&d.sort==='price'?a.q.lodgingMinor-b.q.lodgingMinor:d.source!=='text'&&d.sort==='rating'?hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating:b.matched.length-a.matched.length||hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.h.id.localeCompare(b.h.id));
 }
 export function startPreferenceBooking(s:Commerce,owner:string,hotelId:string,id:string,source?:'text'):Commerce{
  const d=source==='text'?freeTextDraft(s,owner):preferenceDraft(s,owner);const error=preferenceError(d);if(error)throw Error(error);

@@ -48,7 +48,7 @@ function ReelCard({reel,search,onBook}:Props & {reel:Reel}){
     <div className="travel-reel-booking">
      <Dialog.Title>{h.name}</Dialog.Title>
      <p>{h.city} · {compactDates(search)} · {guestCountLabel(search)}</p>
-     <Button type="button" onClick={()=>onBook(offer)}>Выбрать номер · от {formatMoney(q.cashDueMinor)}</Button>
+     <Button type="button" onClick={()=>onBook(offer)}>Выбрать номер · от {formatMoney(q.lodgingMinor)}</Button>
     </div>
    </Dialog.Content>
   </Dialog.Portal>

@@ -58,8 +58,8 @@ export function favoritePriceDrops(s:Commerce,user:string|null){
   const offer=favoriteRate(s,owner,id,list.search);
   // Never attribute another room, a new points balance or a sub-ruble change to a price drop.
   if(!offer||offer.key!==saved.key||roundToRubles(offer.q.lodgingMinor)>=roundToRubles(saved.lodgingMinor))return [];
-  const savingMinor=(roundToRubles(saved.cashDueMinor)-roundToRubles(offer.q.cashDueMinor))*100;
-  return savingMinor>0?[{...offer,previousPriceMinor:saved.cashDueMinor,savingMinor}]:[];
+  const savingMinor=(roundToRubles(saved.lodgingMinor)-roundToRubles(offer.q.lodgingMinor))*100;
+  return [{...offer,previousPriceMinor:saved.lodgingMinor,savingMinor}];
  }).sort((a,b)=>b.savingMinor-a.savingMinor);
 }
 function write(s:Commerce,owner:string,library:FavoriteLibrary):Commerce{return {...s,favoriteLibraries:{...s.favoriteLibraries,[owner]:library}};}

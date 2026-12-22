@@ -47,15 +47,15 @@ export function FavoritesScreen({commerce,setCommerce,owner,favoriteOffersEnable
  const title=detail?favoriteListName(list):'Избранное';
  const editedNovember=getPrototypeVariant()==='november'&&getPrototypeText()==='edited';
  const newCollectionLabel=novemberEditorialText('Т-0860','Новый список','Новая подборка');
- const mapKey=JSON.stringify([detail?list.id:'all',items.map(({hotel,quote})=>[hotel.id,quote?.cashDueMinor])]);
+ const mapKey=JSON.stringify([detail?list.id:'all',items.map(({hotel,quote})=>[hotel.id,quote?.lodgingMinor])]);
  const [mapView,setMapView]=useState<{key:string;ids:string[]}|null>(null),[hovered,setHovered]=useState<string|null>(null),[mapReset,setMapReset]=useState(0);
  const shown=isDesktop&&mapView?.key===mapKey?items.filter(i=>mapView.ids.includes(i.hotel.id)):items;
  const current=shown.find(i=>i.hotel.id===hovered);
  const resetMap=()=>{setMapView(null);setHovered(null);setMapReset(v=>v+1);};
  const openDates=(id:string)=>{if(isDesktop&&!detail)onList(lib.assignment[id]);open('dates');};
  const previewPrice=current?.quote&&ratePrice(current.quote);
- const preview=current&&<div className="desktop-map-preview"><button className="desktop-map-preview-open" onClick={()=>current.quote?onOpen(current.hotel.id):openDates(current.hotel.id)} aria-label={novemberEditorialText("Т-0852",`Открыть отель ${current.hotel.name}`,`Открыть ${current.hotel.name}`)}><img src={hotelVisual(current.hotel.id).photos[0]} alt=""/><span><strong>{current.hotel.name}</strong><HotelStarsBadge stars={hotelVisual(current.hotel.id).stars}/><span className="desktop-map-preview-rating"><RatingBadge value={hotelVisual(current.hotel.id).rating}/><small>{hotelVisual(current.hotel.id).reviews} отзывов</small></span>{current.quote?<span className="desktop-map-preview-price"><b>{formatMoney(current.quote.cashDueMinor)}</b>{!current.quote.applied.pointsMinor&&previewPrice&&previewPrice.discountMinor>0&&<><s>{formatMoney(previewPrice.baseMinor)}</s><span className={'desktop-map-preview-discount'+(previewPrice.friendly?' friendly-discount':'')}>−{previewPrice.percent}%</span></>}</span>:<span className="favorite-unavailable">Нет номеров</span>}</span></button></div>;
- const mapPanel=isDesktop&&<aside className="desktop-favorites-map" aria-label="Избранные отели на карте">{items.length?<HotelMap key={`${mapKey}:${mapReset}`} items={items.map(({hotel,quote})=>({id:hotel.id,price:quote?.cashDueMinor,label:quote?undefined:'Нет номеров',discountPercent:mapDiscountPercent(quote)}))} selected={current?.hotel.id} onSelect={setHovered} onHover={setHovered} onPreviewDismiss={()=>setHovered(null)} onVisibleChange={ids=>setMapView({key:mapKey,ids})} preview={preview} interactive/>:<div className="desktop-map-empty"><Icon outline name="map" size={32}/><p>Сохранённые отели появятся на карте</p></div>}</aside>;
+ const preview=current&&<div className="desktop-map-preview"><button className="desktop-map-preview-open" onClick={()=>current.quote?onOpen(current.hotel.id):openDates(current.hotel.id)} aria-label={novemberEditorialText("Т-0852",`Открыть отель ${current.hotel.name}`,`Открыть ${current.hotel.name}`)}><img src={hotelVisual(current.hotel.id).photos[0]} alt=""/><span><strong>{current.hotel.name}</strong><HotelStarsBadge stars={hotelVisual(current.hotel.id).stars}/><span className="desktop-map-preview-rating"><RatingBadge value={hotelVisual(current.hotel.id).rating}/><small>{hotelVisual(current.hotel.id).reviews} отзывов</small></span>{current.quote?<span className="desktop-map-preview-price"><b>{formatMoney(current.quote.lodgingMinor)}</b>{previewPrice&&previewPrice.discountMinor>0&&<><s>{formatMoney(previewPrice.baseMinor)}</s><span className={'desktop-map-preview-discount'+(previewPrice.friendly?' friendly-discount':'')}>−{previewPrice.percent}%</span></>}</span>:<span className="favorite-unavailable">Нет номеров</span>}</span></button></div>;
+ const mapPanel=isDesktop&&<aside className="desktop-favorites-map" aria-label="Избранные отели на карте">{items.length?<HotelMap key={`${mapKey}:${mapReset}`} items={items.map(({hotel,quote})=>({id:hotel.id,price:quote?.lodgingMinor,label:quote?undefined:'Нет номеров',discountPercent:mapDiscountPercent(quote)}))} selected={current?.hotel.id} onSelect={setHovered} onHover={setHovered} onPreviewDismiss={()=>setHovered(null)} onVisibleChange={ids=>setMapView({key:mapKey,ids})} preview={preview} interactive/>:<div className="desktop-map-empty"><Icon outline name="map" size={32}/><p>Сохранённые отели появятся на карте</p></div>}</aside>;
 
  const lists=[...lib.lists.filter(l=>l.id!==INBOX),...lib.lists.filter(l=>l.id===INBOX)];
  function listCard(id:string,featured=false){
@@ -130,7 +130,7 @@ export function FavoritesScreen({commerce,setCommerce,owner,favoriteOffersEnable
     </div>:<div className="favorite-hotel-details">
      <button className="favorite-hotel-title k-surface-action" onClick={openHotel}>
       <strong>{hotel.name}</strong>
-      {quote?.rateKind==='friendly_rate'?<HotelCardPrice quote={quote}/>:<span className={quote?'favorite-price':'favorite-unavailable'}>{quote?formatMoney(quote.cashDueMinor):'Нет номеров'}</span>}
+      {quote?.rateKind==='friendly_rate'?<HotelCardPrice quote={quote}/>:<span className={quote?'favorite-price':'favorite-unavailable'}>{quote?formatMoney(quote.lodgingMinor):'Нет номеров'}</span>}
       {location}
      </button>
      {rating}

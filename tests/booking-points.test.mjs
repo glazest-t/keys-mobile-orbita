@@ -53,7 +53,7 @@ test('Full redemption and empty wallets both keep discovery, room and payment pr
 });
 
 test('A lower bound above the cheapest stay does not silently substitute a more expensive room',()=>{
- const s=setup(),min=offer(s).q.cashDueMinor+1;
+ const s=setup(),min=offer(s).q.lodgingMinor+1;
  assert.equal(offer({...s,priceMode:'stay',priceRangeMinor:{min,max:null}}),undefined);
 });
 
@@ -79,4 +79,24 @@ test('Family and Friendly Rate searches keep the same qualifying offer on the ho
   if(previous===undefined)delete globalThis.location;
   else globalThis.location=previous;
  }
+});
+
+test('Full redemption keeps positive stay prices for search, sorting, filters and room selection',()=>{
+ const s=setup();
+ s.payment.balances['keys:'+owner]=1000000;
+ s.search.checkOut='2026-12-20';
+ s.searchSort='price';
+ const offers=discoveryOffers(s,owner);
+ assert.ok(offers.length>1);
+ const prices=offers.map(({q})=>q.lodgingMinor);
+ assert.ok(offers.every(({q})=>q.cashDueMinor===0&&q.lodgingMinor>=100));
+ assert.deepEqual(prices,[...prices].sort((a,b)=>a-b));
+ const price=prices[0];
+ const exact=discoveryOffers({...s,priceMode:'stay',priceRangeMinor:{min:price,max:price}},owner);
+ assert.ok(exact.length);
+ assert.ok(exact.every(({q})=>q.lodgingMinor===price));
+ const {h,q}=exact[0];
+ const opened=startDraft(s,h.id,'full',owner,undefined,{rateId:q.rateId,fromSearch:true});
+ assert.equal(lowestHotelOffer(opened,owner).quote.lodgingMinor,price);
+ assert.equal(quoteDraft(opened,owner).cashDueMinor,0);
 });

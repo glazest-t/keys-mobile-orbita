@@ -62,7 +62,6 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
  const shareHotel=async()=>{if(november&&navigator.share){try{await navigator.share({title:hotel.name,text:[v.location,v.address].join(', '),url:shareUrl.href});return;}catch(e){if((e as Error).name==='AbortError')return;}}setSheet('share');};
  const bestOffer=useMemo(()=>lowestHotelOffer(commerce,owner),[commerce,owner]);
  const price=bestOffer&&ratePrice(bestOffer.quote);
- const bestUsesPoints=!!bestOffer?.quote.applied.pointsMinor;
  const mode=usePrototypeText();
  const featuredStyleHeading=usePrototypeCopy('Мой стиль','Под ваши планы');
  const priceTitle=usePrototypeCopy('Общая скидка','Цена для вас');
@@ -124,8 +123,8 @@ export function HotelOverview({commerce,setCommerce,owner,onBack,onDetail,onPref
    <span>
     <span className="personal-price"><Icon name="best-price" size={16} inheritColor/>Цена для вас</span>
     <span className="hotel-price-value">
-     <strong>{formatMoney(bestOffer.quote.cashDueMinor)}</strong>
-     {!bestUsesPoints&&price.discountMinor>0&&<><b className={price.friendly?'friendly-discount':undefined}>−{price.percent}%</b><s>{formatMoney(price.baseMinor)}</s></>}
+     <strong>{formatMoney(bestOffer.quote.lodgingMinor)}</strong>
+     {price.discountMinor>0&&<><b className={price.friendly?'friendly-discount':undefined}>−{price.percent}%</b><s>{formatMoney(price.baseMinor)}</s></>}
     </span>
    </span>
    <Icon name="chevron-right" size={18}/>

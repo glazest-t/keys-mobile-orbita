@@ -4,8 +4,8 @@ import {initialCommerce,ensureAccount,decodeCommerce,quoteDraft} from '../app/sr
 import {favoriteLibrary,favoriteItems,favoriteNavigation,setFavorite,saveFavoriteList,deleteFavoriteList,saveFavoriteNote,saveFavoriteSearch,startFavoriteBooking,favoriteOffers,favoritePriceDrops} from '../app/src/booking/favorites.ts';
 const owner='+79001234567';
 const fixture=()=>{const s=ensureAccount(initialCommerce(),owner);s.search={city:'Сочи',checkIn:'2026-11-13',checkOut:'2026-11-15',adults:2,childrenAges:[]};return s;};
-function savedHotel(){
- const s=setFavorite(fixture(),owner,'orbit-sea','inbox');
+function savedHotel(state=fixture()){
+ const s=setFavorite(state,owner,'orbit-sea','inbox');
  const {key}=favoriteLibrary(s,owner).savedPrices['orbit-sea'];
  const booking=startFavoriteBooking(s,owner,'inbox','orbit-sea','preview');
  const before=quoteDraft(booking,owner);
@@ -23,15 +23,25 @@ test('На главной видна только экономия для вла
  const [drop]=favoritePriceDrops(current,owner);
  assert.equal(drop.h.id,'orbit-sea');
  assert.deepEqual(drop.search,draft.search);
- assert.equal(drop.previousPriceMinor,before.cashDueMinor);
+ assert.equal(drop.previousPriceMinor,before.lodgingMinor);
  assert.equal(drop.q.cashDueMinor,favoriteOffers(current,owner,'inbox')[0].quote.cashDueMinor);
- assert.equal(drop.savingMinor,before.cashDueMinor-drop.q.cashDueMinor);
+ assert.equal(drop.savingMinor,before.lodgingMinor-drop.q.lodgingMinor);
  assert.ok(drop.savingMinor>0);
  const soldOutNight={roomId:draft.roomId,date:draft.search.checkIn};
  assert.deepEqual(favoritePriceDrops({...current,demoTripSession:{owner,original:s,soldOutNight}},owner),[]);
  const pointsOnly=structuredClone(s);
  pointsOnly.favoriteLibraries[owner].savedPrices['orbit-sea'].cashDueMinor+=100000;
  assert.deepEqual(favoritePriceDrops(pointsOnly,owner),[]);
+});
+test('Снижение цены в избранном видно и при полной оплате баллами',()=>{
+ const state=fixture();
+ state.payment.balances['keys:'+owner]=1000000;
+ const {before,change}=savedHotel(state);
+ const [drop]=favoritePriceDrops(change(-200000),owner);
+ assert.equal(before.cashDueMinor,0);
+ assert.equal(drop.q.cashDueMinor,0);
+ assert.equal(drop.previousPriceMinor,before.lodgingMinor);
+ assert.ok(drop.q.lodgingMinor>0&&drop.q.lodgingMinor<drop.previousPriceMinor);
 });
 test('Перенос между подборками сохраняет историю, смена дат и повторное добавление начинают новое сравнение',()=>{
  const {change}=savedHotel();

@@ -9,7 +9,7 @@ export function ratePrice(q:{rateId:string;nights:number;baseLodgingMinor:number
  return {friendly,baseMinor,discountMinor,percent:baseMinor?Math.round(discountMinor/baseMinor*100):0};
 }
 
-// A percentage calculated on lodging alone would misrepresent a pin showing the cash due after points.
+// Map pins show the same discounted lodging price as hotel cards, before points.
 export function mapDiscountPercent(quote:BookingQuote|null|undefined){
- return quote&&!quote.applied.pointsMinor?ratePrice(quote).percent:0;
+ return quote?ratePrice(quote).percent:0;
 }

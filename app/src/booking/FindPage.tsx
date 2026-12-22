@@ -80,7 +80,7 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
   const offers=discoveryOffers(preview,owner);
   const reels=research?availableTravelReels(offers):[];
   const top=research?[]:offers.filter(({h})=>hotelVisual(h.id).rating>topHotelRating)
-   .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.cashDueMinor-b.q.cashDueMinor)
+   .sort((a,b)=>hotelVisual(b.h.id).rating-hotelVisual(a.h.id).rating||a.q.lodgingMinor-b.q.lodgingMinor)
    .slice(0,8);
   const drops=research?favoritePriceDrops(commerce,owner):[];
   const excluded=new Set([...reels.map(({hotelId})=>hotelId),...drops.map(({h})=>h.id)]);
@@ -104,7 +104,7 @@ function FindRecommendations({commerce,owner,setCommerce,onSearch,onOpen,onColle
   renderReason={({search})=><span className="favorite-drop-dates">{compactDates(search)} · {guestCountLabel(search)}</span>}
   renderPrice={({previousPriceMinor,q,savingMinor})=><span className="favorite-drop-price">
    <span className="favorite-drop-before">{selectPrototypeText(copy,'При добавлении','Прежняя цена')} <s>{formatMoney(previousPriceMinor)}</s></span>
-   <strong>{formatMoney(q.cashDueMinor)}</strong>
+   <strong>{formatMoney(q.lodgingMinor)}</strong>
    <span className="favorite-drop-saving" aria-label={'Дешевле на '+formatMoney(savingMinor)}>
     <Icon name="arrow-down" size={16} inheritColor/>{formatMoney(savingMinor)}
    </span>

@@ -102,7 +102,7 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
  }
  hotels.sort((a,b)=>{
   const av=hotelVisual(a.h.id),bv=hotelVisual(b.h.id);
-  if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.cashDueMinor,b.q.cashDueMinor,sort==='price-desc');
+  if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.lodgingMinor,b.q.lodgingMinor,sort==='price-desc');
   if(sort==='stars-asc'||sort==='stars-desc')return compareNumber(av.stars<0?NaN:av.stars,bv.stars<0?NaN:bv.stars,sort==='stars-desc');
   if(sort==='reviews-desc')return compareNumber(av.rating,bv.rating,true)||compareNumber(av.reviews,bv.reviews,true);
   if(sortByDiscount)return promotionBasisPoints(b.h.id)-promotionBasisPoints(a.h.id);
