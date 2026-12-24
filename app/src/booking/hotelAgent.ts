@@ -1,3 +1,6 @@
+import {severnayaImage,severnayaRestaurant} from './severnaya.ts';
+import {houseImage,prechistenkaRestaurant} from './prechistenka.ts';
+import {mirasImage} from './miras.ts';
 import {photosForHotel} from './hotelFacilityPhotos.ts';
 import {MANTERA_COVER} from './presentation.ts';
 import type {ChatAction,TripMessage} from './trip.ts';
@@ -16,6 +19,41 @@ export type ChatBlock={title?:string;text:string;photos?:ChatPhoto[];action?:Cha
 export type AgentAnswer=ChatBlock & {blocks?:ChatBlock[];handoff?:'waiting'|'joined'|'resumed'};
 
 const images=(sources:string[],label:string)=>sources.map(src=>({src,label}));
+
+export function severnayaAnswer(question:string,breakfast?:ChatBlock):AgentAnswer|undefined{
+ const dining=[{src:severnayaImage('breakfast'),label:'Бриошь с лососем'},{src:severnayaImage('restaurant'),label:severnayaRestaurant}];
+ if(breakfast)return {...breakfast,photos:dining};
+ if(/лобби|вестибюл/.test(question))return {text:'Стойка регистрации у парадной лестницы работает круглосуточно. Здесь можно оставить багаж и взять зонт для прогулки.',photos:[{src:severnayaImage('lobby'),label:'Парадная лестница'}]};
+ const spa:ChatBlock={title:'Бассейн и хаммам',text:'Бассейн длиной 16 м открыт с 07:00 до 22:00, хаммам — с 09:00 до 22:00. Вход на цокольном этаже. Для гостей отеля посещение бесплатное.',photos:[{src:severnayaImage('pool'),label:'Крытый бассейн'},{src:severnayaImage('hammam'),label:'Хаммам'}]};
+ if(/провести утро|заняться утром|планы на утро/.test(question))return {text:'Можно начать утро в бассейне, а потом позавтракать у окна с видом на Мойку.',blocks:[spa,{title:'Завтрак в ресторане «Камертон»',text:'С 07:00 до 11:00 на первом этаже. Бриошь с яйцом пашот и лососем приготовят по заказу.',photos:dining,action:'breakfast'}]};
+ if(/бассейн|хам+ам|\bspa\b|спа(?:$|[ ,.?-])/.test(question))return spa;
+ if(/концерт|роял|музык|вечер у|вечера у/.test(question))return {text:'По пятницам и субботам в 19:00 на втором этаже проходят вечера у рояля. Концерт длится 45 минут. Вход для гостей бесплатный, места можно заранее попросить у консьержа.',photos:[{src:severnayaImage('piano'),label:'Музыкальная гостиная'}]};
+ if(/катер|по реке|по воде/.test(question))return {text:'С мая по сентябрь можно заказать часовую прогулку на катере по Мойке для компании до четырёх человек. О стоимости и погоде на день выхода подскажет консьерж.',photos:[{src:severnayaImage('boat'),label:'Прогулка по Мойке'}]};
+ if(/террас|чаепити|чай(?:$|[ ,.?-])/.test(question))return {text:'С 15:00 до 17:00 в музыкальной гостиной подают чай с тарталетками за отдельную плату. С мая по сентябрь в хорошую погоду открыта терраса в саду.',photos:[{src:severnayaImage('tea'),label:'Чаепитие'},{src:severnayaImage('courtyard'),label:'Терраса в саду'}]};
+ if(/ужин|ресторан/.test(question))return {text:'Ресторан «Камертон» на первом этаже открыт до 23:00. Есть детское меню. В полупансион входят завтрак и ужин.',photos:[{src:severnayaImage('dinner'),label:'Форель с молодым картофелем'}]};
+ if(/парков|паркинг/.test(question))return {text:'Во дворе есть бесплатная парковка для гостей. Мест немного, поэтому до поездки сообщите номер машины и даты проживания, чтобы мы проверили наличие.'};
+}
+
+export function houseAnswer(question:string,breakfast?:ChatBlock):AgentAnswer|undefined{
+ const dining=[{src:houseImage('breakfast'),label:'Сырники и блины'},{src:houseImage('restaurant'),label:prechistenkaRestaurant}];
+ if(breakfast)return {...breakfast,photos:dining};
+ if(/лобби|вестибюл/.test(question))return {text:'В лобби у парадной лестницы находится стойка регистрации. Здесь можно оставить багаж до заселения и после выезда.',photos:[{src:houseImage('lobby'),label:'Лобби отеля'}]};
+ const spa:ChatBlock={title:'Бассейн и сауна',text:'Бассейн длиной 18 м открыт с 07:00 до 22:00, финская сауна — с 09:00 до 22:00. Для гостей вход бесплатный.',photos:[{src:houseImage('pool'),label:'Бассейн'},{src:houseImage('sauna'),label:'Финская сауна'}]};
+ if(/провести утро|заняться утром|планы на утро/.test(question))return {text:'Можно поплавать до завтрака, а затем пройтись по переулкам Пречистенки.',blocks:[spa,{title:'Завтрак в ресторане «Ирис»',text:'С 07:00 до 11:00 на первом этаже. К блинам подают сметану и красную икру.',photos:dining,action:'breakfast'}]};
+ if(/бассейн|саун|\bspa\b|спа(?:$|[ ,.?-])/.test(question))return spa;
+ if(/террас|крыш/.test(question))return {text:'На четвёртом этаже с мая по сентябрь работает терраса. В хорошую погоду ждём вас с 16:00 до 22:00.',photos:[{src:houseImage('terrace'),label:'Терраса на крыше'}]};
+ if(/парков|паркинг/.test(question))return {text:'Для гостей парковка бесплатная, въезд через ворота со стороны переулка. Напишите номер машины заранее, чтобы мы проверили наличие мест.'};
+}
+
+export function mirasAnswer(question:string,breakfast?:ChatBlock):AgentAnswer|undefined{
+ const dining=[{src:mirasImage('breakfast'),label:'Завтрак'},{src:mirasImage('restaurant'),label:'Ресторан «Яр»'}];
+ if(breakfast)return {...breakfast,photos:dining};
+ if(/лобби|вестибюл/.test(question))return {text:'Здесь находится стойка регистрации. Вещи можно оставить в камере хранения даже после выезда.',photos:[{src:mirasImage('lobby'),label:'Лобби отеля «Сияние Казанки»'}]};
+ const spa:ChatBlock={title:'Бассейн и хаммам',text:'Бассейн открыт с 07:00 до 22:00, хаммам — с 09:00 до 22:00. Для гостей вход бесплатный. Полотенца выдаём у бассейна.',photos:[{src:mirasImage('pool'),label:'Крытый бассейн'},{src:mirasImage('hammam'),label:'Хаммам'}]};
+ if(/провести утро|заняться утром|планы на утро/.test(question))return {text:'До завтрака можно поплавать, а после него прогуляться вдоль Казанки.',blocks:[spa,{title:'Завтрак в ресторане «Яр»',text:'С 07:00 до 11:00 на первом этаже. Попробуйте горячие эчпочмаки из нашей пекарни.',photos:dining,action:'breakfast'}]};
+ if(/бассейн|хаммам|\bspa\b|спа(?:$|[ ,.?-])/.test(question))return spa;
+ if(/парков|паркинг/.test(question))return {text:'Для гостей парковка бесплатная. Въезд с улицы Сибгата Хакима. С подземного этажа можно подняться на лифте прямо в лобби.'};
+}
 
 /** These examples describe the facilities of the Mantera demo booking only. */
 export function manteraAnswer(question:string,breakfast?:ChatBlock):AgentAnswer|undefined{

@@ -8,7 +8,7 @@ import './fullscreen-photo-gallery.css';
 
 export function FullscreenPhotoGallery({title,photos,selected,onSelect,subject}:{
  title:string;
- photos:{src:string;label:string}[];
+ photos:{src:string;label:string;illustrative?:boolean}[];
  selected:number|null;
  onSelect:(index:number|null)=>void;
  subject:'отеля'|'номера'|'удобства';
@@ -75,7 +75,7 @@ export function FullscreenPhotoGallery({title,photos,selected,onSelect,subject}:
   }}>
    <header className="fullscreen-photo-header">
     <IconButton name="back" inheritColor label="Закрыть галерею" onClick={()=>onSelect(null)}/>
-    {selected!==null&&<span aria-live="polite" aria-atomic="true">{selected+1} из {photos.length}</span>}
+    {selected!==null&&<span aria-live="polite" aria-atomic="true">{selected+1} из {photos.length}{photo?.illustrative&&' · Иллюстрация'}</span>}
    </header>
    {photo&&selected!==null&&<div className="fullscreen-photo-stage" ref={stage} {...bindSwipe()}>
     <motion.div className="fullscreen-photo-track" style={{x:offset}}>

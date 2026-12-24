@@ -1,3 +1,4 @@
+import {cityHotelProfile} from './cityHotelProfiles.ts';
 import {amenityIcon} from './amenityIcons.ts';
 import {breakfastVenue} from './breakfastVenue.ts';
 import {hotelVisual} from './presentation.ts';
@@ -30,7 +31,7 @@ const istochnikPhotos:Record<string,string[]> = {
  parking:['/assets/istochnik-amenities/parking-1.jpg'],
 };
 
-export const photosForHotel=(hotelId:string)=>hotelId==='orbit-sea'?istochnikPhotos:facilityPhotos;
+export const photosForHotel=(hotelId:string)=>cityHotelProfile(hotelId)?.facilityPhotos??(hotelId==='orbit-sea'?istochnikPhotos:facilityPhotos);
 
 type FacilityDetails={tags:string[];description?:string};
 export function facilityDetails(label:string,hotelId:string):FacilityDetails{
@@ -49,7 +50,8 @@ export function tripFacilityCards(hotelId:string,roomId:string):FacilityCard[]{
  const visual=hotelVisual(hotelId);
  const amenities=hotelAmenities(hotelId,visual.amenities);
  const mantera=hotelId==='orbit-sea';
- const photos:Record<string,string[]>={
+ const profile=cityHotelProfile(hotelId);
+ const photos:Record<string,string[]>=profile?.facilityPhotos??{
   ...photosForHotel(hotelId),
   parking:istochnikPhotos.parking,fitness:istochnikPhotos.fitness,
   sauna:['/assets/istochnik-amenities/sauna-1.jpg'],
@@ -65,13 +67,15 @@ export function tripFacilityCards(hotelId:string,roomId:string):FacilityCard[]{
   breakfast:`${breakfast.hours} · ${breakfast.floor}`,
   fitness:'Тренажёрный зал',
   terrace:'Отдых на свежем воздухе',
+  ...profile?.captions,
  };
  const cards:FacilityCard[]=[];
  for(const label of amenities){
   const icon=amenityIcon(label);
   const gallery=photos[icon];
   if(!gallery?.length||!captions[icon])continue;
-  const title=mantera&&icon==='pool'?'Крытый бассейн':mantera&&icon==='restaurant'?breakfast.restaurant:label;
+  const named=mantera||!!profile;
+  const title=named&&icon==='pool'?'Крытый бассейн':named&&icon==='restaurant'?breakfast.restaurant:label;
   cards.push({label:title,photos:gallery,description:captions[icon]});
  }
  if(cards.length>=3)return cards.slice(0,6);

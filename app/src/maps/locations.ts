@@ -1,3 +1,4 @@
+import {cityHotelProfile} from '../booking/cityHotelProfiles.ts';
 import locations from '../../../spec/map-locations.json' with {type:'json'};
 import resortLocations from '../../../spec/resort-locations.json' with {type:'json'};
 import catalogue from '../../../spec/demo-data.json' with {type:'json'};
@@ -56,7 +57,8 @@ export function hotelDetailLocation(id:string):Location|{coordinates:number[];ad
  let center=cityCenter(hotel.city);
  if(hotel.city==='Сочи'&&distance>=18)center=distance>=35?[40.265,43.679]:[39.935,43.441];
  const coordinates=hotel.demoMapCoordinates??[center[0]+(seed%31-15)*.0009,center[1]+(Math.floor(seed/31)%29-14)*.0006];
- const address=`${hotel.city}, ${demoStreets[seed%demoStreets.length]}, ${seed%38+1}`;
+ const profile=cityHotelProfile(id);
+ const address=profile?hotel.city+', '+profile.visual.address:`${hotel.city}, ${demoStreets[seed%demoStreets.length]}, ${seed%38+1}`;
  return {coordinates,address,demo:true};
 }
 export function locationBounds(points:number[][]){

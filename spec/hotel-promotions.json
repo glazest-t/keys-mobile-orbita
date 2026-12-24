@@ -2,6 +2,7 @@
   "kind": "fictional-demo",
   "description": "Демонстрационные горячие скидки по запросу пользователя; не реальные акции отелей или Ozon. Применяются к проживанию без участия в программе лояльности.",
   "basisPoints": {
+    "moscow-prechistenka": 1000,
     "moscow-izmaylovo-tvoy-otel": 1000,
     "moscow-otel-shelterz-vdnh": 2000,
     "moscow-ibis-moskva-kievskaya": 3000,

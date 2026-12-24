@@ -1,3 +1,4 @@
+import {cataloguePhoto} from './cataloguePhotos.ts';
 import base from '../../../spec/demo-data.json' with {type:'json'};
 import type {Program} from './sanatorium.ts';
 
@@ -98,7 +99,7 @@ export const extraResorts=[
   included:['Тренажёрный зал','Бассейн','Развлекательная программа','Бювет с минеральной водой'],programs:sun,minAge:0,
   rooms:[room(sunId,'sun-standard','Стандарт',22,['sun-standard','sun-standard2'],[twin]),room(sunId,'sun-junior','Джуниор Сюит',26,['sun-junior','sun-junior2'],[double],true),familyRoom(sunId,'sun','sun-junior',true)]},
 ].map(r=>({...r,hotel:{id:r.id,name:r.name,city:r.city,pricing:'perGuest' as const,hotelDiscountBasisPoints:0,checkInTime:'14:00',checkOutTime:'12:00',hotelPointsProgram:false},
- visual:{styles:['Спа','С детьми'],location:r.city,address:r.address,distance:r.highlight,stars:r.stars,rating:r.rating,reviews:r.reviews,amenities,photos:[r.cover,...r.gallery,...r.rooms.map(room=>room.id)].map(photo),description:r.description},
+ visual:{styles:['Спа','С детьми'],location:r.city,address:r.address,distance:r.highlight,stars:r.stars,rating:r.rating,reviews:r.reviews,amenities,photos:[r.cover,...r.gallery,...r.rooms.map(room=>room.id)].map(photo).concat(cataloguePhoto(r.id)),description:r.description},
  facets:{type:'Санаторий',district:r.city,network:r.id===essId?'Источник':r.name,bonuses:[],amenities,booking:['Можно с детьми'],parking:[],payment:['Онлайн','Оплата картой']}}));
 export const extraResort=(id?:string)=>extraResorts.find(r=>r.id===id);
 export const resortDetails=(id?:string)=>id===kazanId?kazanResort:extraResort(id);

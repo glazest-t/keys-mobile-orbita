@@ -12,7 +12,8 @@ import {hotelVisual} from './presentation.ts';
 import {hotelFacets} from './searchFacets.ts';
 import {tripIdeaHotel} from './tripIdeaCatalog.ts';
 import {tripIdeaCollection} from './tripIdeas.ts';
-import {filterGroups,normalizeFilters,groupValues,priceRange,matchesSearchPrice,priceError,sortKey,compareNumber,updateSearchOptions,bonusFilterGroup,normalizeSpecialOfferCollection,selectedSpecialOffers} from './filterSchema.ts';
+import {featuredCityHotels} from './cityHotelProfiles.ts';
+import {filterGroups,normalizeQuery,normalizeFilters,groupValues,priceRange,matchesSearchPrice,priceError,sortKey,compareNumber,updateSearchOptions,bonusFilterGroup,normalizeSpecialOfferCollection,selectedSpecialOffers} from './filterSchema.ts';
 
 export function publicNightlyPricesByCity(){
  const cities=new Map(catalog.hotels.filter(hotel=>!hotel.styleExample&&!tripIdeaHotel(hotel.id)).map(hotel=>[hotel.id,hotel.city]));
@@ -99,12 +100,14 @@ export function discoveryOffers(commerce:Commerce,owner:string|null,{rankByStyle
   }
   return [];
  });
- if(sort==='recommended'&&themes.length&&!commerce.collection&&(!filterCount(commerce)||hotels.some(({q})=>travelPlanRate(q.rateId)))){
-  const styleMatches=new Map(hotels.map(({h})=>[h.id,travelStyleMatch(h.id,themes).percent]));
-  return hotels.sort((a,b)=>Number(!!travelPlanRate(b.q.rateId))-Number(!!travelPlanRate(a.q.rateId))||compareNumber(styleMatches.get(a.h.id),styleMatches.get(b.h.id),true));
- }
+ const recommendCity=sort==='recommended'&&!commerce.collection;
+ const featuredId=recommendCity?featuredCityHotels.get(normalizeQuery(commerce.search.city)):undefined;
+ const styleMatches=recommendCity&&themes.length&&(!filterCount(commerce)||hotels.some(({q})=>travelPlanRate(q.rateId)))
+  ?new Map(hotels.map(({h})=>[h.id,travelStyleMatch(h.id,themes).percent])):null;
  const preferPrograms=sort==='recommended'&&resortMode(filters);
  hotels.sort((a,b)=>{
+  if(featuredId&&(a.h.id===featuredId||b.h.id===featuredId))return Number(b.h.id===featuredId)-Number(a.h.id===featuredId);
+  if(styleMatches)return Number(!!travelPlanRate(b.q.rateId))-Number(!!travelPlanRate(a.q.rateId))||compareNumber(styleMatches.get(a.h.id),styleMatches.get(b.h.id),true);
   if(preferPrograms&&a.h.pricing!==b.h.pricing)return Number(b.h.pricing==='perGuest')-Number(a.h.pricing==='perGuest');
   const av=hotelVisual(a.h.id),bv=hotelVisual(b.h.id);
   if(sort==='price'||sort==='price-desc'||sort==='recommended'&&tripIdea)return compareNumber(a.q.lodgingMinor,b.q.lodgingMinor,sort==='price-desc');

@@ -1,3 +1,6 @@
+import {severnayaId,severnayaImage,severnayaBreakfastMinor} from './severnaya.ts';
+import {prechistenkaId,houseImage,prechistenkaBreakfastMinor} from './prechistenka.ts';
+import {mirasId,mirasImage,mirasBreakfastMinor} from './miras.ts';
 import {kazanId} from './resortCatalog.ts';
 import {sourceId,isResort} from './sanatorium.ts';
 import data from '../../../spec/demo-data.json' with {type:'json'};
@@ -30,6 +33,26 @@ const offers={
 } satisfies Record<string,Details&{unitPriceMinor:number}>;
 export type BookingAddOnKind=keyof typeof offers;
 
+const mirasOffers:Partial<Record<BookingAddOnKind,Details&{unitPriceMinor:number}>>={
+ breakfast:{...offers.breakfast,unitPriceMinor:mirasBreakfastMinor,image:mirasImage('breakfast').slice(1),title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Яр» на первом этаже. Завтрак добавится для всех гостей на каждый день проживания.'},
+ dinner:{...offers.dinner,image:mirasImage('restaurant').slice(1),description:'Ужин на двоих в ресторане «Яр». В сет входят токмач, утка и губадия. Время ужина можно выбрать после бронирования.'},
+ spa:{...offers.spa,image:mirasImage('hammam').slice(1)},
+};
+const houseOffers:typeof mirasOffers={
+ breakfast:{...offers.breakfast,unitPriceMinor:prechistenkaBreakfastMinor,image:houseImage('breakfast').slice(1),title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Ирис» на первом этаже. Завтрак добавится на все дни для каждого гостя.'},
+ dinner:{...offers.dinner,unitPriceMinor:760000,image:houseImage('dinner').slice(1),description:'Ужин на двоих в ресторане «Ирис». В меню салат, судак со спаржей или бефстроганов с белыми грибами и медовик. Время ужина можно согласовать с рестораном.'},
+ spa:{...offers.spa,image:houseImage('spa').slice(1),unitPriceMinor:520000},
+ guide:{...offers.guide,image:houseImage('lane').slice(1),title:'Прогулка по Хамовникам',description:'Гид встретит вас в лобби и проведёт по переулкам Пречистенки и Остоженки. О времени прогулки договоритесь после бронирования.'},
+ fitness:{...offers.fitness,image:houseImage('fitness').slice(1)},
+};
+const severnayaOffers:typeof mirasOffers={
+ breakfast:{...offers.breakfast,unitPriceMinor:severnayaBreakfastMinor,image:severnayaImage('breakfast').slice(1),title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Камертон» на первом этаже. Завтрак добавится на все дни для каждого гостя.'},
+ dinner:{...offers.dinner,unitPriceMinor:680000,image:severnayaImage('dinner').slice(1),description:'Ужин на двоих в ресторане «Камертон». В сет входят салат, форель с молодым картофелем и тарталетки с чёрной смородиной. Время ужина можно согласовать с рестораном.'},
+ spa:{...offers.spa,image:severnayaImage('spa').slice(1),unitPriceMinor:490000},
+ guide:{...offers.guide,image:severnayaImage('quay').slice(1),title:'Пешая прогулка по набережным',description:'За полтора часа гид покажет мосты и особняки на Мойке. Встреча в лобби, время можно согласовать после бронирования.'},
+ fitness:{...offers.fitness,image:severnayaImage('fitness').slice(1)},
+};
+const cityOffers=new Map([[mirasId,mirasOffers],[prechistenkaId,houseOffers],[severnayaId,severnayaOffers]]);
 const presets:Record<string,readonly BookingAddOnKind[]>={
  'Гостиница':['transfer','guide'],
  'Апарт-отель':['cleaning','groceries','transfer'],
@@ -74,7 +97,7 @@ const generated=bookingCatalog.hotels.flatMap(({id:hotelId}):BookingService[]=>{
  const extras:BookingAddOnKind[]=['cosmetics',...(hotelId==='orbit-sea'?['spa'] as const:[]),'bouquet'];
  return [...kinds,...extras].map(kind=>{
   const id=`add-on-${hotelId}-${kind}`;
-  const {unitPriceMinor,...details}=offers[kind];
+  const {unitPriceMinor,...details}=cityOffers.get(hotelId)?.[kind]??offers[kind];
   detailsById.set(id,{...details,kind,amendmentOnly:extras.includes(kind)});
   return {id,hotelId,title:details.title,unitPriceMinor};
  });

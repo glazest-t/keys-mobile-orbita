@@ -40,6 +40,13 @@ cpSync(path.join(app,'dist/client'),path.join(out,'prototype'),{recursive:true,f
 cpSync(path.join(root,'desktop/dist/client'),path.join(out,'desktop'),{recursive:true,filter:p=>!excluded(p)});
 // Legacy source references sometimes point to public files through the code directory.
 cpSync(path.join(app,'public'),path.join(out,'app/public'),{recursive:true,filter:p=>!excluded(p)});
+// The hotel libraries are identical on both surfaces. Keep one copy under
+// prototype/ so the Pages artifact stays within the site size limit.
+const hotelLibraries=['assets/hotels/','hotels/'];
+for(const copy of ['desktop','app/public'])for(const library of hotelLibraries){
+ if(!existsSync(path.join(out,'prototype',library)))throw Error('Missing hotel library: '+library);
+ rmSync(path.join(out,copy,library),{recursive:true,force:true});
+}
 // Vite handles imported assets. These explicit public URLs also occur in JSON,
 // inline SVG/CSS and raw HTML strings, including protected device chrome.
 let relocated=0;
@@ -47,6 +54,9 @@ for(const [surface,surfaceBase] of [['prototype',appBase],['desktop',desktopBase
  if(!/\.(js|css|html|json)$/.test(file))continue;
  let text=readFileSync(file,'utf8');
  text=text.replace(/(["'`(])\/(brand|assets|hotels|design-previews)\//g,(_,prefix,dir)=>{relocated++;return prefix+surfaceBase+dir+'/';});
+ if(surface==='desktop')for(const library of hotelLibraries){
+  text=text.replaceAll(desktopBase+library,appBase+library);
+ }
  writeFileSync(file,text);
 }
 // Root-relative links in archival pages belong under this repository's site.

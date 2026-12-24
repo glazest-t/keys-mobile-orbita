@@ -1,3 +1,4 @@
+import {cityHotelProfile} from '../booking/cityHotelProfiles.ts';
 import {bookingDay} from '../booking/bookingDay.ts';
 import {agentExamples} from '../booking/hotelAgent';
 import {sendTripMessage} from '../booking/trip';
@@ -106,6 +107,11 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  }
  if(scene.id.startsWith('sanatorium')){
   state.users[owner].travelers.push({...blankTraveler('spa-companion'),name:'Мария',surname:'Орлова',citizenship:'Россия',phoneOptional:true});
+ }
+ const cityProfile=cityHotelProfile(hotelId);
+ if(cityProfile&&scene.step==='hotel'){
+  const city=cityProfile.visual.location;
+  commerce={...commerce,search:{...commerce.search,city,adults:2,childrenAges:[]}};
  }
  const kazanResort=hotelId==='kazan-health'&&scene.id.startsWith('sanatorium');
  if(hotelId==='istochnik-23199'||kazanResort){

@@ -1,3 +1,4 @@
+import {cityHotelProfile} from './cityHotelProfiles.ts';
 import {useNearbyPlacesMode} from '../demoNearbyPlaces';
 import {isDesktop} from '../desktop/surface';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
@@ -12,14 +13,14 @@ import {useNovember} from '../usePrototypeVariant';
 import {RatingBadge} from './RatingBadge';
 import {HotelReviewScore} from './HotelReviewScore';
 import {ReviewSort,sortHotelReviews,type ReviewSortOrder} from './ReviewSort';
-import {importedHotel} from './importedHotels';
+import {cataloguePhoto} from './cataloguePhotos';
 import {hotelSearchSource} from './searchFacets';
 import {RouteOrigin} from './RouteOrigin';
 import {createContext,useContext,useState,type ReactNode} from 'react';
 import {MobileScroll,Carousel,BottomSheet,useFlow,type FlowScreen} from '../mobile';
 import {Button,Icon,IconButton,Row} from '../ui';
 import {catalog,type Commerce} from './model';
-import {hotelVisual,hotelReviews,hotelReviewTags,MANTERA_COVER} from './presentation';
+import {hotelGalleryPhoto,hotelVisual,hotelReviews,hotelReviewTags,MANTERA_COVER} from './presentation';
 import {HotelMap} from '../maps/HotelMap';
 import {twoGisPlaceUrl,hotelLocation,cityCenter} from '../maps/locations';
 import {TwoGisMap} from '../maps/TwoGisMap';
@@ -28,10 +29,10 @@ import {routeDuration,routeDistance,type TravelMode} from '../maps/routing';
 import {NearbyPlaces} from './NearbyPlaces';
 import './details.css';
 export type HotelDetail='gallery'|'reviews'|'nearby'|'route';
-const categories=['Все фото','Интерьер','Номера','Ресторан','Спа','Бассейн и пляж','Территория'];
 const photo=(id:string)=>`https://directus.manteratravel.ru/assets/${id}?fit=cover&width=600&quality=80`;
 const manteraPhotos=[
  {src:MANTERA_COVER,label:'Лобби отеля',category:'Интерьер'},
+ hotelGalleryPhoto('orbit-sea',cataloguePhoto('orbit-sea'),1),
  {src:photo('df48b87e-948a-4a65-bfad-1633f5257cd1'),label:'Премиум с видом на море',category:'Номера'},
  {src:photo('ed67b832-2e82-4e5f-bf10-9ad15d9481ab'),label:'Полулюкс с видом на море',category:'Номера'},
  {src:photo('e512f84a-c876-4ab6-a4bc-b332a2163c31'),label:'Делюкс с видом на море',category:'Номера'},
@@ -65,11 +66,16 @@ function DetailHeader({kind}:{kind:HotelDetail}){
   {kind!=='gallery'&&!desktopNearby&&<i/>}
  </header>;
 }
-function GalleryFooter(){const november=useNovember();const {category,setCategory}=useDetails();if(november)return null;return <div className="gallery-footer"><Carousel ariaLabel="Категории фотографий" contentClassName="gallery-categories">{categories.map(c=><button key={c} aria-pressed={category===c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}</button>)}</Carousel></div>;}
+function galleryFor(id:string,photos:string[]){
+ return cityHotelProfile(id)?.gallery??(id==='orbit-sea'?manteraPhotos:photos.map((src,i)=>hotelGalleryPhoto(id,src,i)));
+}
+function GalleryFooter(){const november=useNovember();const {hotel,visual,category,setCategory}=useDetails();if(november)return null;
+ const gallery=galleryFor(hotel.id,visual.photos);
+ const choices=[...new Set(['Все фото',...gallery.map(p=>p.category)])];return <div className="gallery-footer"><Carousel ariaLabel="Категории фотографий" contentClassName="gallery-categories">{choices.map(c=><button key={c} aria-pressed={category===c} className={category===c?'active':''} onClick={()=>setCategory(c)}>{c}</button>)}</Carousel></div>;}
 function NearbyFooter(){usePrototypeIcons();const {onNavigate,activeTab}=useDetails();const tabs=[['trips','Поездки','nav-trips'],['find','Найти','nav-search'],['chats','Чаты','nav-chats'],['rewards','Выгоды','nav-rewards']];return <nav className="bottom-navigation detail-navigation" aria-label="Главные разделы" style={{'--active-tab':activeTab==='trips'?0:1} as React.CSSProperties}><span className="nav-active-pill" aria-hidden="true"/>{tabs.map(([id,label,icon])=><button key={id} className={id===activeTab?'active':''} aria-current={id===activeTab?'page':undefined} onClick={()=>onNavigate(id)}><span className="nav-icon" style={{maskImage:`url(${iconAsset(icon)})`}}/><span>{label}</span></button>)}</nav>;}
 export function hotelDetailScreen(kind:HotelDetail,nearby?:{initialPlaceId?:string;initialMapOpen?:boolean}):FlowScreen{return {id:'hotel-'+kind,headerHeight:0,footerHeight:kind==='gallery'?(getPrototypeVariant()==='november'?0:80):kind==='nearby'?100:0,footer:kind==='gallery'?()=> <GalleryFooter/>:kind==='nearby'?()=> <NearbyFooter/>:undefined,render:()=> <DetailContent kind={kind} nearby={nearby}/>};}
 function DetailContent({kind,nearby}:{kind:HotelDetail;nearby?:{initialPlaceId?:string;initialMapOpen?:boolean}}){const {hotel,initialPlaceId,initialMapOpen}=useDetails();if(kind==='nearby')return <NearbyPlaces header={<div className="scroll-detail-header"><DetailHeader kind={kind}/></div>} key={hotel.id} hotelId={hotel.id} initialPlaceId={nearby?.initialPlaceId??initialPlaceId} initialMapOpen={nearby?.initialMapOpen??initialMapOpen}/>;return <MobileScroll className={'detail-scroll '+kind+(kind==='route'?'':' page-scroll')}>{kind!=='route'&&<div className={kind==='gallery'?'scroll-gallery-header':'scroll-detail-header'}><DetailHeader kind={kind}/></div>}<main className={'detail-content detail-'+kind}>{kind==='gallery'?<Gallery/>:kind==='reviews'?<Reviews/>:<Route/>}</main></MobileScroll>;}
-function Gallery(){const november=useNovember();const {hotel,visual,category}=useDetails(),[selected,setSelected]=useState<number|null>(null);const photos=hotel.id==='orbit-sea'?manteraPhotos:visual.photos.map((src,i)=>({src,label:importedHotel(hotel.id)?'Фото отеля':i?'Номер':'Отель',category:importedHotel(hotel.id)?'Все фото':i?'Номера':'Территория'}));const filtered=photos.filter(p=>november||category==='Все фото'||p.category===category);const card=(p:typeof photos[number],i:number)=><button className={'gallery-tile tile-'+i+(p.label.includes('Премиум')||p.label.includes('гидромассажной')?' portrait':'')} key={p.src} onClick={()=>setSelected(photos.indexOf(p))}><img src={p.src} alt={p.label} />{!november&&<span>{p.label}</span>}</button>;
+function Gallery(){const november=useNovember();const {hotel,visual,category}=useDetails(),[selected,setSelected]=useState<number|null>(null);const photos=galleryFor(hotel.id,visual.photos);const filtered=photos.filter(p=>november||category==='Все фото'||p.category===category);const card=(p:typeof photos[number],i:number)=><button className={'gallery-tile tile-'+i+(p.label.includes('Премиум')||p.label.includes('гидромассажной')?' portrait':'')} key={p.src} onClick={()=>setSelected(photos.indexOf(p))}><img src={p.src} alt={p.label} />{!november&&<span>{p.label}</span>}</button>;
 return <>{!november&&<h1>{category}</h1>}{filtered.length?<div className="hotel-photo-grid">{(november||category==='Все фото'||filtered.length===1)&&card(filtered[0],0)}<div className="photo-columns">{[0,1].map(col=><div key={col}>{filtered.slice(november||category==='Все фото'||filtered.length===1?1:0).filter((_,i)=>i%2===col).map((p,i)=>card(p,i*2+col+1))}</div>)}</div></div>:<div className="gallery-empty"><Icon outline name="camera" size={32}/><p>Фото этой категории пока не добавлены</p><Button variant="secondary" onClick={()=>setSelected(0)}>Посмотреть отель</Button></div>}<FullscreenPhotoGallery title="Фото отеля" photos={photos} selected={selected} onSelect={setSelected} subject="отеля"/></>;}
 function Reviews(){
  const november=useNovember();

@@ -6,20 +6,29 @@ import {settingsFor,breakfastIncluded,requestStatus} from './serviceRequests.ts'
 import {hotelVisual} from './presentation.ts';
 import {formatMoney,type Booking,type Commerce} from './model.ts';
 
-import {answerMessages,manteraAnswer,requestsStaff,waitingForStaff,type AgentAnswer} from './hotelAgent.ts';
+import {severnayaId} from './severnaya.ts';
+import {prechistenkaId} from './prechistenka.ts';
+import {mirasId} from './miras.ts';
+import {answerMessages,severnayaAnswer,houseAnswer,mirasAnswer,manteraAnswer,requestsStaff,waitingForStaff,type AgentAnswer} from './hotelAgent.ts';
 /** Deterministic demo answers. Reading the booking never creates a service or changes money. */
 export function chatAnswer(b:Booking,text:string):AgentAnswer {
  const q=text.toLocaleLowerCase('ru-RU').replace(/ё/g,'е'),facts=tripFacts(b),visual=hotelVisual(b.draft.hotelId);
  const active=b.operation.status==='confirmed'&&b.stay?.status!=='checked_out';
  if(requestsStaff(q))return waitingForStaff(q);
  if(b.operation.status==='cancelled'&&!/адрес|маршрут|добра/.test(q))return {text:'Эта бронь отменена. Сведения об отмене и возврате доступны в деталях брони.'};
+ const severnaya=active&&b.draft.hotelId===severnayaId;
+ const house=active&&b.draft.hotelId===prechistenkaId;
+ const miras=active&&b.draft.hotelId===mirasId;
+ const cityAnswer=severnaya?severnayaAnswer:house?houseAnswer:miras?mirasAnswer:undefined;
  const mantera=active&&b.draft.hotelId==='orbit-sea';
  if(/завтрак|поесть|питани/.test(q)){
   const config=settingsFor(b),orders=(b.serviceRequests||[]).filter(r=>r.kind==='breakfast'&&!['cancelled','declined','review'].includes(requestStatus(b,r)));
   const unpaid=orders.some(r=>requestStatus(b,r)==='confirmed'&&!r.operation&&r.amountMinor>0);
-  const breakfast:AgentAnswer={text:`Завтрак — с 07:00 до 11:00${b.draft.hotelId==='orbit-sea'?' в ресторане «Гренадин»':' в ресторане отеля'}. ${breakfastIncluded(b)?'Включён в вашу бронь.':`Стоимость — ${formatMoney(config.breakfastMinor)} за персону.`}${unpaid?' У вас есть завтрак, ожидающий оплаты.':orders.some(r=>r.operation?.status==='confirmed')?' У вас есть оплаченный заказ завтрака.':''}`,action:active?'breakfast':undefined};
+  const breakfast:AgentAnswer={text:`Завтрак — с 07:00 до 11:00${b.draft.hotelId==='orbit-sea'?' в ресторане «Гренадин»':severnaya?' в ресторане «Камертон» на первом этаже':house?' в ресторане «Ирис» на первом этаже':miras?' в ресторане «Яр» на первом этаже':' в ресторане отеля'}. ${breakfastIncluded(b)?'Включён в вашу бронь.':`Стоимость — ${formatMoney(config.breakfastMinor)} за персону.`}${unpaid?' У вас есть завтрак, ожидающий оплаты.':orders.some(r=>r.operation?.status==='confirmed')?' У вас есть оплаченный заказ завтрака.':''}`,action:active?'breakfast':undefined};
+  if(cityAnswer)return cityAnswer(q,breakfast)??breakfast;
   return mantera?manteraAnswer(q,breakfast)??breakfast:breakfast;
  }
+ if(cityAnswer){const response=cityAnswer(q);if(response)return response;}
  if(mantera){const response=manteraAnswer(q);if(response)return response;}
  if(/поздн|выезд|выеха/.test(q))return {text:b.stay?.status==='checked_out'?'Поездка завершена: отель оформил выезд.':`Выезд — до ${facts.checkOutTime}.${active?' Доступные варианты позднего выезда можно посмотреть в услугах отеля.':''}`,action:active?'services':undefined};
  if(/заезд|заех|засел|ранн|приезд|приех|вход|документ/.test(q))return {text:b.stay?.status==='checked_out'?'Поездка завершена: отель оформил выезд.':b.stay?.status==='in_house'?`Вы заселены. Ваш номер — ${b.stay.roomNumber}.`:`Заезд — с ${facts.checkInTime}. На ресепшене назовите номер брони и предъявите документы гостей.`,action:active&&!b.stay?'guide':undefined};

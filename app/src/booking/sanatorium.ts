@@ -1,3 +1,4 @@
+import {cataloguePhoto} from './cataloguePhotos.ts';
 import {sourceAllowsSbp,sourceProgramContent} from './sourceVouchers.ts';
 import {sourceOffers} from './sourceOffers.ts';
 import {kazanUpgrade} from './travelPlanCatalog.ts';
@@ -11,7 +12,7 @@ export {sourceId,sourceHotel,sourcePhotos,sourceRooms,sourceRates} from './resor
 export const sourceVisual={
  styles:['Спа','С детьми'],location:'Железноводск',address:'ул. Ленина, 22',distance:'У горы Железной',
  stars:5,rating:5,reviews:1135,amenities:['Бассейн','Спа','Wi-Fi','Ресторан','Фитнес-центр'],
- photos:['cover.jpg','pool.webp','double.webp','twin.webp'].map(p=>sourcePhotos+p),
+ photos:['cover.jpg','pool.webp','double.webp','twin.webp'].map(p=>sourcePhotos+p).concat(cataloguePhoto(sourceId)),
  description:'Санаторий в Железноводске с медицинским центром, бассейном и термальным комплексом. В одном номере можно отдыхать по разным программам.',
 };
 export const sourceFacets={type:'Санаторий',district:'Железноводск',network:'Источник',bonuses:[],amenities:sourceVisual.amenities,booking:['Можно с детьми'],parking:[],payment:['Онлайн','Оплата картой']};

@@ -424,6 +424,30 @@
     "step": "hotel"
   },
   {
+    "id": "booking-severnaya",
+    "title": "Северная сюита · Об отеле",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "spb-severnaya-classic-none",
+    "step": "hotel"
+  },
+  {
+    "id": "booking-prechistenka",
+    "title": "Дом на Пречистенке · Об отеле",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "moscow-prechistenka-classic-none",
+    "step": "hotel"
+  },
+  {
+    "id": "booking-miras",
+    "title": "Сияние Казанки · Об отеле",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "kazan-miras-classic-none",
+    "step": "hotel"
+  },
+  {
     "id": "booking-hotel-best-price",
     "title": "Об отеле · Цена для вас",
     "group": "Отель и бронирование",

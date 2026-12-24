@@ -271,6 +271,121 @@
         "Оплата на месте"
       ]
     },
+    "spb-severnaya": {
+      "type": "Гостиница",
+      "district": "Центральный",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»",
+        "Программа лояльности отеля"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Круглосуточная стойка регистрации",
+        "Камера хранения",
+        "Лифт",
+        "Бассейн",
+        "Спа",
+        "Ресторан",
+        "Фитнес-центр",
+        "Прачечная",
+        "Гладильные принадлежности",
+        "Уборка по запросу",
+        "Вызов такси",
+        "Терраса",
+        "Заказ трансфера",
+        "Экскурсии"
+      ],
+      "booking": [
+        "Можно с детьми",
+        "Доступная среда"
+      ],
+      "parking": [
+        "Есть парковка",
+        "Бесплатная парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "moscow-prechistenka": {
+      "type": "Гостиница",
+      "district": "Хамовники",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»",
+        "Программа лояльности отеля"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Круглосуточная стойка регистрации",
+        "Камера хранения",
+        "Лифт",
+        "Бассейн",
+        "Спа",
+        "Ресторан",
+        "Фитнес-центр",
+        "Прачечная",
+        "Гладильные принадлежности",
+        "Уборка по запросу",
+        "Вызов такси",
+        "Терраса",
+        "Заказ трансфера",
+        "Сауна",
+        "Экскурсии"
+      ],
+      "booking": [
+        "Можно с детьми",
+        "Доступная среда"
+      ],
+      "parking": [
+        "Есть парковка",
+        "Бесплатная парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
+    "kazan-miras": {
+      "type": "Гостиница",
+      "district": "Ново-Савиновский",
+      "network": "",
+      "bonuses": [
+        "Программа лояльности «Ключи»",
+        "Программа лояльности отеля"
+      ],
+      "amenities": [
+        "Wi-Fi",
+        "Круглосуточная стойка регистрации",
+        "Камера хранения",
+        "Лифт",
+        "Бассейн",
+        "Спа",
+        "Ресторан",
+        "Фитнес-центр",
+        "Прачечная",
+        "Гладильные принадлежности",
+        "Уборка по запросу",
+        "Вызов такси",
+        "Детская комната",
+        "Терраса",
+        "Заказ трансфера"
+      ],
+      "booking": [
+        "Можно с детьми",
+        "Доступная среда"
+      ],
+      "parking": [
+        "Есть парковка",
+        "Бесплатная парковка"
+      ],
+      "payment": [
+        "Оплата картой",
+        "Оплата на месте"
+      ]
+    },
     "kazan-city": {
       "type": "Гостиница",
       "district": "Вахитовский",
@@ -3057,6 +3172,289 @@
       ],
       "kitchen": false
     },
+    "spb-severnaya-classic": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "area": 30,
+      "amenities": [
+        "Ванная комната в номере",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "moscow-prechistenka-classic": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "area": 32,
+      "amenities": [
+        "Ванная комната в номере",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "spb-severnaya-deluxe": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "area": 43,
+      "amenities": [
+        "Ванная комната в номере",
+        "Ванна",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "moscow-prechistenka-deluxe": {
+      "beds": [
+        "Одна двуспальная"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "area": 44,
+      "amenities": [
+        "Ванная комната в номере",
+        "Ванна",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "spb-severnaya-family": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные",
+        "Детская кроватка"
+      ],
+      "bedrooms": 2,
+      "bedCount": 3,
+      "bathrooms": 2,
+      "area": 66,
+      "amenities": [
+        "Ванная комната в номере",
+        "Ванна",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "moscow-prechistenka-family": {
+      "beds": [
+        "Одна двуспальная",
+        "Две односпальные",
+        "Детская кроватка"
+      ],
+      "bedrooms": 2,
+      "bedCount": 3,
+      "bathrooms": 2,
+      "area": 68,
+      "amenities": [
+        "Ванная комната в номере",
+        "Ванна",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "spb-severnaya-suite": {
+      "beds": [
+        "Одна двуспальная",
+        "Диван-кровать"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "area": 92,
+      "amenities": [
+        "Ванная комната в номере",
+        "Ванна",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "moscow-prechistenka-suite": {
+      "beds": [
+        "Одна двуспальная",
+        "Диван-кровать"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "area": 86,
+      "amenities": [
+        "Ванная комната в номере",
+        "Ванна",
+        "Тропический душ",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности",
+        "Плотные шторы"
+      ],
+      "kitchen": false
+    },
+    "kazan-miras-classic": {
+      "beds": [
+        "Две односпальные"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "area": 32,
+      "amenities": [
+        "Ванная комната в номере",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности"
+      ],
+      "kitchen": false
+    },
+    "kazan-miras-deluxe": {
+      "beds": [
+        "Одна двуспальная",
+        "Детская кроватка"
+      ],
+      "bedrooms": 1,
+      "bedCount": 1,
+      "bathrooms": 1,
+      "area": 40,
+      "amenities": [
+        "Ванная комната в номере",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности"
+      ],
+      "kitchen": false
+    },
+    "kazan-miras-suite": {
+      "beds": [
+        "Одна двуспальная",
+        "Диван-кровать"
+      ],
+      "bedrooms": 1,
+      "bedCount": 2,
+      "bathrooms": 1,
+      "area": 76,
+      "amenities": [
+        "Ванная комната в номере",
+        "Wi-Fi",
+        "Телевизор",
+        "Кондиционер",
+        "Холодильник",
+        "Кофемашина",
+        "Сейф",
+        "Рабочее место",
+        "Халаты и тапочки",
+        "Фен",
+        "Гладильные принадлежности"
+      ],
+      "kitchen": false
+    },
     "kazan-city-room": {
       "beds": [
         "Кровать «Queen size»"
@@ -5342,9 +5740,8 @@
         "Камера хранения"
       ],
       "photos": [
-        "/brand/ideas/covers/terrace.webp",
-        "/brand/ideas/covers/pool.webp",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/catalogue/terraces-sochi.webp",
+        "/assets/hotels/catalogue/terraces-sochi-room.webp"
       ],
       "description": "Гостиница с открытым бассейном и террасой. До пляжа можно дойти пешком."
     },
@@ -5366,8 +5763,8 @@
         "Камера хранения"
       ],
       "photos": [
-        "/assets/trip-ideas/date-1.jpg",
-        "/assets/trip-ideas/date-3.jpg"
+        "/assets/hotels/catalogue/shady-courtyard-sochi.webp",
+        "/assets/hotels/catalogue/shady-courtyard-sochi-room.webp"
       ],
       "description": "Небольшая гостиница с садом и тихими номерами. По утрам в кафе подают завтрак."
     },
@@ -5389,8 +5786,8 @@
         "Ресторан"
       ],
       "photos": [
-        "/brand/assets/assets/room-suite-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/nizhny-demo-river.webp",
+        "/assets/hotels/catalogue/nizhny-demo-river-room.webp"
       ],
       "description": "Демонстрационная гостиница рядом с историческим центром и набережной.",
       "editedDescription": "Гостиница рядом с историческим центром и набережной."
@@ -5413,8 +5810,8 @@
         "Ресторан"
       ],
       "photos": [
-        "/brand/assets/assets/maidens-premium-king.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/catalogue/yekaterinburg-demo-iset.webp",
+        "/assets/hotels/catalogue/yekaterinburg-demo-iset-room.webp"
       ],
       "description": "Демонстрационная гостиница для прогулок, деловых поездок и выходных в Екатеринбурге.",
       "editedDescription": "Гостиница для прогулок, деловых поездок и выходных в Екатеринбурге."
@@ -5437,8 +5834,8 @@
         "Ресторан"
       ],
       "photos": [
-        "/brand/assets/assets/maidens-hotel.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/catalogue/vladivostok-demo-bay.webp",
+        "/assets/hotels/catalogue/vladivostok-demo-bay-room.webp"
       ],
       "description": "Демонстрационная гостиница недалеко от набережной Владивостока.",
       "editedDescription": "Гостиница недалеко от набережной Владивостока."
@@ -5468,7 +5865,8 @@
       "photos": [
         "/assets/hotels/kazan/kazan-city.webp",
         "/assets/hotels/kazan/kazan-city-room.webp",
-        "/assets/hotels/kazan/kazan-city-lobby.webp"
+        "/assets/hotels/kazan/kazan-city-lobby.webp",
+        "/assets/hotels/catalogue/kazan-city.webp"
       ],
       "description": "Гостиница в районе Вахитовский."
     },
@@ -5491,7 +5889,8 @@
       "photos": [
         "/assets/hotels/kazan/kazan-apartment.webp",
         "/assets/hotels/kazan/kazan-apartment-bedroom.webp",
-        "/assets/hotels/kazan/kazan-apartment-kitchen.webp"
+        "/assets/hotels/kazan/kazan-apartment-kitchen.webp",
+        "/assets/hotels/catalogue/kazan-apartment.webp"
       ],
       "description": "Квартира в районе Советский."
     },
@@ -5515,6 +5914,7 @@
         "Завтрак"
       ],
       "photos": [
+        "/assets/hotels/catalogue/kazan-apart.webp",
         "/assets/hotels/kazan/kazan-apart.webp",
         "/assets/hotels/kazan/kazan-apart-bathroom.webp",
         "/assets/hotels/kazan/kazan-apart-restaurant.webp"
@@ -5542,7 +5942,8 @@
       "photos": [
         "/assets/hotels/kazan/kazan-guest.webp",
         "/assets/hotels/kazan/kazan-guest-bedroom.webp",
-        "/assets/hotels/kazan/kazan-guest-garden.webp"
+        "/assets/hotels/kazan/kazan-guest-garden.webp",
+        "/assets/hotels/catalogue/kazan-guest.webp"
       ],
       "description": "Гостевой дом в районе Кировский."
     },
@@ -5563,6 +5964,7 @@
         "Лифт"
       ],
       "photos": [
+        "/assets/hotels/catalogue/kazan-hostel.webp",
         "/assets/hotels/kazan/kazan-hostel.webp",
         "/assets/hotels/kazan/kazan-hostel-room.webp",
         "/assets/hotels/kazan/kazan-hostel-lounge.webp"
@@ -5588,7 +5990,8 @@
       "photos": [
         "/assets/hotels/kazan/kazan-country.webp",
         "/assets/hotels/kazan/kazan-country-lounge.webp",
-        "/assets/hotels/kazan/kazan-country-bedroom.webp"
+        "/assets/hotels/kazan/kazan-country-bedroom.webp",
+        "/assets/hotels/catalogue/kazan-country.webp"
       ],
       "description": "Загородный дом в районе Советский."
     },
@@ -5616,7 +6019,8 @@
       "photos": [
         "/assets/hotels/kazan/kazan-camp.webp",
         "/assets/hotels/kazan/kazan-camp-cabin.webp",
-        "/assets/hotels/kazan/kazan-camp-dinner.webp"
+        "/assets/hotels/kazan/kazan-camp-dinner.webp",
+        "/assets/hotels/catalogue/kazan-camp.webp"
       ],
       "description": "База отдыха в районе Кировский."
     },
@@ -5644,6 +6048,7 @@
         "Завтрак"
       ],
       "photos": [
+        "/assets/hotels/catalogue/kazan-health.webp",
         "/assets/hotels/kazan/kazan-health.webp",
         "/assets/hotels/kazan/kazan-health-room.webp",
         "/assets/hotels/kazan/kazan-health-spa.webp"
@@ -5670,7 +6075,8 @@
         "/hotels/moscow/moscow-izmaylovo-tvoy-otel-gallery-1.jpg",
         "/hotels/moscow/moscow-izmaylovo-tvoy-otel-gallery-2.jpg",
         "/hotels/moscow/moscow-izmaylovo-tvoy-otel-gallery-3.jpg",
-        "/hotels/moscow/moscow-izmaylovo-tvoy-otel-gallery-4.jpg"
+        "/hotels/moscow/moscow-izmaylovo-tvoy-otel-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-izmaylovo-tvoy-otel.webp"
       ],
       "description": "Городской отель в пяти минутах ходьбы от метро «Партизанская». Здесь удобно остановиться на несколько дней и чередовать поездки по Москве с отдыхом в отеле."
     },
@@ -5690,7 +6096,8 @@
         "/hotels/moscow/moscow-otel-shelterz-vdnh-gallery-1.jpg",
         "/hotels/moscow/moscow-otel-shelterz-vdnh-gallery-2.jpg",
         "/hotels/moscow/moscow-otel-shelterz-vdnh-gallery-3.jpg",
-        "/hotels/moscow/moscow-otel-shelterz-vdnh-gallery-4.jpg"
+        "/hotels/moscow/moscow-otel-shelterz-vdnh-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-otel-shelterz-vdnh.webp"
       ],
       "description": "Небольшой отель в районе ВДНХ для коротких поездок в Москву. До метро около километра — прогулку можно включить в начало дня."
     },
@@ -5722,7 +6129,8 @@
         "/hotels/moscow/moscow-ibis-moskva-kievskaya.jpg",
         "/hotels/moscow/moscow-ibis-moskva-kievskaya-gallery-1.jpg",
         "/hotels/moscow/moscow-ibis-moskva-kievskaya-gallery-2.jpg",
-        "/hotels/moscow/moscow-ibis-moskva-kievskaya-gallery-3.jpg"
+        "/hotels/moscow/moscow-ibis-moskva-kievskaya-gallery-3.jpg",
+        "/assets/hotels/catalogue/moscow-ibis-moskva-kievskaya.webp"
       ],
       "description": "Отель рядом с метро «Киевская» для прогулок по столице и деловых встреч. В комплексе есть бассейн и спа, а к проживанию можно выбрать завтрак."
     },
@@ -5742,7 +6150,8 @@
         "/hotels/moscow/moscow-apart-otel-okruzhnaya-gallery-1.png",
         "/hotels/moscow/moscow-apart-otel-okruzhnaya-gallery-2.jpg",
         "/hotels/moscow/moscow-apart-otel-okruzhnaya-gallery-3.jpg",
-        "/hotels/moscow/moscow-apart-otel-okruzhnaya-gallery-4.jpg"
+        "/hotels/moscow/moscow-apart-otel-okruzhnaya-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-apart-otel-okruzhnaya.webp"
       ],
       "description": "Апарт-отель в нескольких минутах ходьбы от метро «Окружная». Подойдёт тем, кто планирует поездки по городу и предпочитает останавливаться вне центра."
     },
@@ -5763,7 +6172,8 @@
         "/hotels/moscow/moscow-gostinitsa-metallurg-gallery-1.jpg",
         "/hotels/moscow/moscow-gostinitsa-metallurg-gallery-2.jpg",
         "/hotels/moscow/moscow-gostinitsa-metallurg-gallery-3.jpg",
-        "/hotels/moscow/moscow-gostinitsa-metallurg-gallery-4.jpg"
+        "/hotels/moscow/moscow-gostinitsa-metallurg-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-gostinitsa-metallurg.webp"
       ],
       "description": "Отель примерно в 700 метрах от метро «Достоевская». Здесь можно остановиться на городские выходные, а для поездки на машине предусмотрена парковка."
     },
@@ -5784,7 +6194,8 @@
         "/hotels/moscow/moscow-gostevoy-dom-lesnoy-sheremetyevo-gallery-1.jpg",
         "/hotels/moscow/moscow-gostevoy-dom-lesnoy-sheremetyevo-gallery-2.jpg",
         "/hotels/moscow/moscow-gostevoy-dom-lesnoy-sheremetyevo-gallery-3.jpg",
-        "/hotels/moscow/moscow-gostevoy-dom-lesnoy-sheremetyevo-gallery-4.jpg"
+        "/hotels/moscow/moscow-gostevoy-dom-lesnoy-sheremetyevo-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-gostevoy-dom-lesnoy-sheremetyevo.webp"
       ],
       "description": "Гостевой дом в стороне от центра Москвы, в районе Шереметьево. Формат для короткой остановки в пути; для гостей есть Wi-Fi и парковка."
     },
@@ -5805,7 +6216,8 @@
         "/hotels/moscow/moscow-gostinitsa-ekonom-nasledie-gallery-1.jpg",
         "/hotels/moscow/moscow-gostinitsa-ekonom-nasledie-gallery-2.jpg",
         "/hotels/moscow/moscow-gostinitsa-ekonom-nasledie-gallery-3.jpg",
-        "/hotels/moscow/moscow-gostinitsa-ekonom-nasledie-gallery-4.jpg"
+        "/hotels/moscow/moscow-gostinitsa-ekonom-nasledie-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-gostinitsa-ekonom-nasledie.webp"
       ],
       "description": "Отель рядом с ВДНХ: до одноимённой станции метро около 300 метров. Удобная отправная точка для знакомства с северной частью Москвы."
     },
@@ -5825,7 +6237,8 @@
         "/hotels/moscow/moscow-arena-gallery-1.jpg",
         "/hotels/moscow/moscow-arena-gallery-2.jpg",
         "/hotels/moscow/moscow-arena-gallery-3.jpg",
-        "/hotels/moscow/moscow-arena-gallery-4.jpg"
+        "/hotels/moscow/moscow-arena-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-arena.webp"
       ],
       "description": "Гостиница рядом с метро «Спортивная», примерно в пяти километрах от центра. Подойдёт для короткой поездки, когда важнее удобный маршрут, чем проживание в самом центре."
     },
@@ -5846,7 +6259,8 @@
         "/hotels/moscow/moscow-hostel-guten-duck-moscow-gallery-1.jpg",
         "/hotels/moscow/moscow-hostel-guten-duck-moscow-gallery-2.jpg",
         "/hotels/moscow/moscow-hostel-guten-duck-moscow-gallery-3.jpg",
-        "/hotels/moscow/moscow-hostel-guten-duck-moscow-gallery-4.jpg"
+        "/hotels/moscow/moscow-hostel-guten-duck-moscow-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-hostel-guten-duck-moscow.webp"
       ],
       "description": "Городской отель недалеко от Чистых прудов и прогулочных улиц центра. Здесь удобно остановиться, если хочется проводить больше времени в городе и меньше — в дороге."
     },
@@ -5868,7 +6282,8 @@
         "/hotels/moscow/moscow-minima-belorusskaya-gallery-1.jpg",
         "/hotels/moscow/moscow-minima-belorusskaya-gallery-2.jpg",
         "/hotels/moscow/moscow-minima-belorusskaya-gallery-3.jpg",
-        "/hotels/moscow/moscow-minima-belorusskaya-gallery-4.jpg"
+        "/hotels/moscow/moscow-minima-belorusskaya-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-minima-belorusskaya.webp"
       ],
       "description": "Отель в районе Белорусской, примерно в 700 метрах от метро. Можно выбрать для короткого визита в Москву или поездки с насыщенным расписанием."
     },
@@ -5888,7 +6303,8 @@
         "/hotels/moscow/moscow-otel-tesla-gallery-1.jpg",
         "/hotels/moscow/moscow-otel-tesla-gallery-2.jpg",
         "/hotels/moscow/moscow-otel-tesla-gallery-3.jpg",
-        "/hotels/moscow/moscow-otel-tesla-gallery-4.jpg"
+        "/hotels/moscow/moscow-otel-tesla-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-otel-tesla.webp"
       ],
       "description": "Небольшой городской отель рядом с метро «Сухаревская». Подойдёт для выходных с прогулками по центральным районам Москвы."
     },
@@ -5909,7 +6325,8 @@
         "/hotels/moscow/moscow-bun-in-alley-gallery-1.jpg",
         "/hotels/moscow/moscow-bun-in-alley-gallery-2.jpg",
         "/hotels/moscow/moscow-bun-in-alley-gallery-3.jpg",
-        "/hotels/moscow/moscow-bun-in-alley-gallery-4.jpg"
+        "/hotels/moscow/moscow-bun-in-alley-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-bun-in-alley.webp"
       ],
       "description": "Отель в районе Бунинской аллеи, в нескольких минутах от метро. Вариант для тех, чьи планы связаны с юго-западом Москвы."
     },
@@ -5931,7 +6348,8 @@
         "/hotels/moscow/moscow-otel-maksima-zarya-gallery-1.jpg",
         "/hotels/moscow/moscow-otel-maksima-zarya-gallery-2.jpg",
         "/hotels/moscow/moscow-otel-maksima-zarya-gallery-3.jpg",
-        "/hotels/moscow/moscow-otel-maksima-zarya-gallery-4.jpg"
+        "/hotels/moscow/moscow-otel-maksima-zarya-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-otel-maksima-zarya.webp"
       ],
       "description": "Отель рядом с метро «Окружная» для рабочих поездок и городских маршрутов. Для гостей предусмотрены Wi-Fi и парковка."
     },
@@ -5952,7 +6370,8 @@
         "/hotels/moscow/moscow-moscow-marriott-imperial-plaza.jpg",
         "/hotels/moscow/moscow-moscow-marriott-imperial-plaza-gallery-1.jpg",
         "/hotels/moscow/moscow-moscow-marriott-imperial-plaza-gallery-2.jpg",
-        "/hotels/moscow/moscow-moscow-marriott-imperial-plaza-gallery-3.jpg"
+        "/hotels/moscow/moscow-moscow-marriott-imperial-plaza-gallery-3.jpg",
+        "/assets/hotels/catalogue/moscow-moscow-marriott-imperial-plaza.webp"
       ],
       "description": "Пятизвёздочный отель примерно в 500 метрах от метро «Комсомольская». Подойдёт для поездки, в которой хочется совместить удобные переезды и отдых в отеле."
     },
@@ -5977,7 +6396,8 @@
         "/hotels/moscow/moscow-akvamarin-zont-hotel-group-gallery-1.jpg",
         "/hotels/moscow/moscow-akvamarin-zont-hotel-group-gallery-2.jpg",
         "/hotels/moscow/moscow-akvamarin-zont-hotel-group-gallery-3.jpg",
-        "/hotels/moscow/moscow-akvamarin-zont-hotel-group-gallery-4.jpg"
+        "/hotels/moscow/moscow-akvamarin-zont-hotel-group-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-akvamarin-zont-hotel-group.webp"
       ],
       "description": "Отель в районе Новокузнецкой для прогулок по Москве и отдыха после насыщенного дня. В отеле есть спа, а до метро около 600 метров."
     },
@@ -6000,7 +6420,8 @@
         "/hotels/moscow/moscow-pekin.jpg",
         "/hotels/moscow/moscow-pekin-gallery-1.jpg",
         "/hotels/moscow/moscow-pekin-gallery-2.jpg",
-        "/hotels/moscow/moscow-pekin-gallery-3.jpg"
+        "/hotels/moscow/moscow-pekin-gallery-3.jpg",
+        "/assets/hotels/catalogue/moscow-pekin.webp"
       ],
       "description": "Гостиница в центральной части Москвы, рядом с метро «Маяковская». Удобно остановиться здесь, если в планах прогулки, театры и встречи в центре."
     },
@@ -6024,7 +6445,8 @@
         "/hotels/moscow/moscow-zvezdy-arbata-otel-i-apartamenty-gallery-1.jpg",
         "/hotels/moscow/moscow-zvezdy-arbata-otel-i-apartamenty-gallery-2.jpg",
         "/hotels/moscow/moscow-zvezdy-arbata-otel-i-apartamenty-gallery-3.jpg",
-        "/hotels/moscow/moscow-zvezdy-arbata-otel-i-apartamenty-gallery-4.jpg"
+        "/hotels/moscow/moscow-zvezdy-arbata-otel-i-apartamenty-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-zvezdy-arbata-otel-i-apartamenty.webp"
       ],
       "description": "Пятизвёздочный отель и апартаменты в районе Арбата, недалеко от метро «Смоленская». Для отдыха после прогулок в отеле есть спа."
     },
@@ -6048,7 +6470,8 @@
         "/hotels/moscow/moscow-palmira-business-club.webp",
         "/hotels/moscow/moscow-palmira-business-club-gallery-1.jpg",
         "/hotels/moscow/moscow-palmira-business-club-gallery-2.jpg",
-        "/hotels/moscow/moscow-palmira-business-club-gallery-3.jpg"
+        "/hotels/moscow/moscow-palmira-business-club-gallery-3.jpg",
+        "/assets/hotels/catalogue/moscow-palmira-business-club.webp"
       ],
       "description": "Четырёхзвёздочный отель с Wi-Fi, парковкой и спа. Подойдёт для рабочей поездки, в которой хочется оставить время и на отдых."
     },
@@ -6074,7 +6497,8 @@
         "/hotels/moscow/moscow-otel-mandarin-moskva-gallery-1.jpg",
         "/hotels/moscow/moscow-otel-mandarin-moskva-gallery-2.jpg",
         "/hotels/moscow/moscow-otel-mandarin-moskva-gallery-3.jpg",
-        "/hotels/moscow/moscow-otel-mandarin-moskva-gallery-4.jpg"
+        "/hotels/moscow/moscow-otel-mandarin-moskva-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-otel-mandarin-moskva.webp"
       ],
       "description": "Городской отель недалеко от метро «Красносельская». После встреч или прогулок можно отдохнуть у бассейна или запланировать посещение спа."
     },
@@ -6094,7 +6518,8 @@
         "/hotels/moscow/moscow-otel-gettsleep-sheremetevo-terminal-aeroekspress-gallery-1.jpg",
         "/hotels/moscow/moscow-otel-gettsleep-sheremetevo-terminal-aeroekspress-gallery-2.jpg",
         "/hotels/moscow/moscow-otel-gettsleep-sheremetevo-terminal-aeroekspress-gallery-3.jpg",
-        "/hotels/moscow/moscow-otel-gettsleep-sheremetevo-terminal-aeroekspress-gallery-4.jpg"
+        "/hotels/moscow/moscow-otel-gettsleep-sheremetevo-terminal-aeroekspress-gallery-4.jpg",
+        "/assets/hotels/catalogue/moscow-otel-gettsleep-sheremetevo-terminal-aeroekspress.webp"
       ],
       "description": "Отель в терминале Аэроэкспресса в Шереметьево для отдыха между дорогой и перелётом. Его удобно рассмотреть для короткой остановки рядом с аэропортом."
     },
@@ -6119,7 +6544,8 @@
         "/hotels/spb/spb-valo-network-1.jpg",
         "/hotels/spb/spb-valo-network-2.jpg",
         "/hotels/spb/spb-valo-network-3.jpg",
-        "/hotels/spb/spb-valo-network-4.jpg"
+        "/hotels/spb/spb-valo-network-4.jpg",
+        "/assets/hotels/catalogue/spb-valo-network.webp"
       ],
       "description": "Городской отель рядом с метро «Бухарестская». Бассейн и спа позволяют дополнить поездки по Петербургу отдыхом в самом отеле."
     },
@@ -6144,7 +6570,8 @@
         "/hotels/spb/spb-valo-business-1.jpg",
         "/hotels/spb/spb-valo-business-2.jpg",
         "/hotels/spb/spb-valo-business-3.jpg",
-        "/hotels/spb/spb-valo-business-4.jpg"
+        "/hotels/spb/spb-valo-business-4.jpg",
+        "/assets/hotels/catalogue/spb-valo-business.webp"
       ],
       "description": "Вало Бизнес расположен в нескольких минутах ходьбы от «Бухарестской». В отеле есть бассейн и спа — вариант для сочетания городских планов с отдыхом."
     },
@@ -6164,7 +6591,8 @@
         "/hotels/spb/spb-demokrat-na-kamennoostrovskom-39-1.jpg",
         "/hotels/spb/spb-demokrat-na-kamennoostrovskom-39-2.jpg",
         "/hotels/spb/spb-demokrat-na-kamennoostrovskom-39-3.jpg",
-        "/hotels/spb/spb-demokrat-na-kamennoostrovskom-39-4.jpg"
+        "/hotels/spb/spb-demokrat-na-kamennoostrovskom-39-4.jpg",
+        "/assets/hotels/catalogue/spb-demokrat-na-kamennoostrovskom-39.webp"
       ],
       "description": "Отель на Каменноостровском проспекте, в 300 метрах от метро «Петроградская». Подойдёт для знакомства с Петроградской стороной и поездок в другие районы."
     },
@@ -6185,7 +6613,8 @@
         "/hotels/spb/spb-apart-otel-uno-by-valo-1.png",
         "/hotels/spb/spb-apart-otel-uno-by-valo-2.jpg",
         "/hotels/spb/spb-apart-otel-uno-by-valo-3.jpg",
-        "/hotels/spb/spb-apart-otel-uno-by-valo-4.jpg"
+        "/hotels/spb/spb-apart-otel-uno-by-valo-4.jpg",
+        "/assets/hotels/catalogue/spb-apart-otel-uno-by-valo.webp"
       ],
       "description": "Апарт-отель рядом с метро «Лиговский проспект». Удобная отправная точка для самостоятельного знакомства с городом."
     },
@@ -6206,7 +6635,8 @@
         "/hotels/spb/spb-apartpeydzh-nevskiy-1.jpg",
         "/hotels/spb/spb-apartpeydzh-nevskiy-2.jpg",
         "/hotels/spb/spb-apartpeydzh-nevskiy-3.jpg",
-        "/hotels/spb/spb-apartpeydzh-nevskiy-4.jpg"
+        "/hotels/spb/spb-apartpeydzh-nevskiy-4.jpg",
+        "/assets/hotels/catalogue/spb-apartpeydzh-nevskiy.webp"
       ],
       "description": "Отель возле «Маяковской», в 2,3 километра от центра. Можно чередовать пешие прогулки с короткими поездками на метро."
     },
@@ -6226,7 +6656,8 @@
         "/hotels/spb/spb-osobnyak-molvo-1.jpg",
         "/hotels/spb/spb-osobnyak-molvo-2.jpg",
         "/hotels/spb/spb-osobnyak-molvo-3.jpg",
-        "/hotels/spb/spb-osobnyak-molvo-4.jpg"
+        "/hotels/spb/spb-osobnyak-molvo-4.jpg",
+        "/assets/hotels/catalogue/spb-osobnyak-molvo.webp"
       ],
       "description": "Особняк Молво находится в двух километрах от центра Петербурга. Вариант для поездки с прогулками и возвращением в свой городской уголок вечером."
     },
@@ -6246,7 +6677,8 @@
         "/hotels/spb/spb-apartamenty-new-horizon-liteyniy-1.jpg",
         "/hotels/spb/spb-apartamenty-new-horizon-liteyniy-2.jpg",
         "/hotels/spb/spb-apartamenty-new-horizon-liteyniy-3.jpg",
-        "/hotels/spb/spb-apartamenty-new-horizon-liteyniy-4.jpg"
+        "/hotels/spb/spb-apartamenty-new-horizon-liteyniy-4.jpg",
+        "/assets/hotels/catalogue/spb-apartamenty-new-horizon-liteyniy.webp"
       ],
       "description": "Квартира в районе Литейного проспекта, недалеко от «Маяковской». Формат для самостоятельной поездки с собственным ритмом дня."
     },
@@ -6271,7 +6703,8 @@
         "/hotels/spb/spb-ramada-plaza-by-wyndham-st-petersburg-1.jpg",
         "/hotels/spb/spb-ramada-plaza-by-wyndham-st-petersburg-2.jpg",
         "/hotels/spb/spb-ramada-plaza-by-wyndham-st-petersburg-3.jpg",
-        "/hotels/spb/spb-ramada-plaza-by-wyndham-st-petersburg-4.jpg"
+        "/hotels/spb/spb-ramada-plaza-by-wyndham-st-petersburg-4.jpg",
+        "/assets/hotels/catalogue/spb-ramada-plaza-by-wyndham-st-petersburg.webp"
       ],
       "description": "Рамада Плаза находится рядом с «Бухарестской». В отеле есть бассейн и спа, а до центра можно добраться на метро."
     },
@@ -6292,7 +6725,8 @@
         "/hotels/spb/spb-apartpeydzh-elagin-1.jpg",
         "/hotels/spb/spb-apartpeydzh-elagin-2.jpg",
         "/hotels/spb/spb-apartpeydzh-elagin-3.jpg",
-        "/hotels/spb/spb-apartpeydzh-elagin-4.jpg"
+        "/hotels/spb/spb-apartpeydzh-elagin-4.jpg",
+        "/assets/hotels/catalogue/spb-apartpeydzh-elagin.webp"
       ],
       "description": "АпартПейдж Елагин расположен в районе метро «Старая Деревня». Для гостей, которые приезжают на автомобиле, в карточке объекта указана парковка."
     },
@@ -6312,7 +6746,8 @@
         "/hotels/spb/spb-otel-rotas-city-center-1.jpg",
         "/hotels/spb/spb-otel-rotas-city-center-2.jpg",
         "/hotels/spb/spb-otel-rotas-city-center-3.jpg",
-        "/hotels/spb/spb-otel-rotas-city-center-4.jpg"
+        "/hotels/spb/spb-otel-rotas-city-center-4.jpg",
+        "/assets/hotels/catalogue/spb-otel-rotas-city-center.webp"
       ],
       "description": "Городской отель на Гродненском, в 300 метрах от «Чернышевской». Подойдёт для прогулок по окрестностям и маршрутов через центр Петербурга."
     },
@@ -6333,7 +6768,8 @@
         "/hotels/spb/spb-apartamenty-dvoriki-petra-na-gorohovoy-1.jpg",
         "/hotels/spb/spb-apartamenty-dvoriki-petra-na-gorohovoy-2.jpg",
         "/hotels/spb/spb-apartamenty-dvoriki-petra-na-gorohovoy-3.jpg",
-        "/hotels/spb/spb-apartamenty-dvoriki-petra-na-gorohovoy-4.jpg"
+        "/hotels/spb/spb-apartamenty-dvoriki-petra-na-gorohovoy-4.jpg",
+        "/assets/hotels/catalogue/spb-apartamenty-dvoriki-petra-na-gorohovoy.webp"
       ],
       "description": "Апартаменты на Гороховой, в полутора километрах от центра. Рядом метро «Сенная площадь» для поездок по городу."
     },
@@ -6353,7 +6789,8 @@
         "/hotels/spb/spb-greenwich-by-friends-1.jpg",
         "/hotels/spb/spb-greenwich-by-friends-2.jpg",
         "/hotels/spb/spb-greenwich-by-friends-3.jpg",
-        "/hotels/spb/spb-greenwich-by-friends-4.jpg"
+        "/hotels/spb/spb-greenwich-by-friends-4.jpg",
+        "/assets/hotels/catalogue/spb-greenwich-by-friends.webp"
       ],
       "description": "Гостевые комнаты в районе «Чернышевской». Компактный формат размещения для поездки, в которой большую часть дня хочется проводить в городе."
     },
@@ -6374,7 +6811,8 @@
         "/hotels/spb/spb-ligotel-1.jpg",
         "/hotels/spb/spb-ligotel-2.jpg",
         "/hotels/spb/spb-ligotel-3.jpg",
-        "/hotels/spb/spb-ligotel-4.jpg"
+        "/hotels/spb/spb-ligotel-4.jpg",
+        "/assets/hotels/catalogue/spb-ligotel.webp"
       ],
       "description": "Лиготель расположен в 200 метрах от метро «Площадь Восстания». Вариант для активной городской программы с удобной транспортной точкой рядом."
     },
@@ -6394,7 +6832,8 @@
         "/hotels/spb/spb-mini-otel-moov-apart-bogema-1.jpg",
         "/hotels/spb/spb-mini-otel-moov-apart-bogema-2.jpg",
         "/hotels/spb/spb-mini-otel-moov-apart-bogema-3.jpg",
-        "/hotels/spb/spb-mini-otel-moov-apart-bogema-4.jpg"
+        "/hotels/spb/spb-mini-otel-moov-apart-bogema-4.jpg",
+        "/assets/hotels/catalogue/spb-mini-otel-moov-apart-bogema.webp"
       ],
       "description": "Moov Apart Bogema находится в 1,8 километра от центра. Отсюда можно начать знакомство с центральными улицами и продолжить маршрут на метро."
     },
@@ -6414,7 +6853,8 @@
         "/hotels/spb/spb-mini-otel-demokrat-na-nevskom-107b-1.jpg",
         "/hotels/spb/spb-mini-otel-demokrat-na-nevskom-107b-2.jpg",
         "/hotels/spb/spb-mini-otel-demokrat-na-nevskom-107b-3.jpg",
-        "/hotels/spb/spb-mini-otel-demokrat-na-nevskom-107b-4.jpg"
+        "/hotels/spb/spb-mini-otel-demokrat-na-nevskom-107b-4.jpg",
+        "/assets/hotels/catalogue/spb-mini-otel-demokrat-na-nevskom-107b.webp"
       ],
       "description": "Отель на Невском проспекте, недалеко от «Площади Восстания». Подойдёт тем, кто выбирает размещение рядом с главной городской магистралью."
     },
@@ -6435,7 +6875,8 @@
         "/hotels/spb/spb-aristokrat-1.jpg",
         "/hotels/spb/spb-aristokrat-2.jpg",
         "/hotels/spb/spb-aristokrat-3.jpg",
-        "/hotels/spb/spb-aristokrat-4.jpg"
+        "/hotels/spb/spb-aristokrat-4.jpg",
+        "/assets/hotels/catalogue/spb-aristokrat.webp"
       ],
       "description": "Аристократ расположен в районе метро «Путиловская». В карточке объекта указаны Wi-Fi и парковка — полезное сочетание для поездки на автомобиле."
     },
@@ -6455,7 +6896,8 @@
         "/hotels/spb/spb-apart-otel-port-comfort-by-old-nevskiy-0.jpg",
         "/hotels/spb/spb-apart-otel-port-comfort-by-old-nevskiy-1.jpg",
         "/hotels/spb/spb-apart-otel-port-comfort-by-old-nevskiy-2.jpg",
-        "/hotels/spb/spb-apart-otel-port-comfort-by-old-nevskiy-3.jpg"
+        "/hotels/spb/spb-apart-otel-port-comfort-by-old-nevskiy-3.jpg",
+        "/assets/hotels/catalogue/spb-apart-otel-port-comfort-by-old-nevskiy.webp"
       ],
       "description": "Port Comfort by old Nevskiy находится рядом с «Площадью Александра Невского». Можно исследовать старую часть Невского проспекта и выезжать в другие районы на метро."
     },
@@ -6475,7 +6917,8 @@
         "/hotels/spb/spb-arkada-1.jpg",
         "/hotels/spb/spb-arkada-2.jpg",
         "/hotels/spb/spb-arkada-3.jpg",
-        "/hotels/spb/spb-arkada-4.jpg"
+        "/hotels/spb/spb-arkada-4.jpg",
+        "/assets/hotels/catalogue/spb-arkada.webp"
       ],
       "description": "Аркада расположена в 500 метрах от «Достоевской». Отель в центральной части города для прогулок и коротких поездок по Петербургу."
     },
@@ -6496,7 +6939,8 @@
         "/hotels/spb/spb-mini-otel-sadovaya-loft-1.jpg",
         "/hotels/spb/spb-mini-otel-sadovaya-loft-2.jpg",
         "/hotels/spb/spb-mini-otel-sadovaya-loft-3.jpg",
-        "/hotels/spb/spb-mini-otel-sadovaya-loft-4.jpg"
+        "/hotels/spb/spb-mini-otel-sadovaya-loft-4.jpg",
+        "/assets/hotels/catalogue/spb-mini-otel-sadovaya-loft.webp"
       ],
       "description": "Sadovaya Loft находится в 1,2 километра от центра, рядом с метро «Невский проспект». Вариант для насыщенной поездки с городскими прогулками."
     },
@@ -6517,7 +6961,8 @@
         "/hotels/spb/spb-apartamenty-zum-1-1.jpg",
         "/hotels/spb/spb-apartamenty-zum-1-2.jpg",
         "/hotels/spb/spb-apartamenty-zum-1-3.jpg",
-        "/hotels/spb/spb-apartamenty-zum-1-4.jpg"
+        "/hotels/spb/spb-apartamenty-zum-1-4.jpg",
+        "/assets/hotels/catalogue/spb-apartamenty-zum-1.webp"
       ],
       "description": "Двухместные апартаменты в ЖК ЗУМ рядом с «Чёрной речкой». В карточке объекта указаны Wi-Fi и парковка."
     },
@@ -6549,8 +6994,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/assets/istochnik-amenities/pool-1.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/sochi-style-spa.webp",
+        "/assets/hotels/catalogue/sochi-style-spa-room.webp"
       ],
       "description": "Курорт рядом с морем с крытым бассейном, спа и сауной. Завтраки включены в тариф."
     },
@@ -6578,8 +7023,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/brand/assets/assets/room-suite-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/sochi-style-family.webp",
+        "/assets/hotels/catalogue/sochi-style-family-room.webp"
       ],
       "description": "Семейный отель с бассейном, игровой комнатой и детской анимацией."
     },
@@ -6607,8 +7052,8 @@
         "Можно с питомцем"
       ],
       "photos": [
-        "/assets/nearby/mantera/arboretum-1.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/sochi-style-park.webp",
+        "/assets/hotels/catalogue/sochi-style-park-room.webp"
       ],
       "description": "Тихий отель у парка с сауной и бесплатной парковкой. Можно остановиться с питомцем."
     },
@@ -6634,8 +7079,8 @@
         "Завтрак"
       ],
       "photos": [
-        "/assets/istochnik-amenities/restaurant-1.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/sochi-style-food.webp",
+        "/assets/hotels/catalogue/sochi-style-food-room.webp"
       ],
       "description": "Городской отель с рестораном и баром. В пешей доступности кафе и кофейни."
     },
@@ -6662,8 +7107,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-aristokrat-room-2-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/sochi-style-culture.webp",
+        "/assets/hotels/catalogue/sochi-style-culture-room.webp"
       ],
       "description": "Апарт-отель в историческом здании рядом с театром. В номере есть кухня."
     },
@@ -6693,8 +7138,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/assets/istochnik-amenities/fitness-1.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/sochi-style-active.webp",
+        "/assets/hotels/catalogue/sochi-style-active-room.webp"
       ],
       "description": "Отель для активного отдыха в горном районе с фитнес-залом, бассейном и прокатом инвентаря."
     },
@@ -6721,8 +7166,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/moscow-palmira-business-club-room-3-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/moscow-style-yauza.webp",
+        "/assets/hotels/catalogue/moscow-style-yauza-room.webp"
       ],
       "description": "У отеля есть крытый бассейн, спа и ресторан. Завтрак включён в тариф."
     },
@@ -6752,8 +7197,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/moscow-zvezdy-arbata-otel-i-apartamenty-room-2-3.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/moscow-style-lime.webp",
+        "/assets/hotels/catalogue/moscow-style-lime-room.webp"
       ],
       "description": "Семейные апартаменты рядом с парком. В номере есть кухня, а в отеле — детская комната и бассейн."
     },
@@ -6782,8 +7227,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-valo-network-room-3-1.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/spb-style-garden.webp",
+        "/assets/hotels/catalogue/spb-style-garden-room.webp"
       ],
       "description": "Апарт-отель с семейными номерами, кухней и бассейном. Рядом есть кафе и места для прогулок."
     },
@@ -6814,8 +7259,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-ramada-plaza-by-wyndham-st-petersburg-room-3-5.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/spb-style-pier.webp",
+        "/assets/hotels/catalogue/spb-style-pier-room.webp"
       ],
       "description": "Отель рядом с парком с крытым бассейном, спа и сауной."
     },
@@ -6845,6 +7290,8 @@
         "Можно с детьми"
       ],
       "photos": [
+        "/assets/hotels/catalogue/kazan-style-kaban.webp",
+        "/assets/hotels/catalogue/kazan-style-kaban-room.webp",
         "/assets/hotels/kazan/kazan-style-kaban.webp",
         "/assets/hotels/kazan/kazan-style-kaban-room.webp",
         "/assets/hotels/kazan/kazan-style-kaban-breakfast.webp"
@@ -6876,6 +7323,8 @@
         "Можно с детьми"
       ],
       "photos": [
+        "/assets/hotels/catalogue/kazan-style-river.webp",
+        "/assets/hotels/catalogue/kazan-style-river-room.webp",
         "/assets/hotels/kazan/kazan-style-river.webp",
         "/assets/hotels/kazan/kazan-style-river-pool.webp",
         "/assets/hotels/kazan/kazan-style-river-sauna.webp"
@@ -6907,8 +7356,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/moscow-pekin-room-3-4.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/kaliningrad-style-harbor.webp",
+        "/assets/hotels/catalogue/kaliningrad-style-harbor-room.webp"
       ],
       "description": "Отель в историческом здании с бассейном, спа и рестораном."
     },
@@ -6938,8 +7387,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-ligotel-room-3-1.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/kaliningrad-style-courtyard.webp",
+        "/assets/hotels/catalogue/kaliningrad-style-courtyard-room.webp"
       ],
       "description": "Семейный отель с игровой комнатой, анимацией, бассейном и спа."
     },
@@ -6964,8 +7413,8 @@
         "Завтрак"
       ],
       "photos": [
-        "/hotels/rooms/moscow-minima-belorusskaya-room-3-2.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/catalogue/kaliningrad-style-table.webp",
+        "/assets/hotels/catalogue/kaliningrad-style-table-room.webp"
       ],
       "description": "Городской отель с рестораном местной кухни и баром."
     },
@@ -6990,8 +7439,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-arkada-room-2-4.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/kaliningrad-style-loft.webp",
+        "/assets/hotels/catalogue/kaliningrad-style-loft-room.webp"
       ],
       "description": "Апартаменты с кухней в историческом здании рядом с достопримечательностями."
     },
@@ -7019,8 +7468,8 @@
         "Можно с питомцем"
       ],
       "photos": [
-        "/hotels/rooms/spb-aristokrat-room-2-6.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/kaliningrad-style-park.webp",
+        "/assets/hotels/catalogue/kaliningrad-style-park-room.webp"
       ],
       "description": "Небольшой гостевой дом около сквера. Можно приехать с питомцем."
     },
@@ -7051,8 +7500,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/moscow-palmira-business-club-room-3-6.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/altai-style-river.webp",
+        "/assets/hotels/catalogue/altai-style-river-room.webp"
       ],
       "description": "Отель у реки с крытым бассейном, сауной и рестораном."
     },
@@ -7083,8 +7532,8 @@
         "Можно с детьми"
       ],
       "photos": [
-        "/hotels/rooms/spb-valo-business-room-2-2.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/altai-style-mountain.webp",
+        "/assets/hotels/catalogue/altai-style-mountain-room.webp"
       ],
       "description": "База отдыха с бассейном, спа и прокатом инвентаря. Для детей есть игровая комната."
     },
@@ -7115,8 +7564,8 @@
         "Можно с питомцем"
       ],
       "photos": [
-        "/hotels/rooms/moscow-minima-belorusskaya-room-6.jpg",
-        "/brand/assets/assets/room-suite-2.jpg"
+        "/assets/hotels/catalogue/altai-style-meadow.webp",
+        "/assets/hotels/catalogue/altai-style-meadow-room.webp"
       ],
       "description": "База отдыха у леса с бассейном, детской комнатой и бесплатной парковкой."
     },
@@ -7145,8 +7594,8 @@
         "Можно с питомцем"
       ],
       "photos": [
-        "/hotels/rooms/spb-valo-network-room-3-5.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/altai-style-kitchen.webp",
+        "/assets/hotels/catalogue/altai-style-kitchen-room.webp"
       ],
       "description": "Загородный дом с кухней и прокатом инвентаря рядом с маршрутами для прогулок."
     },
@@ -7173,8 +7622,8 @@
         "Парковка"
       ],
       "photos": [
-        "/hotels/rooms/spb-ramada-plaza-by-wyndham-st-petersburg-room-2-4.jpg",
-        "/brand/assets/assets/maidens-premium-king.jpg"
+        "/assets/hotels/catalogue/altai-style-table.webp",
+        "/assets/hotels/catalogue/altai-style-table-room.webp"
       ],
       "description": "Небольшая гостиница у реки с рестораном и завтраком в тарифе."
     },
@@ -7198,7 +7647,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1363419811.webp"
+        "/assets/hotels/sochi-ozon/1363419811.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1363419811.webp"
       ],
       "description": "13 км до центра, 900 м до пляжа.",
       "searchSource": {
@@ -7226,7 +7676,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1672079414.webp"
+        "/assets/hotels/sochi-ozon/1672079414.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1672079414.webp"
       ],
       "description": "12 км до центра.",
       "searchSource": {
@@ -7256,7 +7707,8 @@
         "Спа"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1361914432.webp"
+        "/assets/hotels/sochi-ozon/1361914432.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1361914432.webp"
       ],
       "description": "40 км до центра.",
       "searchSource": {
@@ -7287,7 +7739,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102281325.webp"
+        "/assets/hotels/sochi-ozon/1102281325.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102281325.webp"
       ],
       "description": "20 км до центра, 300 м до пляжа.",
       "searchSource": {
@@ -7317,7 +7770,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1101761768.webp"
+        "/assets/hotels/sochi-ozon/1101761768.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1101761768.webp"
       ],
       "description": "40 км до центра.",
       "searchSource": {
@@ -7350,7 +7804,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/666651306.webp"
+        "/assets/hotels/sochi-ozon/666651306.webp",
+        "/assets/hotels/catalogue/sochi-ozon-666651306.webp"
       ],
       "description": "29 км до центра, 900 м до пляжа.",
       "searchSource": {
@@ -7378,7 +7833,8 @@
         "Спа"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102282171.webp"
+        "/assets/hotels/sochi-ozon/1102282171.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102282171.webp"
       ],
       "description": "27 км до центра, 1,4 км до пляжа.",
       "searchSource": {
@@ -7411,7 +7867,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102034460.webp"
+        "/assets/hotels/sochi-ozon/1102034460.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102034460.webp"
       ],
       "description": "49 км до центра, 500 м до подъёмника.",
       "searchSource": {
@@ -7444,7 +7901,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/614072728.webp"
+        "/assets/hotels/sochi-ozon/614072728.webp",
+        "/assets/hotels/catalogue/sochi-ozon-614072728.webp"
       ],
       "description": "45 км до центра, 200 м до подъёмника.",
       "searchSource": {
@@ -7476,7 +7934,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/989528806.webp"
+        "/assets/hotels/sochi-ozon/989528806.webp",
+        "/assets/hotels/catalogue/sochi-ozon-989528806.webp"
       ],
       "description": "9,4 км до центра, 2 км до пляжа.",
       "searchSource": {
@@ -7509,7 +7968,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1636724377.webp"
+        "/assets/hotels/sochi-ozon/1636724377.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1636724377.webp"
       ],
       "description": "22 км до центра, 300 м до пляжа.",
       "searchSource": {
@@ -7538,7 +7998,8 @@
         "Трансфер"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102034457.webp"
+        "/assets/hotels/sochi-ozon/1102034457.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102034457.webp"
       ],
       "description": "45 км до центра, 500 м до подъёмника.",
       "searchSource": {
@@ -7567,7 +8028,8 @@
         "Трансфер"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/614073585.webp"
+        "/assets/hotels/sochi-ozon/614073585.webp",
+        "/assets/hotels/catalogue/sochi-ozon-614073585.webp"
       ],
       "description": "20 км до центра, 200 м до пляжа.",
       "searchSource": {
@@ -7600,7 +8062,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/615544343.webp"
+        "/assets/hotels/sochi-ozon/615544343.webp",
+        "/assets/hotels/catalogue/sochi-ozon-615544343.webp"
       ],
       "description": "49 км до центра, 500 м до подъёмника.",
       "searchSource": {
@@ -7623,7 +8086,8 @@
         "Wi-Fi"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1593180923.webp"
+        "/assets/hotels/sochi-ozon/1593180923.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1593180923.webp"
       ],
       "description": "500 м до центра.",
       "searchSource": {
@@ -7652,7 +8116,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102034904.webp"
+        "/assets/hotels/sochi-ozon/1102034904.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102034904.webp"
       ],
       "description": "45 км до центра, 1,2 км до подъёмника.",
       "searchSource": {
@@ -7685,7 +8150,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/613316119.webp"
+        "/assets/hotels/sochi-ozon/613316119.webp",
+        "/assets/hotels/catalogue/sochi-ozon-613316119.webp"
       ],
       "description": "45 км до центра, 900 м до подъёмника.",
       "searchSource": {
@@ -7718,7 +8184,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1101761693.webp"
+        "/assets/hotels/sochi-ozon/1101761693.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1101761693.webp"
       ],
       "description": "46 км до центра, 700 м до подъёмника.",
       "searchSource": {
@@ -7751,7 +8218,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/615545525.webp"
+        "/assets/hotels/sochi-ozon/615545525.webp",
+        "/assets/hotels/catalogue/sochi-ozon-615545525.webp"
       ],
       "description": "24 км до центра, 200 м до пляжа.",
       "searchSource": {
@@ -7782,7 +8250,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1747037401.webp"
+        "/assets/hotels/sochi-ozon/1747037401.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1747037401.webp"
       ],
       "description": "44 км до центра, 1,3 км до подъёмника.",
       "searchSource": {
@@ -7815,7 +8284,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1626751602.webp"
+        "/assets/hotels/sochi-ozon/1626751602.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1626751602.webp"
       ],
       "description": "44 км до центра, 200 м до подъёмника.",
       "searchSource": {
@@ -7848,7 +8318,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/659773041.webp"
+        "/assets/hotels/sochi-ozon/659773041.webp",
+        "/assets/hotels/catalogue/sochi-ozon-659773041.webp"
       ],
       "description": "23 км до центра, 100 м до пляжа.",
       "searchSource": {
@@ -7881,7 +8352,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1593180869.webp"
+        "/assets/hotels/sochi-ozon/1593180869.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1593180869.webp"
       ],
       "description": "45 км до центра, 1 км до подъёмника.",
       "searchSource": {
@@ -7912,7 +8384,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1645985505.webp"
+        "/assets/hotels/sochi-ozon/1645985505.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1645985505.webp"
       ],
       "description": "45 км до центра, 900 м до подъёмника.",
       "searchSource": {
@@ -7943,7 +8416,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102034639.webp"
+        "/assets/hotels/sochi-ozon/1102034639.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102034639.webp"
       ],
       "description": "45 км до центра, 900 м до подъёмника.",
       "searchSource": {
@@ -7976,7 +8450,8 @@
         "Бассейн"
       ],
       "photos": [
-        "/assets/hotels/sochi-ozon/1102034454.webp"
+        "/assets/hotels/sochi-ozon/1102034454.webp",
+        "/assets/hotels/catalogue/sochi-ozon-1102034454.webp"
       ],
       "description": "45 км до центра, 700 м до подъёмника.",
       "searchSource": {

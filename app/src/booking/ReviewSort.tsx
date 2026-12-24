@@ -17,16 +17,14 @@ export function sortHotelReviews<T extends {date:string;score:string}>(reviews:T
  if(order==='popular')return [...reviews];
  return [...reviews].sort((a,b)=>order==='recent'?reviewDate(b.date)-reviewDate(a.date):(Number(a.score.replace(',','.'))-Number(b.score.replace(',','.')))*(order==='positive'?-1:1));
 }
-export function ReviewSort({value,onChange,compact=false}:{value:ReviewSortOrder;onChange:(value:ReviewSortOrder)=>void;compact?:boolean}){
+export function ReviewSort({value,onChange}:{value:ReviewSortOrder;onChange:(value:ReviewSortOrder)=>void}){
  const [open,setOpen]=useState(false);
  const label=options.find(([id])=>id===value)![1];
  return <>
-  <button type="button" className={compact?'review-sort-compact sort-icon-chip':isDesktop?'desktop-review-sort':'review-sort'}
+  <button type="button" className={isDesktop?'desktop-review-sort':'review-sort'}
    aria-label={`Сортировка отзывов: ${label}`} aria-haspopup="dialog" aria-expanded={open} data-order={value} onClick={()=>setOpen(true)}>
-   {compact?<Icon name="sort" size={18} inheritColor/>:<>
-    <span>{isDesktop?label:shortLabels[value]}</span>
-    <Icon name="chevron-down" size={16}/>
-   </>}
+   <span>{isDesktop?label:shortLabels[value]}</span>
+   <Icon name="chevron-down" size={16}/>
   </button>
   <SortSheet open={open} onOpenChange={setOpen} title="Сортировка отзывов" label="Порядок отзывов" options={options} value={value} onChange={onChange}/>
  </>;

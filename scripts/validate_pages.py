@@ -43,13 +43,23 @@ for surface in ['prototype','desktop']:
      if p.suffix not in ['.js','.css']:continue
      text=p.read_text()
      assert not re.search(r'''["'`(]/(?:brand|assets|hotels|design-previews)/''',text),p.name
-     for href in re.findall(r'''["'(]('''+BASE+surface+r'''/[^\s"'`()<>{}]+)''',text):
+     for href in re.findall(r'''["'(]('''+BASE+r'''(?:prototype|desktop)/[^\s"'`()<>{}]+)''',text):
          # Dynamic template suffixes aren't statically resolvable; inspect concrete files.
          if '$' in href or not re.search(r'\.(?:svg|png|jpe?g|webp|woff2?|ttf|mp4)$',href):continue
          q=target(href,p.parent)
          assert q.exists(),(p.name,href)
          count+=1
 print(f'OK: project base, entry pages, {count} published links/assets; no root-only app URLs')
+
+# Each gallery is deployed once and shared by both clients.
+for library in ['assets/hotels','hotels']:
+    source=ROOT.parent/'app/public'/library
+    for image in source.rglob('*'):
+        if image.is_file() and not image.name.startswith('.'):
+            target_file=ROOT/'prototype'/library/image.relative_to(source)
+            assert target_file.is_file(),target_file
+    for duplicate in ['desktop','app/public']:
+        assert not (ROOT/duplicate/library).exists(),(duplicate,library)
 
 scenes=json.loads((ROOT/'screens.json').read_text())
 assert len({s['id'] for s in scenes})==len(scenes), 'Duplicate scene ID'

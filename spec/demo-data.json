@@ -173,6 +173,45 @@
       ]
     },
     {
+      "id": "kazan-miras",
+      "name": "Сияние Казанки",
+      "city": "Казань",
+      "hotelDiscountBasisPoints": 500,
+      "hotelPointsProgram": true,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00",
+      "demoMapCoordinates": [
+        49.1146,
+        55.8153
+      ]
+    },
+    {
+      "id": "spb-severnaya",
+      "name": "Северная сюита",
+      "city": "Санкт-Петербург",
+      "hotelDiscountBasisPoints": 500,
+      "hotelPointsProgram": true,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00",
+      "demoMapCoordinates": [
+        30.3218,
+        59.9395
+      ]
+    },
+    {
+      "id": "moscow-prechistenka",
+      "name": "Дом на Пречистенке",
+      "city": "Москва",
+      "hotelDiscountBasisPoints": 500,
+      "hotelPointsProgram": true,
+      "checkInTime": "15:00",
+      "checkOutTime": "12:00",
+      "demoMapCoordinates": [
+        37.5901,
+        55.7425
+      ]
+    },
+    {
       "id": "moscow-izmaylovo-tvoy-otel",
       "name": "Измайлово Гамма, Дельта - ТВОЙ ОТЕЛЬ",
       "city": "Москва",
@@ -1127,6 +1166,72 @@
       "hotelId": "kazan-health",
       "title": "Семейный номер",
       "maxGuests": 3
+    },
+    {
+      "id": "kazan-miras-classic",
+      "hotelId": "kazan-miras",
+      "title": "Классик с видом на сад",
+      "maxGuests": 2
+    },
+    {
+      "id": "kazan-miras-deluxe",
+      "hotelId": "kazan-miras",
+      "title": "Делюкс с видом на Казанку",
+      "maxGuests": 3
+    },
+    {
+      "id": "kazan-miras-suite",
+      "hotelId": "kazan-miras",
+      "title": "Панорамный люкс «Сияние»",
+      "maxGuests": 4
+    },
+    {
+      "id": "spb-severnaya-classic",
+      "hotelId": "spb-severnaya",
+      "title": "Классик с окнами в сад",
+      "maxGuests": 2
+    },
+    {
+      "id": "spb-severnaya-deluxe",
+      "hotelId": "spb-severnaya",
+      "title": "Делюкс с видом на Мойку",
+      "maxGuests": 2
+    },
+    {
+      "id": "spb-severnaya-family",
+      "hotelId": "spb-severnaya",
+      "title": "Семейный номер «Кораблик»",
+      "maxGuests": 4
+    },
+    {
+      "id": "spb-severnaya-suite",
+      "hotelId": "spb-severnaya",
+      "title": "Гранд-люкс «Белые ночи»",
+      "maxGuests": 4
+    },
+    {
+      "id": "moscow-prechistenka-classic",
+      "hotelId": "moscow-prechistenka",
+      "title": "Классик с видом во двор",
+      "maxGuests": 2
+    },
+    {
+      "id": "moscow-prechistenka-deluxe",
+      "hotelId": "moscow-prechistenka",
+      "title": "Делюкс с эркером",
+      "maxGuests": 2
+    },
+    {
+      "id": "moscow-prechistenka-family",
+      "hotelId": "moscow-prechistenka",
+      "title": "Семейный номер с двумя спальнями",
+      "maxGuests": 4
+    },
+    {
+      "id": "moscow-prechistenka-suite",
+      "hotelId": "moscow-prechistenka",
+      "title": "Люкс «Мансарда» с гостиной",
+      "maxGuests": 4
     },
     {
       "id": "moscow-izmaylovo-tvoy-otel-room",
@@ -3858,6 +3963,696 @@
       "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
       "mealPlan": "all_inclusive",
       "baseRateId": "kazan-health-rate"
+    },
+    {
+      "id": "kazan-miras-classic-none",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "standard",
+      "nightlyMinor": 1490000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "kazan-miras-classic-none-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 968500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "kazan-miras-classic-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-classic-breakfast",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "standard",
+      "nightlyMinor": 1790000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "kazan-miras-classic-breakfast-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1163500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "kazan-miras-classic-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-classic-connoisseur",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "hotel_loyalty",
+      "nightlyMinor": 1490000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "requiredHotelLevel": "connoisseur"
+    },
+    {
+      "id": "kazan-miras-classic-half-board",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "standard",
+      "nightlyMinor": 2370000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "kazan-miras-classic-half-board-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1540500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "kazan-miras-classic-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-deluxe-none",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 1950000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "kazan-miras-deluxe-none-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1267500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "kazan-miras-deluxe-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-deluxe-breakfast",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 2250000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "kazan-miras-deluxe-breakfast-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1462500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "kazan-miras-deluxe-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-deluxe-half-board",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 2830000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "kazan-miras-deluxe-half-board-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1839500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "kazan-miras-deluxe-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-suite-none",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-suite",
+      "kind": "standard",
+      "nightlyMinor": 3290000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "kazan-miras-suite-none-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2138500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "kazan-miras-suite-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-suite-breakfast",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-suite",
+      "kind": "standard",
+      "nightlyMinor": 3590000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "kazan-miras-suite-breakfast-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2333500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "kazan-miras-suite-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "kazan-miras-suite-half-board",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-suite",
+      "kind": "standard",
+      "nightlyMinor": 4170000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "kazan-miras-suite-half-board-friendly",
+      "hotelId": "kazan-miras",
+      "roomId": "kazan-miras-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2710500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "kazan-miras-suite-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-classic-none",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "standard",
+      "nightlyMinor": 1590000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "spb-severnaya-classic-none-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1033500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "spb-severnaya-classic-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-classic-breakfast",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "standard",
+      "nightlyMinor": 1930000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "spb-severnaya-classic-breakfast-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1254500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "spb-severnaya-classic-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-classic-connoisseur",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "hotel_loyalty",
+      "nightlyMinor": 1590000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "requiredHotelLevel": "connoisseur"
+    },
+    {
+      "id": "spb-severnaya-classic-half-board",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "standard",
+      "nightlyMinor": 2610000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "spb-severnaya-classic-half-board-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1696500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "spb-severnaya-classic-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-deluxe-none",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 2240000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "spb-severnaya-deluxe-none-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1456000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "spb-severnaya-deluxe-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-deluxe-breakfast",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 2580000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "spb-severnaya-deluxe-breakfast-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1677000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "spb-severnaya-deluxe-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-deluxe-half-board",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 3260000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "spb-severnaya-deluxe-half-board-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2119000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "spb-severnaya-deluxe-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-family-none",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-family",
+      "kind": "standard",
+      "nightlyMinor": 2890000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "spb-severnaya-family-none-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-family",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1878500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "spb-severnaya-family-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-family-breakfast",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-family",
+      "kind": "standard",
+      "nightlyMinor": 3230000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "spb-severnaya-family-breakfast-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-family",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2099500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "spb-severnaya-family-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-family-half-board",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-family",
+      "kind": "standard",
+      "nightlyMinor": 3910000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "spb-severnaya-family-half-board-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-family",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2541500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "spb-severnaya-family-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-suite-none",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-suite",
+      "kind": "standard",
+      "nightlyMinor": 4250000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "spb-severnaya-suite-none-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2762500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "spb-severnaya-suite-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-suite-breakfast",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-suite",
+      "kind": "standard",
+      "nightlyMinor": 4590000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "spb-severnaya-suite-breakfast-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2983500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "spb-severnaya-suite-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "spb-severnaya-suite-half-board",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-suite",
+      "kind": "standard",
+      "nightlyMinor": 5270000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "spb-severnaya-suite-half-board-friendly",
+      "hotelId": "spb-severnaya",
+      "roomId": "spb-severnaya-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 3425500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "spb-severnaya-suite-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-classic-none",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "standard",
+      "nightlyMinor": 1790000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "moscow-prechistenka-classic-none-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1163500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "moscow-prechistenka-classic-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-classic-breakfast",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "standard",
+      "nightlyMinor": 2170000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "moscow-prechistenka-classic-breakfast-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1410500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "moscow-prechistenka-classic-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-classic-connoisseur",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "hotel_loyalty",
+      "nightlyMinor": 1790000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "requiredHotelLevel": "connoisseur"
+    },
+    {
+      "id": "moscow-prechistenka-classic-half-board",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "standard",
+      "nightlyMinor": 2930000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "moscow-prechistenka-classic-half-board-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-classic",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1904500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "moscow-prechistenka-classic-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-deluxe-none",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 2360000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "moscow-prechistenka-deluxe-none-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1534000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "moscow-prechistenka-deluxe-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-deluxe-breakfast",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 2740000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "moscow-prechistenka-deluxe-breakfast-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 1781000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "moscow-prechistenka-deluxe-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-deluxe-half-board",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-deluxe",
+      "kind": "standard",
+      "nightlyMinor": 3500000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "moscow-prechistenka-deluxe-half-board-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-deluxe",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2275000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "moscow-prechistenka-deluxe-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-family-none",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-family",
+      "kind": "standard",
+      "nightlyMinor": 3130000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "moscow-prechistenka-family-none-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-family",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2034500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "moscow-prechistenka-family-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-family-breakfast",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-family",
+      "kind": "standard",
+      "nightlyMinor": 3510000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "moscow-prechistenka-family-breakfast-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-family",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2281500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "moscow-prechistenka-family-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-family-half-board",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-family",
+      "kind": "standard",
+      "nightlyMinor": 4270000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "moscow-prechistenka-family-half-board-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-family",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2775500,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "moscow-prechistenka-family-half-board",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-suite-none",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-suite",
+      "kind": "standard",
+      "nightlyMinor": 4480000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none"
+    },
+    {
+      "id": "moscow-prechistenka-suite-none-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 2912000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "none",
+      "baseRateId": "moscow-prechistenka-suite-none",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-suite-breakfast",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-suite",
+      "kind": "standard",
+      "nightlyMinor": 4860000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast"
+    },
+    {
+      "id": "moscow-prechistenka-suite-breakfast-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 3159000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "breakfast",
+      "baseRateId": "moscow-prechistenka-suite-breakfast",
+      "friendlyRateBadgeOnly": true
+    },
+    {
+      "id": "moscow-prechistenka-suite-half-board",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-suite",
+      "kind": "standard",
+      "nightlyMinor": 5620000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board"
+    },
+    {
+      "id": "moscow-prechistenka-suite-half-board-friendly",
+      "hotelId": "moscow-prechistenka",
+      "roomId": "moscow-prechistenka-suite",
+      "kind": "friendly_rate",
+      "nightlyMinor": 3653000,
+      "freeCancellationUntil": "2026-11-09T15:00:00+03:00",
+      "mealPlan": "half_board",
+      "baseRateId": "moscow-prechistenka-suite-half-board",
+      "friendlyRateBadgeOnly": true
     },
     {
       "id": "moscow-izmaylovo-tvoy-otel-rate-friendly",
@@ -6608,6 +7403,72 @@
       "remaining": 8
     },
     {
+      "roomId": "kazan-miras-classic",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 8
+    },
+    {
+      "roomId": "kazan-miras-deluxe",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 5
+    },
+    {
+      "roomId": "kazan-miras-suite",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 2
+    },
+    {
+      "roomId": "spb-severnaya-classic",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 9
+    },
+    {
+      "roomId": "spb-severnaya-deluxe",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 6
+    },
+    {
+      "roomId": "spb-severnaya-family",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 4
+    },
+    {
+      "roomId": "spb-severnaya-suite",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 2
+    },
+    {
+      "roomId": "moscow-prechistenka-classic",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 9
+    },
+    {
+      "roomId": "moscow-prechistenka-deluxe",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 6
+    },
+    {
+      "roomId": "moscow-prechistenka-family",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 4
+    },
+    {
+      "roomId": "moscow-prechistenka-suite",
+      "from": "2026-10-27",
+      "to": "2027-12-31",
+      "remaining": 2
+    },
+    {
       "roomId": "moscow-izmaylovo-tvoy-otel-room",
       "from": "2026-10-27",
       "to": "2027-12-31",
@@ -7584,6 +8445,66 @@
       "hotelId": "orbit-sea",
       "title": "Спа-программа",
       "unitPriceMinor": 480000
+    },
+    {
+      "id": "kazan-miras-early",
+      "hotelId": "kazan-miras",
+      "title": "Ранний заезд",
+      "unitPriceMinor": 250000,
+      "stayTime": {
+        "kind": "arrival",
+        "time": "10:00"
+      }
+    },
+    {
+      "id": "kazan-miras-late",
+      "hotelId": "kazan-miras",
+      "title": "Поздний выезд",
+      "unitPriceMinor": 300000,
+      "stayTime": {
+        "kind": "departure",
+        "time": "15:00"
+      }
+    },
+    {
+      "id": "spb-severnaya-early",
+      "hotelId": "spb-severnaya",
+      "title": "Ранний заезд",
+      "unitPriceMinor": 320000,
+      "stayTime": {
+        "kind": "arrival",
+        "time": "10:00"
+      }
+    },
+    {
+      "id": "spb-severnaya-late",
+      "hotelId": "spb-severnaya",
+      "title": "Поздний выезд",
+      "unitPriceMinor": 360000,
+      "stayTime": {
+        "kind": "departure",
+        "time": "15:00"
+      }
+    },
+    {
+      "id": "moscow-prechistenka-early",
+      "hotelId": "moscow-prechistenka",
+      "title": "Ранний заезд",
+      "unitPriceMinor": 350000,
+      "stayTime": {
+        "kind": "arrival",
+        "time": "10:00"
+      }
+    },
+    {
+      "id": "moscow-prechistenka-late",
+      "hotelId": "moscow-prechistenka",
+      "title": "Поздний выезд",
+      "unitPriceMinor": 400000,
+      "stayTime": {
+        "kind": "departure",
+        "time": "15:00"
+      }
     }
   ],
   "paymentState": {

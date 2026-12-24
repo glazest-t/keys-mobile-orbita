@@ -1,3 +1,4 @@
+import {cityHotelServices} from './cityHotelProfiles.ts';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {tripEditorialText} from '../../../prototype/domain/tripEditorialText.mjs';
 import {mealIncludesBreakfast} from './searchFacets.ts';
@@ -10,6 +11,7 @@ import {isBookingBreakfast} from './bookingAddOns.ts';
 
 // Working demo settings; a real hotel integration supplies these capabilities.
 export const serviceSettings:Record<string,{breakfastOrder:boolean;roomBreakfast:boolean;breakfastMinor:number;roomBreakfastMinor:number;earlyRequest:boolean}>={
+ ...cityHotelServices,
  'orbit-sea':{breakfastOrder:true,roomBreakfast:true,breakfastMinor:150000,roomBreakfastMinor:180000,earlyRequest:true},
  'pine-sochi':{breakfastOrder:true,roomBreakfast:true,breakfastMinor:150000,roomBreakfastMinor:180000,earlyRequest:false},
  'lighthouse-sochi':{breakfastOrder:true,roomBreakfast:true,breakfastMinor:150000,roomBreakfastMinor:180000,earlyRequest:false},

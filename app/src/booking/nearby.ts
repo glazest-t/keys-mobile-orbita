@@ -1,3 +1,6 @@
+import {severnayaId,severnayaImage} from './severnaya.ts';
+import {prechistenkaId,houseImage} from './prechistenka.ts';
+import {mirasId,mirasImage} from './miras.ts';
 import {tripEditorialText} from '../../../prototype/domain/tripEditorialText.mjs';
 import snapshot from '../../../spec/nearby-places.json' with {type:'json'};
 import photos from '../../../spec/nearby-photos.json' with {type:'json'};
@@ -27,6 +30,26 @@ const nearbyExamples=[
  {slug:'museum',name:'Музей «Истории квартала»',category:'Музеи',categoryLabel:'Музей',icon:'museum',about:'Небольшая коллекция старых фотографий и предметов, посвящённая повседневной жизни района.',east:340,north:-590},
 ] as const;
 
+const illustration=(key:'promenade'|'pier'|'gallery')=>({url:mirasImage(key),credit:'Иллюстрация',illustrative:true});
+const mirasExamples=[
+ {slug:'promenade',photo:illustration('promenade'),name:'Набережная Казанки',category:'Прогулки',categoryLabel:'Набережная',icon:'park',about:'С дорожки вдоль реки видно Казанский кремль. На скамейках под берёзами удобно отдохнуть после прогулки.',east:75,north:-80},
+ {slug:'pier',photo:illustration('pier'),name:'Речной причал',category:'Прогулки',categoryLabel:'Причал',icon:'park',about:'В небольшой заводи у деревянного настила швартуются парусники. Вечером с причала хорошо видно закат над рекой.',east:-340,north:-40},
+ {slug:'gallery',photo:illustration('gallery'),name:'Галерея «Узор»',category:'Культура',categoryLabel:'Галерея',icon:'museum',about:'В зале у арочного окна собраны вышитые панно и керамика казанских мастеров. На тканях и посуде можно отыскать один и тот же узор с тюльпанами.',east:440,north:210},
+] as const;
+const houseIllustration=(key:'lane'|'gallery'|'park')=>({url:houseImage(key),credit:'Иллюстрация',illustrative:true});
+const houseExamples=[
+ {slug:'lane',photo:houseIllustration('lane'),name:'Переулки Пречистенки',category:'Прогулки',categoryLabel:'Пешеходный маршрут',icon:'park',about:'Если свернуть с Пречистенки, за чугунными оградами видны сады и старые особняки. На фасадах поищите сохранившиеся витражи и лепные цветы.',east:155,north:65},
+ {slug:'gallery',photo:houseIllustration('gallery'),name:'Мастерская «Северное окно»',category:'Музеи',categoryLabel:'Музей-мастерская',icon:'museum',about:'В мастерской у окна стоит мольберт с незаконченной картиной. Рядом можно рассмотреть этюды московских дворов и найти на них знакомые переулки.',east:-210,north:235},
+ {slug:'park',photo:houseIllustration('park'),name:'Липовый сквер',category:'Прогулки',categoryLabel:'Сквер',icon:'park',about:'В глубине сквера за липами прячется белая беседка. Вдоль аллеи стоят скамейки, на которых приятно посидеть с книгой.',east:-370,north:-220},
+] as const;
+const petersburgIllustration=(key:'quay'|'theatre'|'museum')=>({url:severnayaImage(key),credit:'Иллюстрация',illustrative:true});
+const petersburgExamples=[
+ {slug:'quay',photo:petersburgIllustration('quay'),name:'Набережная Мойки',category:'Прогулки',categoryLabel:'Набережная',icon:'park',about:'У чугунной ограды удобно остановиться и посмотреть, как катера проходят под мостом. Вечером в воде отражаются фонари и разноцветные фасады.',east:55,north:60},
+ {slug:'museum',photo:petersburgIllustration('museum'),name:'Музей «Музыка в шкатулке»',category:'Музеи',categoryLabel:'Музей',icon:'museum',about:'В двух залах собраны музыкальные шкатулки и патефоны. Экскурсовод заводит механизм и показывает, как зубцы гребёнки извлекают звуки.',east:320,north:-110},
+ {slug:'theatre',photo:petersburgIllustration('theatre'),name:'Театр «Малый ярус»',category:'Культура',categoryLabel:'Камерный театр',icon:'museum',about:'В зале с бархатными креслами и небольшим балконом ставят спектакли по рассказам петербургских писателей. По выходным бывают дневные представления для детей.',east:-290,north:-340},
+] as const;
+type CityExample=Omit<NearbyPlace,'id'|'coordinates'|'radialDistanceMeters'>&{slug:string;east:number;north:number};
+const cityExamples=new Map<string,readonly CityExample[]>([[mirasId,mirasExamples],[prechistenkaId,houseExamples],[severnayaId,petersburgExamples]]);
 export function hotelNearbyPlaces(hotelId:string):NearbyPlace[]{
  const places=nearbyPlaces(hotelId);
  if(places.length)return places;
@@ -34,7 +57,8 @@ export function hotelNearbyPlaces(hotelId:string):NearbyPlace[]{
  if(!location)return [];
  const [longitude,latitude]=location.coordinates;
  const metersPerLongitude=111320*Math.cos(latitude*Math.PI/180);
- return nearbyExamples.map(({slug,east,north,...place})=>({
+ const examples=cityExamples.get(hotelId)??nearbyExamples;
+ return examples.map(({slug,east,north,...place})=>({
   ...place,id:`${hotelId}-demo-${slug}`,demo:true,
   coordinates:[longitude+east/metersPerLongitude,latitude+north/111320],
   radialDistanceMeters:Math.round(Math.hypot(east,north)),

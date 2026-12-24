@@ -1,3 +1,4 @@
+import {cityHotelProfile} from './cityHotelProfiles.ts';
 import {DeferredImage} from '../DeferredImage';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {useId,useRef,useState} from 'react';
@@ -34,7 +35,7 @@ export function HotelFacilities({amenities,hotelId,showPopular=true}:{amenities:
  });
  const visibleGroups=groups.filter(group=>facilities.some(item=>item.group===group));
  const popular=showPopular?facilities.filter(item=>item.photos.length>0).slice(0,6):[];
- const facilityGroups:HotelFacilityGroup[]=hotelId==='orbit-sea'?manteraFacilities:visibleGroups.map(group=>({...group,items:facilities.filter(item=>item.group===group).map(({label})=>({label:label==='Круглосуточная стойка регистрации'?'Стойка регистрации':label==='Уборка по запросу'?'Уборка':label,...facilityDetails(label,hotelId)}))}));
+ const facilityGroups:HotelFacilityGroup[]=cityHotelProfile(hotelId)?.facilities??(hotelId==='orbit-sea'?manteraFacilities:visibleGroups.map(group=>({...group,items:facilities.filter(item=>item.group===group).map(({label})=>({label:label==='Круглосуточная стойка регистрации'?'Стойка регистрации':label==='Уборка по запросу'?'Уборка':label,...facilityDetails(label,hotelId)}))})));
  const showAllButton=!isDesktop&&(facilityGroups.length>3||facilityGroups.some(group=>group.items.length>1));
  const compact=!expanded&&showAllButton;
  const shownGroups=compact?facilityGroups.slice(0,3).map(group=>({...group,items:group.items.slice(0,1)})):facilityGroups;

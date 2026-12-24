@@ -11,14 +11,14 @@ const state=()=>({...initialCommerce(),search:{city:'Казань',checkIn:'2026
 const ids=s=>discoveryOffers(s,null).map(v=>v.h.id);
 const filtered=(...filters)=>({...state(),searchFilters:filters});
 test('Каталог содержит восемь доступных типов с явными характеристиками',()=>{
- const offers=discoveryOffers(state(),null);assert.equal(offers.length,8);assert.equal(new Set(offers.map(v=>hotelFacets(v.h.id).type)).size,8);
+ const offers=discoveryOffers(state(),null);assert.equal(offers.length,9);assert.equal(new Set(offers.map(v=>hotelFacets(v.h.id).type)).size,8);
  for(const {h,q} of offers){const photos=hotelVisual(h.id).photos;assert.equal(new Set(photos).size,photos.length);const d=startDraft(state(),h.id,'test');assert.ok(roomFacets(d.draft.roomId));assert.equal(quoteDraft(d,null).lodgingMinor,q.lodgingMinor);}
 });
 test('OR внутри типа, AND между группами; удобства требуют все выбранные',()=>{
  assert.deepEqual(ids(filtered(token('Тип размещения','Квартира'),token('Тип размещения','Загородный дом'))),['kazan-apartment','kazan-country']);
  assert.deepEqual(ids(filtered(token('Тип размещения','Квартира'),token('Тип размещения','Загородный дом'),token('Возможности бронирования','Можно курить'))),['kazan-country']);
- assert.deepEqual(ids(filtered(token('Общие удобства','Бассейн'),token('Общие удобства','Лифт'))),['kazan-city','kazan-health']);
- assert.deepEqual(ids(filtered(token('Парковка','Бесплатная парковка'),token('Общие удобства','Лифт'))),[]);
+ assert.deepEqual(ids(filtered(token('Общие удобства','Бассейн'),token('Общие удобства','Лифт'))),['kazan-miras','kazan-city','kazan-health']);
+ assert.deepEqual(ids(filtered(token('Парковка','Бесплатная парковка'),token('Общие удобства','Лифт'))),['kazan-miras']);
 });
 test('Счётчики и оснащение совпадают на одном доступном номере',()=>{
  assert.deepEqual(ids(filtered('Спальни: 3','Ванные комнаты: 2','Кровати: 5')),['kazan-country']);
@@ -56,7 +56,7 @@ test('Пересчёт периода, пустые и обратные гран
 test('Все шесть сортировок сохраняют состав, равные значения сохраняют порядок',()=>{
  const baseline=ids(state());for(const key of ['recommended','stars-desc','stars-asc','reviews-desc','price','price-desc'])assert.deepEqual([...ids({...state(),searchSort:key})].sort(),[...baseline].sort());
  const ascending=discoveryOffers({...state(),searchSort:'stars-asc'},null);assert.equal(hotelVisual(ascending[0].h.id).stars,0);assert.deepEqual(ascending.slice(0,2).map(v=>v.h.id),['kazan-apartment','kazan-country']);
- const reviews=discoveryOffers({...state(),searchSort:'reviews-desc'},null);assert.equal(reviews[0].h.id,'kazan-apartment');assert.equal(reviews[1].h.id,'kazan-country');
+ const reviews=discoveryOffers({...state(),searchSort:'reviews-desc'},null);assert.deepEqual(reviews.slice(0,3).map(v=>v.h.id),['kazan-miras','kazan-apartment','kazan-country']);
  const prices=discoveryOffers({...state(),searchSort:'price'},null).map(v=>v.q.lodgingMinor);assert.deepEqual(prices,[...prices].sort((a,b)=>a-b));
  assert.equal(sortKey('rating-asc'),'stars-asc');assert.equal(sortKey('Сначала дороже'),'price-desc');
  for(const desc of [false,true]){assert.ok(compareNumber(undefined,0,desc)>0);assert.ok(compareNumber(0,NaN,desc)<0);assert.equal(compareNumber('4,8',4.8,desc),0);}
@@ -66,7 +66,7 @@ test('Быстрый фильтр синхронизирован с катало
  assert.deepEqual(normalizeFilters(['С завтраком','Завтрак включён','С бассейном']),['Питание: Завтрак включён','Общие удобства: Бассейн']);
 });
 test('Районы отсортированы и пересекаются с фильтрами; поиск по району/названию',()=>{
- assert.deepEqual(districtsFor(state()),['Вахитовский','Кировский','Московский','Советский']);
+ assert.deepEqual(districtsFor(state()),['Вахитовский','Кировский','Московский','Ново-Савиновский','Советский']);
  assert.deepEqual(ids({...filtered(token('Тип размещения','Квартира')),searchDistrict:{city:'Казань',name:'Советский'}}),['kazan-apartment']);
  assert.deepEqual(ids({...filtered(token('Тип размещения','Квартира')),searchDistrict:{city:'Казань',name:'Кировский'}}),[]);
  assert.deepEqual(ids({...state(),search:{...state().search,city:'РАВНОВЕСИЕ'}}),['kazan-health']);

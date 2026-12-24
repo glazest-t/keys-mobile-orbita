@@ -1,4 +1,5 @@
-import {eligibleTripIdeaRates,tripIdeaDefinitions,tripIdeaPhoto,tripIdeaSearch} from './tripIdeas.ts';
+import {cataloguePair} from './cataloguePhotos.ts';
+import {eligibleTripIdeaRates,tripIdeaDefinitions,tripIdeaSearch} from './tripIdeas.ts';
 
 const profiles={
  season:{city:'Санкт-Петербург',coordinates:[30.12,60.18],type:'База отдыха',room:'Домик на двоих',capacity:2,meal:'none',
@@ -46,7 +47,7 @@ const entries=tripIdeaDefinitions.flatMap(idea=>eligibleTripIdeaRates(idea).map(
  };
  const visual={
   styles:[],location:profile.city,address:profile.city,distance:idea.id==='car'?'В центре города':'',
-  stars:0,rating:4.7,reviews:32+index*11,amenities,photos:[tripIdeaPhoto(item.photo)],description:terms,
+  stars:0,rating:4.7,reviews:32+index*11,amenities,photos:cataloguePair(id),description:terms,
  };
  return {ideaId:idea.id,hotel,room,rate,facets,visual,availability:{roomId,from:'2026-01-01',to:'2099-12-31',availableFrom:'2026-01-01',remaining:3}};
 }));
