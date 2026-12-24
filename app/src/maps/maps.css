@@ -40,3 +40,59 @@
 @media(hover:hover){
  :is(.map-list-button,.map-expand,.nearby-location-expand):hover{border-color:#b9c9ff;box-shadow:0 5px 16px #10132030}
 }
+
+/* Surfaces above the night map need a visible edge even over dark water. */
+html[data-app-theme="dark"] :is(.expanded-results-map,.gis-map) {
+ --map-edge:#7187a6;
+ --map-shadow:0 4px 14px #050d1e66;
+ background:#172234;
+}
+html[data-app-theme="dark"] .expanded-results-map :is(.map-query,.favorite-map-heading,.map-hotel-card,.map-empty) {
+ background:var(--theme-card);
+ box-shadow:inset 0 0 0 1px var(--map-edge),var(--map-shadow);
+}
+html[data-app-theme="dark"] :is(.expanded-results-map header>.k-icon-button,.gis-map .gis-zoom) {
+ border:1px solid var(--map-edge);
+ box-shadow:var(--map-shadow);
+}
+html[data-app-theme="dark"] .gis-map .gis-price-pin {
+ border-color:#92aacc;
+ box-shadow:var(--map-shadow);
+}
+html[data-app-theme="dark"] .gis-map .gis-price-pin.has-discount {
+ background:#392138;
+ color:#ffb1d5;
+ border-color:#ff84bf;
+}
+html[data-app-theme="dark"] .gis-map .gis-price-pin.selected {
+ color:#fff;
+ background:#2f5bff;
+ border-color:#fff;
+ box-shadow:0 0 0 1px white,0 4px 16px #07142eb3;
+}
+html[data-app-theme="dark"] .gis-map .gis-pin-discount {
+ background:#b91466;
+ font:600 11px/14px Onest,sans-serif;
+}
+html[data-app-theme="dark"] .gis-map .selected .gis-pin-discount {
+ background:#fff;
+ color:#a50e57;
+}
+html[data-app-theme="dark"] .gis-map .gis-price-pin:focus-visible {outline-color:#fff!important}
+html[data-app-theme="dark"] .gis-map .gis-zoom button+button {border-color:var(--map-edge)}
+.gis-price-leader {
+ display:block;height:1px;background:#d3dfffb3;
+ transform-origin:left center;pointer-events:none;
+}
+.gis-price-leader::before {
+ content:"";display:block;width:5px;height:5px;border-radius:50%;background:#d3dfff;transform:translate(-50%,-40%);
+}
+html[data-app-theme="dark"] .expanded-results-map .map-filter-rail .filter-chip:not(.selected):not([aria-pressed=true]){
+ border-color:var(--map-edge);
+ box-shadow:var(--map-shadow);
+}
+html[data-app-theme="dark"] .expanded-results-map::before{
+ content:"";position:absolute;inset:0 0 auto;z-index:4;
+ height:calc(var(--device-safe-area-top,0px) + 32px);
+ background:linear-gradient(#101722e6,transparent);pointer-events:none;
+}

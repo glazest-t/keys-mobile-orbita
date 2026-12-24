@@ -154,3 +154,37 @@ test('В санатории сумма и кнопка сохраняют офо
  await expect(amount).toHaveText(price);
  expect(await style(true)).toEqual(original);
 });
+
+test('На развёрнутой карте скидка и обе цены совпадают с карточкой в выдаче',async({page})=>{
+ await page.goto('/?catalogue=results-style-petersburg&variant=current&text=edited#results');
+ const listPrice=page.locator('.hotel-list-card[data-hotel-id="spb-severnaya"] .discovery-price').first();
+ await expect(listPrice.locator('b')).toHaveText('−5%');
+ const original=await listPrice.locator('s').innerText();
+ const current=await listPrice.locator('strong').innerText();
+ await page.getByRole('button',{name:'Развернуть карту',exact:true}).click();
+ const card=page.locator('.expanded-results-map .map-hotel-card');
+ await expect(card).toContainText('Северная сюита');
+ await expect(card.locator('.discovery-price s')).toHaveText(original);
+ await expect(card.locator('.discovery-price strong')).toHaveText(current);
+ await expect(card.locator('.discovery-price b')).toHaveText('−5%');
+});
+
+test('В избранном на карте видны скидка и цена до скидки',async({page})=>{
+ await page.goto('/?catalogue=favorite-map&variant=current&text=edited#favorite-map');
+ const card=page.locator('.favorite-map .map-hotel-card');
+ await expect(card).toContainText('Mantera Resort & Congress');
+ await expect(card.locator('.discovery-price b')).toHaveText('−5%');
+ await expect(card.locator('.discovery-price s')).toContainText('₽');
+});
+
+test('Мини-карта выдачи и карта отеля следуют общей теме до разворачивания',async({page})=>{
+ await page.route('https://mapgl.2gis.com/api/js/**',route=>route.abort());
+ await page.emulateMedia({colorScheme:'dark'});
+ await page.goto('/?catalogue=results-style-petersburg&variant=current&theme=system#results');
+ const preview=page.locator('.source-map .gis-map').first();
+ await expect(preview).toHaveAttribute('data-map-style','maps/keys-dark.json');
+ await page.emulateMedia({colorScheme:'light'});
+ await expect(preview).toHaveAttribute('data-map-style','maps/keys-light.json');
+ await page.goto('/?catalogue=booking-hotel&variant=current&theme=dark#booking-flow');
+ await expect(page.locator('.nearby-hotel-preview .gis-map').first()).toHaveAttribute('data-map-style','maps/keys-dark.json');
+});

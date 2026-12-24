@@ -1,3 +1,4 @@
+import {manteraPhotoBySrc} from './manteraPhotos';
 import {useLayoutEffect,useRef} from 'react';
 import {useDrag} from '@use-gesture/react';
 import {animate,motion,useMotionValue,useReducedMotion} from 'motion/react';
@@ -75,7 +76,7 @@ export function FullscreenPhotoGallery({title,photos,selected,onSelect,subject}:
   }}>
    <header className="fullscreen-photo-header">
     <IconButton name="back" inheritColor label="Закрыть галерею" onClick={()=>onSelect(null)}/>
-    {selected!==null&&<span aria-live="polite" aria-atomic="true">{selected+1} из {photos.length}{photo?.illustrative&&' · Иллюстрация'}</span>}
+    {selected!==null&&<span aria-live="polite" aria-atomic="true">{selected+1} из {photos.length}{photo&&(photo.illustrative??manteraPhotoBySrc.get(photo.src)?.illustrative)&&' · Иллюстрация'}</span>}
    </header>
    {photo&&selected!==null&&<div className="fullscreen-photo-stage" ref={stage} {...bindSwipe()}>
     <motion.div className="fullscreen-photo-track" style={{x:offset}}>

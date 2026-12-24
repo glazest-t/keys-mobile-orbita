@@ -167,7 +167,8 @@
  background:linear-gradient(130deg,var(--k-action-pressed) 10%,var(--k-action-primary) 62%,#7baeff);
 }
 .hotel-card-highlight::after{
- inset:-40% 0 0 calc(var(--rim) * 1.4);
+ /* Bleed the fill past WebKit's antialiased mask edge, keeping the flat top in place. */
+ inset:calc(-40% - .4px) 0 -1px calc(var(--rim) * 1.4);
  background:var(--k-surface-card);
 }
 @container hotel-photo-footer (width < 235px){

@@ -2,7 +2,7 @@ import {severnayaImage,severnayaRestaurant} from './severnaya.ts';
 import {houseImage,prechistenkaRestaurant} from './prechistenka.ts';
 import {mirasImage} from './miras.ts';
 import {photosForHotel} from './hotelFacilityPhotos.ts';
-import {MANTERA_COVER} from './presentation.ts';
+import {MANTERA_LOBBY} from './manteraPhotos.ts';
 import type {ChatAction,TripMessage} from './trip.ts';
 
 export const agentExamples=[
@@ -60,7 +60,7 @@ export function manteraAnswer(question:string,breakfast?:ChatBlock):AgentAnswer|
  const photos=photosForHotel('orbit-sea');
  if(/лобби|вестибюл/.test(question)){
   return {text:'Так выглядит лобби. Рядом со стойкой регистрации можно отдохнуть с дороги.',
-   photos:[{src:MANTERA_COVER,label:'Лобби отеля Mantera Resort & Congress'}]};
+   photos:[{src:MANTERA_LOBBY,label:'Лобби отеля Mantera Resort & Congress'}]};
  }
  if(/провести утро|заняться утром|планы на утро/.test(question)){
   return {

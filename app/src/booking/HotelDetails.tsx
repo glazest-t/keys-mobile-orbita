@@ -13,14 +13,13 @@ import {useNovember} from '../usePrototypeVariant';
 import {RatingBadge} from './RatingBadge';
 import {HotelReviewScore} from './HotelReviewScore';
 import {ReviewSort,sortHotelReviews,type ReviewSortOrder} from './ReviewSort';
-import {cataloguePhoto} from './cataloguePhotos';
 import {hotelSearchSource} from './searchFacets';
 import {RouteOrigin} from './RouteOrigin';
 import {createContext,useContext,useState,type ReactNode} from 'react';
 import {MobileScroll,Carousel,BottomSheet,useFlow,type FlowScreen} from '../mobile';
 import {Button,Icon,IconButton,Row} from '../ui';
 import {catalog,type Commerce} from './model';
-import {hotelGalleryPhoto,hotelVisual,hotelReviews,hotelReviewTags,MANTERA_COVER} from './presentation';
+import {hotelGalleryPhoto,hotelVisual,hotelReviews,hotelReviewTags} from './presentation';
 import {HotelMap} from '../maps/HotelMap';
 import {twoGisPlaceUrl,hotelLocation,cityCenter} from '../maps/locations';
 import {TwoGisMap} from '../maps/TwoGisMap';
@@ -29,17 +28,6 @@ import {routeDuration,routeDistance,type TravelMode} from '../maps/routing';
 import {NearbyPlaces} from './NearbyPlaces';
 import './details.css';
 export type HotelDetail='gallery'|'reviews'|'nearby'|'route';
-const photo=(id:string)=>`https://directus.manteratravel.ru/assets/${id}?fit=cover&width=600&quality=80`;
-const manteraPhotos=[
- {src:MANTERA_COVER,label:'Лобби отеля',category:'Интерьер'},
- hotelGalleryPhoto('orbit-sea',cataloguePhoto('orbit-sea'),1),
- {src:photo('df48b87e-948a-4a65-bfad-1633f5257cd1'),label:'Премиум с видом на море',category:'Номера'},
- {src:photo('ed67b832-2e82-4e5f-bf10-9ad15d9481ab'),label:'Полулюкс с видом на море',category:'Номера'},
- {src:photo('e512f84a-c876-4ab6-a4bc-b332a2163c31'),label:'Делюкс с видом на море',category:'Номера'},
- {src:photo('2cf9ade7-fdfe-4332-8607-51a869f276df'),label:'Полулюкс с гидромассажной ванной',category:'Номера'},
- {src:photo('95af3a59-a7d6-4f72-a1c7-26b4d63d5f51'),label:'Президентский люкс',category:'Номера'},
- {src:photo('0b6b2ffd-16c1-4c76-96c4-44bd89514c70'),label:'Стандарт с видом на горы',category:'Номера'},
-];
 const DetailContext=createContext<{commerce:Commerce;reviewOrder:ReviewSortOrder;setReviewOrder:(order:ReviewSortOrder)=>void;routeMode:number;setRouteMode:(mode:number)=>void;initialPlaceId?:string;initialMapOpen?:boolean;activeTab:'find'|'trips';category:string;setCategory:(v:string)=>void;onNavigate:(route:string)=>void;onBack?:()=>void;backLabel?:string;origin:string;setOrigin:(v:string)=>void;recentOrigins:string[];setRecentOrigins:(v:string[])=>void}|null>(null);
 export function HotelDetailProvider({commerce,onNavigate,children,onBack,backLabel,initialPlaceId,initialMapOpen,activeTab='find'}:{initialPlaceId?:string;initialMapOpen?:boolean;activeTab?:'find'|'trips';commerce:Commerce;onNavigate:(route:string)=>void;children:ReactNode;onBack?:()=>void;backLabel?:string}){
  const [reviewOrder,setReviewOrder]=useState<ReviewSortOrder>('popular');
@@ -67,7 +55,7 @@ function DetailHeader({kind}:{kind:HotelDetail}){
  </header>;
 }
 function galleryFor(id:string,photos:string[]){
- return cityHotelProfile(id)?.gallery??(id==='orbit-sea'?manteraPhotos:photos.map((src,i)=>hotelGalleryPhoto(id,src,i)));
+ return cityHotelProfile(id)?.gallery??photos.map((src,i)=>hotelGalleryPhoto(id,src,i));
 }
 function GalleryFooter(){const november=useNovember();const {hotel,visual,category,setCategory}=useDetails();if(november)return null;
  const gallery=galleryFor(hotel.id,visual.photos);

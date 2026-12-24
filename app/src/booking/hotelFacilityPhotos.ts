@@ -1,3 +1,4 @@
+import {manteraFacilityPhotos} from './manteraPhotos.ts';
 import {cityHotelProfile} from './cityHotelProfiles.ts';
 import {amenityIcon} from './amenityIcons.ts';
 import {breakfastVenue} from './breakfastVenue.ts';
@@ -31,7 +32,7 @@ const istochnikPhotos:Record<string,string[]> = {
  parking:['/assets/istochnik-amenities/parking-1.jpg'],
 };
 
-export const photosForHotel=(hotelId:string)=>cityHotelProfile(hotelId)?.facilityPhotos??(hotelId==='orbit-sea'?istochnikPhotos:facilityPhotos);
+export const photosForHotel=(hotelId:string)=>cityHotelProfile(hotelId)?.facilityPhotos??(hotelId==='orbit-sea'?manteraFacilityPhotos:facilityPhotos);
 
 type FacilityDetails={tags:string[];description?:string};
 export function facilityDetails(label:string,hotelId:string):FacilityDetails{
@@ -51,11 +52,11 @@ export function tripFacilityCards(hotelId:string,roomId:string):FacilityCard[]{
  const amenities=hotelAmenities(hotelId,visual.amenities);
  const mantera=hotelId==='orbit-sea';
  const profile=cityHotelProfile(hotelId);
- const photos:Record<string,string[]>=profile?.facilityPhotos??{
+ const photos:Record<string,string[]>=profile?.facilityPhotos??(mantera?manteraFacilityPhotos:{
   ...photosForHotel(hotelId),
   parking:istochnikPhotos.parking,fitness:istochnikPhotos.fitness,
   sauna:['/assets/istochnik-amenities/sauna-1.jpg'],
- };
+ });
  const breakfast=breakfastVenue(hotelId);
  const parking=facilityDetails('Парковка',hotelId);
  const captions:Record<string,string>={

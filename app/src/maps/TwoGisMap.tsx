@@ -1,3 +1,5 @@
+import {useDarkTheme} from '../useAppTheme';
+import {priceLabelOffsets} from './priceLabels';
 import {Icon} from '../ui';
 import {iconAsset} from '../iconAssets';
 import {usePrototypeIcons} from '../usePrototypeIcons';
@@ -14,12 +16,28 @@ function loadSDK(){
  return sdkPromise;
 }
 export type MapPoint={id:string;coordinates:number[];label:string;name:string;discountPercent?:number;icon?:string;markerOffset?:number[]};
-type Props={boundsPadding?:{top:number;bottom:number;left:number;right:number};route?:number[][][];points:MapPoint[];center:Coordinates;selected?:string;onSelect?:(id:string)=>void;onHover?:(id:string)=>void;onPreviewDismiss?:()=>void;onVisibleChange?:(ids:string[])=>void;preview?:ReactNode;interactive?:boolean;expanded?:boolean;missing?:number;label?:string};
-export function TwoGisMap({points,route,center,boundsPadding,selected,onSelect,onHover,onPreviewDismiss,onVisibleChange,preview,interactive=true,expanded=false,missing=0,label='Карта 2ГИС'}:Props){
+type Props={hotelPrices?:boolean;boundsPadding?:{top:number;bottom:number;left:number;right:number};route?:number[][][];points:MapPoint[];center:Coordinates;selected?:string;onSelect?:(id:string)=>void;onHover?:(id:string)=>void;onPreviewDismiss?:()=>void;onVisibleChange?:(ids:string[])=>void;preview?:ReactNode;interactive?:boolean;expanded?:boolean;missing?:number;label?:string};
+// Fit the hotel pins between the floating search controls and the selected card.
+function hotelMapPadding(canvas:HTMLDivElement|null){
+ const panel=canvas?.closest<HTMLElement>('.expanded-results-map');
+ if(!panel)return;
+ const header=panel.querySelector<HTMLElement>('.map-filter-rail')??panel.querySelector('header');
+ const selection=panel.querySelector<HTMLElement>('.map-selection');
+ if(!header||!selection)return;
+ const height=panel.clientHeight;
+ const top=Math.min(header.offsetTop+header.offsetHeight+28,Math.round(height*.32));
+ const bottom=Math.min(height-selection.offsetTop+28,Math.round(height*.44));
+ return {top,bottom,left:60,right:60};
+}
+export function TwoGisMap({points,hotelPrices=false,route,center,boundsPadding,selected,onSelect,onHover,onPreviewDismiss,onVisibleChange,preview,interactive=true,expanded=false,missing=0,label='Карта 2ГИС'}:Props){
+ const dark=useDarkTheme();
+ const styleFile=dark?'maps/keys-dark.json':'maps/keys-light.json';
+ // Only expanded hotel prices need leaders. Place icons keep their own anchors.
+ const spreadPrices=dark&&expanded&&hotelPrices;
  const iconVariant=usePrototypeIcons();
  const canvas=useRef<HTMLDivElement>(null), mapRef=useRef<MapGL|null>(null), sdk=useRef<SDK|null>(null);
  const [status,setStatus]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0);
- const markers=useRef<{marker:HtmlMarker;button:HTMLButtonElement;id:string}[]>([]);
+ const markers=useRef<{marker:HtmlMarker;button:HTMLButtonElement;id:string;leader?:HTMLSpanElement;destroy:()=>void}[]>([]);
  const selectRef=useRef(onSelect);selectRef.current=onSelect;
  const hoverRef=useRef(onHover);hoverRef.current=onHover;
  const dismissRef=useRef(onPreviewDismiss);dismissRef.current=onPreviewDismiss;
@@ -65,9 +83,9 @@ export function TwoGisMap({points,route,center,boundsPadding,selected,onSelect,o
    if(disposed||!canvas.current)return;
    sdk.current=api;
    const map=new api.Map(canvas.current,{key,lang:'ru',center:initialCenter.current,zoom:12,zoomControl:false,
-    styleOptions:{stylePath:new URL(import.meta.env.BASE_URL+'maps/keys-light.json',window.location.origin).href,iconsPath:'https://disk.2gis.com/styles/assets/icons/',fontsPath:'https://mapgl.2gis.com/api/fonts/',modelsPath:'https://disk.2gis.com/styles/assets/models/'},
+    styleOptions:{stylePath:new URL(import.meta.env.BASE_URL+styleFile,window.location.origin).href,iconsPath:'https://disk.2gis.com/styles/assets/icons/',fontsPath:'https://mapgl.2gis.com/api/fonts/',modelsPath:'https://disk.2gis.com/styles/assets/models/'},
     disableZoomOnScroll:!interactive,disableDragging:!interactive,disablePitchByUserInteraction:true,disableRotationByUserInteraction:true,
-    copyright:'bottomLeft',controlsLayoutPadding:{left:6,right:6,bottom:6,top:6},defaultBackgroundColor:'#eaf2ff'});
+    copyright:'bottomLeft',controlsLayoutPadding:{left:6,right:6,bottom:6,top:6},defaultBackgroundColor:dark?'#172234':'#eaf2ff'});
    mapRef.current=map;viewportChanged.current=false;
    map.on('moveend',event=>{if(disposed)return;if(event.isUser)viewportChanged.current=true;if(viewportChanged.current){const bounds=map.getBounds();visibleRef.current?.(pointsRef.current.filter(p=>bounds.containsPoint(p.coordinates)).map(p=>p.id));}});
    map.on('styleload',()=>{if(!disposed){clearTimeout(timer);setStatus('ready');}});
@@ -75,11 +93,11 @@ export function TwoGisMap({points,route,center,boundsPadding,selected,onSelect,o
    map.on('error',event=>{if(!disposed&&['invalidtilekey','webglcontextlost'].includes(event.type)){clearTimeout(timer);setStatus('error');}});
    observer=new ResizeObserver(()=>{if(!disposed)map.invalidateSize();});observer.observe(canvas.current);
   }).catch(()=>{if(!disposed){clearTimeout(timer);setStatus('error');}});
-  return()=>{disposed=true;clearTimeout(timer);observer?.disconnect();markers.current.forEach(m=>m.marker.destroy());markers.current=[];lines.current.forEach(line=>line.destroy());lines.current=[];mapRef.current?.destroy();mapRef.current=null;};
- },[retry,interactive]);
+  return()=>{disposed=true;clearTimeout(timer);observer?.disconnect();markers.current.forEach(m=>m.destroy());markers.current=[];lines.current.forEach(line=>line.destroy());lines.current=[];mapRef.current?.destroy();mapRef.current=null;};
+ },[retry,interactive,dark]);
  useEffect(()=>{
   const map=mapRef.current,api=sdk.current;if(status!=='ready'||!map||!api)return;
-  markers.current.forEach(m=>m.marker.destroy());
+  markers.current.forEach(m=>m.destroy());
   markers.current=points.map(point=>{
    const button=document.createElement('button');button.type='button';button.className='gis-price-pin';
    button.textContent=point.label;
@@ -94,11 +112,14 @@ export function TwoGisMap({points,route,center,boundsPadding,selected,onSelect,o
    button.onfocus=()=>{keepPreview();hoverRef.current?.(point.id);};
    button.onblur=schedulePreviewClose;
    const marker=new api.HtmlMarker(map,{coordinates:point.coordinates,html:button,anchor:point.markerOffset||[0,0],interactive:true,zIndex:1});
-   return {marker,button,id:point.id};
+   const leader=spreadPrices?document.createElement('span'):undefined;
+   if(leader)leader.className='gis-price-leader';
+   const line=leader&&new api.HtmlMarker(map,{coordinates:point.coordinates,html:leader,interactive:false,zIndex:0});
+   return {marker,button,id:point.id,leader,destroy:()=>{line?.destroy();marker.destroy();}};
   });
   viewportChanged.current=false;
   const bounds=locationBounds([...points.map(p=>p.coordinates),...(routeRef.current?.flat()||[])]);
-  if(bounds&&(points.length>1||routeRef.current?.length))map.fitBounds(bounds,{padding:boundsPadding||(routeRef.current?.length?{top:100,bottom:60,left:55,right:70}:{top:40,bottom:48,left:55,right:55}),maxZoom:16,animation:{duration:0}});
+  if(bounds&&(points.length>1||routeRef.current?.length))map.fitBounds(bounds,{padding:boundsPadding||(spreadPrices&&hotelMapPadding(canvas.current))||(routeRef.current?.length?{top:100,bottom:60,left:55,right:70}:{top:40,bottom:48,left:55,right:55}),maxZoom:16,animation:{duration:0}});
   else {map.setCenter(points[0]?.coordinates||center,{duration:0});map.setZoom(points.length?15:11,{duration:0});}
  },[status,markerKey,routeKey,center[0],center[1],JSON.stringify(boundsPadding)]);
  useEffect(()=>{
@@ -115,7 +136,47 @@ export function TwoGisMap({points,route,center,boundsPadding,selected,onSelect,o
   lines.current=(routeRef.current||[]).flatMap(coordinates=>[new api.Polyline(map,{coordinates,color:'#ffffff',width:9,zIndex:10}),new api.Polyline(map,{coordinates,color:'#2F5BFF',width:5,zIndex:11})]);
  },[status,routeKey]);
  useEffect(()=>{markers.current.forEach(({button,marker,id})=>{const active=id===selected;button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));marker.setZIndex(active?3:1);});},[selected,status,markerKey,routeKey]);
- return <div className={'gis-map '+(expanded?'gis-map-expanded':'')+(!interactive?' gis-map-static':'')} aria-label={label} data-map-status={status} data-route-segments={route?.length||0} data-scroll-drag={interactive?'ignore':undefined} onPointerDown={interactive?event=>event.stopPropagation():undefined}>
+ useEffect(()=>{
+  const map=mapRef.current,container=canvas.current;
+  if(!spreadPrices||status!=='ready'||!map||!container)return;
+  const layout=()=>{
+   const labels=markers.current.map(({id,button,marker})=>{
+    const [x,y]=map.project(marker.getCoordinates());
+    return {id,x,y,w:button.offsetWidth,h:button.offsetHeight};
+   });
+   const bounds=container.getBoundingClientRect();
+   if(!bounds.width||!bounds.height)return;
+   const scale=container.clientWidth/bounds.width;
+   const controls=Array.from(container.closest('.expanded-results-map')?.querySelectorAll('header,.map-filter-rail,.gis-zoom,.map-list-button,.map-hotel-card')??[],node=>{
+    const r=node.getBoundingClientRect();
+    return {x:(r.left-bounds.left+r.width/2)*scale,y:(r.top-bounds.top+r.height/2)*scale,w:r.width*scale,h:r.height*scale};
+   });
+   // The system status bar and the gap above the filters are not tappable map space.
+   const header=container.closest('.expanded-results-map')?.querySelector<HTMLElement>('.map-filter-rail,header');
+   if(header){
+    const bottom=header.offsetTop+header.offsetHeight;
+    controls.push({x:container.clientWidth/2,y:bottom/2,w:container.clientWidth,h:bottom});
+   }
+   const offsets=priceLabelOffsets(labels,selected,container.clientWidth,container.clientHeight,controls);
+   for(const {id,marker,button,leader} of markers.current){
+    button.style.visibility=offsets.has(id)?'':'hidden';
+    const {dx=0,dy=0}=offsets.get(id)??{};
+    marker.setAnchor([-dx,-dy]);
+    if(leader){
+     leader.style.width=Math.hypot(dx,dy)+'px';
+     leader.style.transform='rotate('+Math.atan2(dy,dx)+'rad)';
+    }
+   }
+  };
+  const frame=requestAnimationFrame(layout);
+  const observer=new ResizeObserver(layout);
+  observer.observe(container);
+  const card=container.closest('.expanded-results-map')?.querySelector('.map-hotel-card');
+  if(card)observer.observe(card);
+  map.on('moveend',layout);
+  return ()=>{cancelAnimationFrame(frame);observer.disconnect();map.off('moveend',layout);};
+ },[spreadPrices,selected,status,markerKey]);
+ return <div className={'gis-map '+(expanded?'gis-map-expanded':'')+(!interactive?' gis-map-static':'')} aria-label={label} data-map-status={status} data-map-style={styleFile} data-route-segments={route?.length||0} data-scroll-drag={interactive?'ignore':undefined} onPointerDown={interactive?event=>event.stopPropagation():undefined}>
   <div className="gis-canvas" ref={canvas}/>
   {preview&&<div ref={previewElement} className="gis-marker-preview" onPointerEnter={keepPreview} onPointerLeave={schedulePreviewClose} onFocusCapture={keepPreview} onBlurCapture={schedulePreviewClose} data-placement={previewPosition?.above?'above':'below'} style={{left:previewPosition?.left,top:previewPosition?.top,visibility:previewPosition?'visible':'hidden'}}>{preview}</div>}
   {status==='loading'&&<div className="gis-state" role="status"><span className="gis-spinner"/>Загружаем карту</div>}
