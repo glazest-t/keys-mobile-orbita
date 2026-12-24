@@ -6,14 +6,13 @@ const ink=rgb(.20,.23,.26),blue=rgb(.08,.34,.69),sky=rgb(.89,.93,.98),gray=rgb(.
 const [width,height]=PageSizes.A4;
 const left=65,span=width-left*2;
 
-export async function makeVoucherPdf(pages:VoucherRow[][],fontBytes:ArrayBuffer|Uint8Array,mapBytes:ArrayBuffer|Uint8Array){
+export async function makeVoucherPdf(pages:VoucherRow[][],fontBytes:ArrayBuffer|Uint8Array){
  const pdf=await PDFDocument.create();
  pdf.setTitle('Подтверждение брони');
  pdf.setAuthor('Ключи');
  pdf.setLanguage('ru-RU');
  pdf.registerFontkit(fontkit);
  const font=await pdf.embedFont(fontBytes,{subset:true});
- const map=await pdf.embedPng(mapBytes);
  const wrap=(value:string,limit:number,size:number)=>{
   const lines:string[]=[];
   for(const para of value.split('\n')){
@@ -66,10 +65,6 @@ export async function makeVoucherPdf(pages:VoucherRow[][],fontBytes:ArrayBuffer|
      y-=15;
      page.drawLine({start:{x:left,y},end:{x:left+span,y},color:rgb(.66,.7,.76),thickness:.8,dashArray:[4,4]});
      y-=15;
-     break;
-    case 'map':
-     y-=span/3+10;
-     page.drawImage(map,{x:left,y,width:span,height:span/3});
      break;
     default:{
      const plain=kind==='contact',stay=kind==='stay',strong=kind==='room'||kind==='total';

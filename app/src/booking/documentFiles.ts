@@ -3,7 +3,7 @@ import {PDFDocument,rgb,type PDFPage} from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import {zipSync,strToU8} from 'fflate';
 import {documentKinds,tripDocument,validDocumentEmail,type TripDocument} from './documents.ts';
-import {bookingVoucher,voucherMap} from './voucherData.ts';
+import {bookingVoucher} from './voucherData.ts';
 import {makeVoucherPdf} from './voucherPdf.ts';
 import type {Booking} from './model.ts';
 
@@ -31,9 +31,7 @@ export async function makeDocumentPdf(data:TripDocument,fontData?:ArrayBuffer|Ui
 }
 export async function makeTripPdf(b:Booking,doc:TripDocument){
  if(doc.kind!=='confirmation')return makeDocumentPdf(doc);
- const [font,map]=await Promise.all([readFont(),fetch(voucherMap)]);
- if(!map.ok)throw Error('Не удалось загрузить схему проезда');
- return makeVoucherPdf(bookingVoucher(b),font,await map.arrayBuffer());
+ return makeVoucherPdf(bookingVoucher(b),await readFont());
 }
 export async function makeDocumentArchive(b:Booking){const files:Record<string,Uint8Array>={};for(const kind of documentKinds(b)){const doc=tripDocument(b,kind);files[doc.filename]=await makeTripPdf(b,doc);}return zipSync(files,{level:6});}
 export function downloadFile(bytes:Uint8Array,name:string,type:string){const blob=new Blob([Uint8Array.from(bytes).buffer],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}

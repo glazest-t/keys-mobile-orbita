@@ -1,10 +1,9 @@
 import type {Booking} from './model';
-import {bookingVoucher,voucherMap,type VoucherRow} from './voucherData';
+import {bookingVoucher,type VoucherRow} from './voucherData';
 import './voucher.css';
 
 function VoucherLine({row:{kind,cells}}:{row:VoucherRow}){
  if(kind==='rule')return <hr/>;
- if(kind==='map')return <img width="1350" height="450" src={voucherMap} alt={cells[0]}/>;
  const Tag=kind==='heading'||kind==='label'||kind==='hotel'?'h2':'div';
  return <Tag className={'voucher-'+kind}>
   {cells.map((value,i)=>{

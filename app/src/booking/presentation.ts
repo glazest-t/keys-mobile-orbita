@@ -23,10 +23,13 @@ export const visuals:Record<string,HotelVisual>={
  'orbit-forest':{styles:["Тихое место", "С детьми"],location:'Санкт-Петербург',address:'Курортный район',distance:'Рядом с парком',distanceToCenter:'34 км до центра',stars:4,rating:4.7,reviews:84,amenities:['Завтрак','Парковка','Wi-Fi','Можно с питомцем','Рабочее место'],photos:cataloguePair('orbit-forest'),description:'Семейный отдых рядом с парком и прогулочными маршрутами.'},
 };
 Object.assign(visuals,addedVisuals);
-export function hotelVisual(id:string):HotelVisual{
+// Documents must never inherit the default hotel's address.
+export function findHotelVisual(id:string):HotelVisual|undefined{
  if(id===sourceId)return sourceVisual;
- const resort=extraResort(id);if(resort)return resort.visual;
- const visual:HotelVisual=tripIdeaHotel(id)?.visual??visuals[id]??visuals['orbit-sea'];
+ return extraResort(id)?.visual??tripIdeaHotel(id)?.visual??visuals[id];
+}
+export function hotelVisual(id:string):HotelVisual{
+ const visual=findHotelVisual(id)??visuals['orbit-sea'];
  if(!visual.editedDescription)return visual;
  return {...visual,description:editorialText('hotel-description',visual.description,visual.editedDescription)};
 }

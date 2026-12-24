@@ -53,7 +53,6 @@
 .voucher-balance span+span{font-weight:400;text-align:right}
 .voucher-page .voucher-field+.voucher-room{margin-top:14px}
 .voucher-room span+span,.voucher-total span+span{flex:none}
-.voucher-page img{display:block;width:100%;height:auto;margin-top:16px;border:1px solid var(--grid)}
 .voucher-footer{margin-top:22px;border:0;background:#f0f2f4;color:#515966;gap:2px}
 .voucher-footer span:first-child{font-weight:600}
 .voucher-footer span:last-child{margin-top:8px}
