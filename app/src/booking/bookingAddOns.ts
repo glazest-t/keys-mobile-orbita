@@ -11,46 +11,46 @@ import {formatMoney} from './formatMoney.ts';
 
 export type BookingService=(typeof data.services)[number];
 type Details={
- title:string;category:'Еда'|'Отдых'|'Транспорт'|'Проживание';icon:string;image?:string;
+ title:string;category:'Еда'|'Отдых'|'Транспорт'|'Проживание';icon:string;image:string;featured?:boolean;
  description:string;unit:string;caption:string;quantityUnit?:string;amendmentOnly?:boolean;
 };
 const offers={
- transfer:{title:'Трансфер до места проживания',category:'Транспорт',icon:'transfer',unit:'За одну поездку',caption:'Машина с водителем',description:'Водитель встретит вас на вокзале или в аэропорту и отвезёт до места проживания. Место и время встречи можно уточнить после бронирования.',unitPriceMinor:220000},
- guide:{title:'Индивидуальная экскурсия',category:'Отдых',icon:'route',unit:'За одну экскурсию',caption:'Прогулка с местным гидом',description:'Пешая прогулка с местным гидом для вашей компании. Маршрут и время можно согласовать заранее.',unitPriceMinor:240000},
- cleaning:{title:'Дополнительная уборка',category:'Проживание',icon:'cleaning',unit:'За одну уборку',caption:'Уборка во время проживания',description:'Одна уборка во время проживания. Время можно согласовать с хозяином после бронирования.',unitPriceMinor:95000},
- groceries:{title:'Набор продуктов к заезду',category:'Еда',icon:'restaurant',unit:'За один набор',caption:'К вашему заезду',description:'К заезду подготовят воду, чай, фрукты и продукты для лёгкого перекуса.',unitPriceMinor:135000},
- linen:{title:'Дополнительный комплект белья',category:'Проживание',icon:'linen',unit:'За один комплект',caption:'Постельное бельё',description:'Один дополнительный комплект свежего постельного белья. Его подготовят к вашему заезду.',unitPriceMinor:45000},
- towels:{title:'Дополнительный комплект полотенец',category:'Проживание',icon:'towels',unit:'За один комплект',caption:'Два полотенца',description:'Два дополнительных полотенца для вашего проживания. Их можно получить после заселения.',unitPriceMinor:25000},
- laundry:{title:'Стирка вещей',category:'Проживание',icon:'laundry',unit:'За одну загрузку',caption:'До 4 кг',description:'Одна загрузка белья и одежды весом до 4 кг. Уточните время, когда можно сдать вещи.',unitPriceMinor:65000},
- picnic:{title:'Корзина для пикника',category:'Еда',icon:'picnic',unit:'За одну корзину на двоих',caption:'Набор на двоих',description:'Перекус на двоих, вода и фрукты в дорогу. Корзину подготовят к согласованному времени.',unitPriceMinor:180000},
- games:{title:'Набор настольных игр',category:'Отдых',icon:'board-games',unit:'За один набор на время проживания',caption:'На время проживания',description:'Набор настольных игр для компании на весь срок проживания. Его можно забрать при заселении.',unitPriceMinor:45000},
- breakfast:{title:'Завтрак',category:'Еда',icon:'cafe',image:'assets/services/breakfast-buffet.png',unit:'За гостя в день',caption:'За гостя в день',description:'Завтрак для всех гостей каждое утро. Меню и время подачи можно уточнить после бронирования.',unitPriceMinor:85000},
- dinner:{title:'Ужин в ресторане',category:'Еда',icon:'restaurant',image:'brand/ideas/covers/gastro.webp',unit:'За один сет на двоих',caption:'Сет на двоих',description:'Один ужин на двоих в ресторане отеля. Время и состав меню можно уточнить после бронирования.',unitPriceMinor:340000},
- cosmetics:{title:'Косметический набор',category:'Проживание',icon:'towels',unit:'За один набор',quantityUnit:'за набор',caption:'Шампунь, гель и крем',description:'Дополнительный набор косметики для душа и ухода за телом.',unitPriceMinor:45000},
- bouquet:{title:'Букет цветов',category:'Проживание',icon:'gift',unit:'За один букет',quantityUnit:'за букет',caption:'В номер к заезду',description:'Букет сезонных цветов поставят в номер к вашему приезду.',unitPriceMinor:250000},
- spa:{title:'Расслабляющий массаж',category:'Отдых',icon:'spa',image:'brand/ideas/covers/hammam.webp',unit:'За один сеанс',quantityUnit:'за сеанс',caption:'50 минут',description:'Один сеанс массажа для гостя. Время можно согласовать со спа-центром после бронирования.',unitPriceMinor:320000},
- fitness:{title:'Занятие с тренером',category:'Отдых',icon:'fitness',unit:'За одно занятие',caption:'В фитнес-зале · 45 минут',description:'Индивидуальная тренировка в фитнес-зале. Уровень нагрузки и время занятия можно согласовать с тренером.',unitPriceMinor:160000},
+ transfer:{title:'Трансфер до места проживания',category:'Транспорт',icon:'transfer',image:'assets/services/transfer.webp',unit:'За одну поездку',caption:'Машина с водителем',description:'Водитель встретит вас на вокзале или в аэропорту и отвезёт до места проживания. Место и время встречи можно уточнить после бронирования.',unitPriceMinor:220000},
+ guide:{title:'Индивидуальная экскурсия',category:'Отдых',icon:'route',image:'assets/services/guide.webp',unit:'За одну экскурсию',caption:'Прогулка с местным гидом',description:'Пешая прогулка с местным гидом для вашей компании. Маршрут и время можно согласовать заранее.',unitPriceMinor:240000},
+ cleaning:{title:'Дополнительная уборка',category:'Проживание',icon:'cleaning',image:'assets/services/cleaning.webp',unit:'За одну уборку',caption:'Уборка во время проживания',description:'Одна уборка во время проживания. Время можно согласовать с хозяином после бронирования.',unitPriceMinor:95000},
+ groceries:{title:'Набор продуктов к заезду',category:'Еда',icon:'restaurant',image:'assets/services/groceries.webp',unit:'За один набор',caption:'К вашему заезду',description:'К заезду подготовят воду, чай, фрукты и продукты для лёгкого перекуса.',unitPriceMinor:135000},
+ linen:{title:'Дополнительный комплект белья',category:'Проживание',icon:'linen',image:'assets/services/linen.webp',unit:'За один комплект',caption:'Постельное бельё',description:'Один дополнительный комплект свежего постельного белья. Его подготовят к вашему заезду.',unitPriceMinor:45000},
+ towels:{title:'Дополнительный комплект полотенец',category:'Проживание',icon:'towels',image:'assets/services/towels.webp',unit:'За один комплект',caption:'Два полотенца',description:'Два дополнительных полотенца для вашего проживания. Их можно получить после заселения.',unitPriceMinor:25000},
+ laundry:{title:'Стирка вещей',category:'Проживание',icon:'laundry',image:'assets/services/laundry.webp',unit:'За одну загрузку',caption:'До 4 кг',description:'Одна загрузка белья и одежды весом до 4 кг. Уточните время, когда можно сдать вещи.',unitPriceMinor:65000},
+ picnic:{title:'Корзина для пикника',category:'Еда',icon:'picnic',image:'assets/services/picnic.webp',unit:'За одну корзину на двоих',caption:'Набор на двоих',description:'Перекус на двоих, вода и фрукты в дорогу. Корзину подготовят к согласованному времени.',unitPriceMinor:180000},
+ games:{title:'Набор настольных игр',category:'Отдых',icon:'board-games',image:'assets/services/games.webp',unit:'За один набор на время проживания',caption:'На время проживания',description:'Набор настольных игр для компании на весь срок проживания. Его можно забрать при заселении.',unitPriceMinor:45000},
+ breakfast:{title:'Завтрак',category:'Еда',icon:'cafe',image:'assets/services/buffet.webp',featured:true,unit:'За гостя в день',caption:'За гостя в день',description:'Завтрак для всех гостей каждое утро. Меню и время подачи можно уточнить после бронирования.',unitPriceMinor:85000},
+ dinner:{title:'Ужин в ресторане',category:'Еда',icon:'restaurant',image:'brand/ideas/covers/gastro.webp',featured:true,unit:'За один сет на двоих',caption:'Сет на двоих',description:'Один ужин на двоих в ресторане отеля. Время и состав меню можно уточнить после бронирования.',unitPriceMinor:340000},
+ cosmetics:{title:'Косметический набор',category:'Проживание',icon:'towels',image:'assets/services/cosmetics.webp',unit:'За один набор',quantityUnit:'за набор',caption:'Шампунь, гель и крем',description:'Дополнительный набор косметики для душа и ухода за телом.',unitPriceMinor:45000},
+ bouquet:{title:'Букет цветов',category:'Проживание',icon:'gift',image:'assets/services/bouquet.webp',unit:'За один букет',quantityUnit:'за букет',caption:'В номер к заезду',description:'Букет сезонных цветов поставят в номер к вашему приезду.',unitPriceMinor:250000},
+ spa:{title:'Расслабляющий массаж',category:'Отдых',icon:'spa',image:'assets/services/massage.webp',featured:true,unit:'За один сеанс',quantityUnit:'за сеанс',caption:'50 минут',description:'Один сеанс массажа для гостя. Время можно согласовать со спа-центром после бронирования.',unitPriceMinor:320000},
+ fitness:{title:'Занятие с тренером',category:'Отдых',icon:'fitness',image:'assets/services/fitness.webp',unit:'За одно занятие',caption:'В фитнес-зале · 45 минут',description:'Индивидуальная тренировка в фитнес-зале. Уровень нагрузки и время занятия можно согласовать с тренером.',unitPriceMinor:160000},
 } satisfies Record<string,Details&{unitPriceMinor:number}>;
 export type BookingAddOnKind=keyof typeof offers;
 
 const mirasOffers:Partial<Record<BookingAddOnKind,Details&{unitPriceMinor:number}>>={
- breakfast:{...offers.breakfast,unitPriceMinor:mirasBreakfastMinor,image:mirasImage('breakfast').slice(1),title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Яр» на первом этаже. Завтрак добавится для всех гостей на каждый день проживания.'},
+ breakfast:{...offers.breakfast,unitPriceMinor:mirasBreakfastMinor,image:'assets/services/kazan-buffet.webp',title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Яр» на первом этаже. Завтрак добавится для всех гостей на каждый день проживания.'},
  dinner:{...offers.dinner,image:mirasImage('restaurant').slice(1),description:'Ужин на двоих в ресторане «Яр». В сет входят токмач, утка и губадия. Время ужина можно выбрать после бронирования.'},
- spa:{...offers.spa,image:mirasImage('hammam').slice(1)},
+ spa:{...offers.spa,image:'assets/services/kazan-massage.webp'},
 };
 const houseOffers:typeof mirasOffers={
- breakfast:{...offers.breakfast,unitPriceMinor:prechistenkaBreakfastMinor,image:houseImage('breakfast').slice(1),title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Ирис» на первом этаже. Завтрак добавится на все дни для каждого гостя.'},
+ breakfast:{...offers.breakfast,unitPriceMinor:prechistenkaBreakfastMinor,image:'assets/services/moscow-buffet.webp',title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Ирис» на первом этаже. Завтрак добавится на все дни для каждого гостя.'},
  dinner:{...offers.dinner,unitPriceMinor:760000,image:houseImage('dinner').slice(1),description:'Ужин на двоих в ресторане «Ирис». В меню салат, судак со спаржей или бефстроганов с белыми грибами и медовик. Время ужина можно согласовать с рестораном.'},
- spa:{...offers.spa,image:houseImage('spa').slice(1),unitPriceMinor:520000},
- guide:{...offers.guide,image:houseImage('lane').slice(1),title:'Прогулка по Хамовникам',description:'Гид встретит вас в лобби и проведёт по переулкам Пречистенки и Остоженки. О времени прогулки договоритесь после бронирования.'},
- fitness:{...offers.fitness,image:houseImage('fitness').slice(1)},
+ spa:{...offers.spa,image:'assets/services/moscow-massage.webp',unitPriceMinor:520000},
+ guide:{...offers.guide,image:'assets/services/moscow-guide.webp',featured:true,title:'Прогулка по Хамовникам',description:'Гид встретит вас в лобби и проведёт по переулкам Пречистенки и Остоженки. О времени прогулки договоритесь после бронирования.'},
+ fitness:{...offers.fitness,image:'assets/services/moscow-fitness.webp',featured:true},
 };
 const severnayaOffers:typeof mirasOffers={
- breakfast:{...offers.breakfast,unitPriceMinor:severnayaBreakfastMinor,image:severnayaImage('breakfast').slice(1),title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Камертон» на первом этаже. Завтрак добавится на все дни для каждого гостя.'},
+ breakfast:{...offers.breakfast,unitPriceMinor:severnayaBreakfastMinor,image:'assets/services/spb-buffet.webp',title:'Завтрак «шведский стол»',description:'Каждое утро с 07:00 до 11:00 в ресторане «Камертон» на первом этаже. Завтрак добавится на все дни для каждого гостя.'},
  dinner:{...offers.dinner,unitPriceMinor:680000,image:severnayaImage('dinner').slice(1),description:'Ужин на двоих в ресторане «Камертон». В сет входят салат, форель с молодым картофелем и тарталетки с чёрной смородиной. Время ужина можно согласовать с рестораном.'},
- spa:{...offers.spa,image:severnayaImage('spa').slice(1),unitPriceMinor:490000},
- guide:{...offers.guide,image:severnayaImage('quay').slice(1),title:'Пешая прогулка по набережным',description:'За полтора часа гид покажет мосты и особняки на Мойке. Встреча в лобби, время можно согласовать после бронирования.'},
- fitness:{...offers.fitness,image:severnayaImage('fitness').slice(1)},
+ spa:{...offers.spa,image:'assets/services/spb-massage.webp',unitPriceMinor:490000},
+ guide:{...offers.guide,image:'assets/services/spb-guide.webp',featured:true,title:'Пешая прогулка по набережным',description:'За полтора часа гид покажет мосты и особняки на Мойке. Встреча в лобби, время можно согласовать после бронирования.'},
+ fitness:{...offers.fitness,image:'assets/services/spb-fitness.webp',featured:true},
 };
 const cityOffers=new Map([[mirasId,mirasOffers],[prechistenkaId,houseOffers],[severnayaId,severnayaOffers]]);
 const presets:Record<string,readonly BookingAddOnKind[]>={
@@ -65,10 +65,10 @@ const presets:Record<string,readonly BookingAddOnKind[]>={
 };
 const hotelsWithBreakfast=new Set(data.rates.filter(rate=>rate.mealPlan==='breakfast').map(rate=>rate.hotelId));
 const detailsById=new Map<string,Details&{kind:BookingAddOnKind}>([
- ['sea-transfer',{kind:'transfer',title:'Трансфер из аэропорта',category:'Транспорт',icon:'transfer',description:'Поездка из аэропорта в отель на автомобиле. Время в пути зависит от дорожной обстановки. Данные рейса и время встречи можно уточнить в чате с отелем.',unit:'За одну поездку',caption:'Аэропорт → отель'}],
- ['sea-dinner',{kind:'dinner',title:'Ужин в ресторане',category:'Еда',icon:'restaurant',image:'assets/services/mantera-dinner.webp',description:'Ужин в ресторане отеля: сет на двоих. Стоимость включает один сет для двух гостей, независимо от длительности проживания. Время посещения и состав меню можно уточнить у отеля.',unit:'За один сет на двоих',caption:'Сет на двоих'}],
- ['sea-spa',{kind:'spa',title:'Спа-программа',category:'Отдых',icon:'spa',image:'brand/ideas/covers/hammam.webp',description:'Два часа отдыха в термальной зоне отеля. Услуга включает одно посещение; дополнительные посещения не входят в стоимость. Удобное время и правила посещения можно уточнить у отеля.',unit:'За одно посещение',caption:'Термы · 2 часа'}],
- ['sea-breakfast',{kind:'breakfast',title:'Завтрак «шведский стол»',category:'Еда',icon:'cafe',image:'assets/services/breakfast-buffet.png',description:'Завтрак «шведский стол» в ресторане отеля. При добавлении в бронирование завтраки рассчитываются на всех гостей и каждый день проживания. Приходите в любое время в часы работы ресторана.',unit:'За гостя в день',caption:'За гостя в день'}],
+ ['sea-transfer',{kind:'transfer',title:'Трансфер из аэропорта',category:'Транспорт',icon:'transfer',image:offers.transfer.image,description:'Поездка из аэропорта в отель на автомобиле. Время в пути зависит от дорожной обстановки. Данные рейса и время встречи можно уточнить в чате с отелем.',unit:'За одну поездку',caption:'Аэропорт → отель'}],
+ ['sea-dinner',{kind:'dinner',title:'Ужин в ресторане',category:'Еда',icon:'restaurant',featured:true,image:'assets/services/mantera-dinner.webp',description:'Ужин в ресторане отеля: сет на двоих. Стоимость включает один сет для двух гостей, независимо от длительности проживания. Время посещения и состав меню можно уточнить у отеля.',unit:'За один сет на двоих',caption:'Сет на двоих'}],
+ ['sea-spa',{kind:'spa',title:'Спа-программа',category:'Отдых',icon:'spa',image:'assets/services/spa.webp',featured:true,description:'Два часа отдыха в термальной зоне отеля. Услуга включает одно посещение; дополнительные посещения не входят в стоимость. Удобное время и правила посещения можно уточнить у отеля.',unit:'За одно посещение',caption:'Термы · 2 часа'}],
+ ['sea-breakfast',{kind:'breakfast',title:'Завтрак «шведский стол»',category:'Еда',icon:'cafe',image:offers.breakfast.image,featured:true,description:'Завтрак «шведский стол» в ресторане отеля. При добавлении в бронирование завтраки рассчитываются на всех гостей и каждый день проживания. Приходите в любое время в часы работы ресторана.',unit:'За гостя в день',caption:'За гостя в день'}],
 ]);
 const hotelsWithExistingAddOns=new Set(data.services.filter(service=>detailsById.has(service.id)).map(service=>service.hotelId));
 

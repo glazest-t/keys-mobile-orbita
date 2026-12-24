@@ -37,12 +37,12 @@ export function DesktopBookingServices({commerce,setCommerce,disabled=false,cata
  return <>
   {catalogue?<BookingServiceCatalogue preferred={preferred} other={other} selected={draft.services} disabled={disabled} onOpen={setOpened}/>:<div className="desktop-service-list">{services.map(s=>{const item=view(s),added=draft.services.includes(s.id);return <div className="desktop-service-row" key={s.id}>
    <button type="button" className="desktop-service-details-trigger" disabled={disabled} aria-label={`Подробнее: ${item.title}`} aria-haspopup="dialog" onClick={()=>setOpened(s.id)}/>
-   <span className="icon-tile"><Icon outline name={november&&item.category!=='Еда'?'room-service':item.icon} size={22}/></span><span className="desktop-service-copy"><strong>{item.title}</strong><small>{!november||item.category==='Еда'?item.caption+' · ':''}{formatMoney(s.unitPriceMinor)}</small></span>
+   <img className="service-thumbnail" src={import.meta.env.BASE_URL+item.image} alt=""/><span className="desktop-service-copy"><strong>{item.title}</strong><small>{!november||item.category==='Еда'?item.caption+' · ':''}{formatMoney(s.unitPriceMinor)}</small></span>
    {added?<StatusBadge tone="success" icon="check">Добавлено</StatusBadge>:<Button className="desktop-service-add" variant="secondary" disabled={disabled} aria-label={`Добавить: ${item.title}`} onClick={()=>setAdded(s,true)}>Добавить</Button>}
   </div>;})}</div>}
   <BottomSheet open={!!service} onOpenChange={open=>{if(!open)setOpened(null);}} title={info?.title||'Услуга'}>
    {service&&info&&<div className="desktop-service-detail booking-service-detail">
-    <ServiceDetailIntro kind={service.id.replace('sea-','')} image={info.image} icon={info.icon} description={info.description}/>
+    <ServiceDetailIntro kind={service.id.replace('sea-','')} image={info.image} description={info.description}/>
     {service.id==='sea-breakfast'&&<p className="desktop-service-venue"><Icon name="cafe" size={18}/>{venue.hours} · {venue.restaurant} · {venue.floor}</p>}
     <div className="desktop-service-calculation"><div><span>{info.unit}</span><strong>{formatMoney(service.unitPriceMinor)}</strong></div>{breakfast&&<div><span>Гостей: {people} · дней: {days}</span><span>{formatMoney(service.unitPriceMinor)} × {quantity}</span></div>}</div>
     <div className="desktop-service-footer"><div><small>{selected?'Добавлено в бронирование':'Стоимость услуги'}</small><strong>{formatMoney(service.unitPriceMinor*quantity)}</strong></div><Button variant={selected?'secondary':'primary'} disabled={disabled} onClick={apply}>{selected?'Убрать из брони':'Добавить'}</Button></div>
@@ -58,15 +58,15 @@ function BookingServiceCatalogue({preferred,other,selected,disabled,onOpen}:{pre
  const services=[...preferred,...other];
  const categoryOf=(s:BookingService)=>november?(view(s).category==='Еда'?'Питание':'Общие'):view(s).category;
  const categories=['Все',...(november?['Общие','Питание']:['Еда','Отдых','Транспорт','Проживание']).filter(c=>services.some(s=>categoryOf(s)===c))];
- const imageOf=(s:BookingService)=>november&&categoryOf(s)==='Общие'?undefined:view(s).image;
+ const isFeatured=(s:BookingService)=>view(s).featured&&(!november||categoryOf(s)==='Питание');
  const activeCategory=categories.includes(category)?category:'Все';
  const inCategory=(s:BookingService)=>activeCategory==='Все'||categoryOf(s)===activeCategory;
  const visible=services.filter(inCategory);
- const featured=visible.filter(service=>imageOf(service));
- const compact=visible.filter(service=>!imageOf(service));
+ const featured=visible.filter(isFeatured);
+ const compact=visible.filter(service=>!isFeatured(service));
  const categoryIcons:Record<string,string>={'Общие':'room-service','Питание':'restaurant','Все':'menu','Еда':'restaurant','Отдых':'spa','Транспорт':'transfer','Проживание':'cleaning'};
- const card=(s:BookingService)=>{const item={...view(s),image:imageOf(s)},added=selected.includes(s.id);return <button type="button" key={s.id} className={'hotel-service-row service-catalog-card'+(item.image?' is-featured':'')} disabled={disabled} aria-label={`Подробнее: ${item.title}`} aria-haspopup="dialog" onClick={()=>onOpen(s.id)}>
-  {item.image?<span className="service-catalog-photo"><img src={import.meta.env.BASE_URL+item.image} alt=""/>{added&&<span className="service-added-badge"><Icon name="check" size={14} inheritColor/>Добавлено</span>}</span>:<span className="icon-tile"><Icon name={november&&item.category!=='Еда'?'room-service':item.icon} size={22} inheritColor/></span>}
+ const card=(s:BookingService)=>{const item=view(s),large=isFeatured(s),added=selected.includes(s.id);return <button type="button" key={s.id} className={'hotel-service-row service-catalog-card'+(large?' is-featured':'')} disabled={disabled} aria-label={`Подробнее: ${item.title}`} aria-haspopup="dialog" onClick={()=>onOpen(s.id)}>
+  {large?<span className="service-catalog-photo"><img src={import.meta.env.BASE_URL+item.image} alt=""/>{added&&<span className="service-added-badge"><Icon name="check" size={14} inheritColor/>Добавлено</span>}</span>:<img className="service-thumbnail" src={import.meta.env.BASE_URL+item.image} alt=""/>}
   <span className="service-catalog-copy"><strong>{item.title}</strong>{(!november||item.category==='Еда')&&<small>{item.caption}</small>}</span>
   <span className="hotel-service-action"><b>{formatMoney(s.unitPriceMinor)}</b><span>{added?'Добавлено':'Подробнее'}<Icon name={added?'check':'chevron-right'} size={16} inheritColor/></span></span>
  </button>;};

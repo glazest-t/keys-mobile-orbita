@@ -56,7 +56,8 @@ function AmendmentService({booking,form,onChange,service}:ServiceProps&{service:
  },[showCounter]);
  return <div ref={card} className="amend-service">
   <Switch checked={added>0} onChange={on=>change(on?1:0)} disabled={booked>=maxServiceQuantity}>
-   <span><strong>{title}</strong><small>{caption}</small>{booked>0&&<small>Уже в брони — {booked}</small>}</span>
+   {details&&<img className="service-thumbnail" src={import.meta.env.BASE_URL+details.image} alt=""/>}
+   <span className="amend-service-description"><strong>{title}</strong><small>{caption}</small>{booked>0&&<small>Уже в брони — {booked}</small>}</span>
    <span className="amend-service-price">{price}</span>
   </Switch>
   {showCounter&&<Counter label={booked?'Добавить ещё':'Количество'} controlLabel={title}

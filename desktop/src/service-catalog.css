@@ -19,7 +19,7 @@
 .service-catalog-search input{font:400 16px/22px Onest;min-width:0;width:100%;border:0;outline:0;background:none;color:var(--theme-text,#101320)}
 .service-catalog-search button{display:grid;place-items:center;border:0;background:none;padding:5px;cursor:pointer}
 .service-catalog-featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.desktop-app .service-catalog-card.hotel-service-row{border:1px solid var(--theme-border,#e3e8f0);border-radius:20px;background:var(--theme-card,#fff);overflow:hidden;padding:18px;min-height:136px;display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;row-gap:14px;align-items:start;cursor:pointer;transition:box-shadow .18s,border-color .18s}
+.desktop-app .service-catalog-card.hotel-service-row{border:1px solid var(--theme-border,#e3e8f0);border-radius:20px;background:var(--theme-card,#fff);overflow:hidden;padding:18px;min-height:136px;display:grid;grid-template-columns:clamp(76px,29%,144px) minmax(0,1fr);column-gap:14px;row-gap:14px;align-items:start;cursor:pointer;transition:box-shadow .18s,border-color .18s}
 .desktop-app .service-catalog-card.hotel-service-row:hover{border-color:var(--theme-border,#b9caff);box-shadow:0 6px 20px #1938750c;background:var(--theme-card,#fbfcff)}
 .service-catalog-card:focus-visible,.service-catalog-nav button:focus-visible,.service-orders-tabs button:focus-visible{outline:2px solid #2f5bff;outline-offset:3px}
 .desktop-app .service-catalog-card>.icon-tile{border-radius:14px;background:var(--k-icon-surface,var(--theme-tint,#eaf2ff));color:var(--theme-link,#2f5bff)}
