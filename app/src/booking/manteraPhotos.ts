@@ -1,44 +1,91 @@
 import {cataloguePhoto} from './cataloguePhotos.ts';
 
-// Иллюстрации для прототипа по материалам mantera.ru и manteracongress.ru.
-const shots={
- resort:['Главный корпус и открытый бассейн','Территория'],
- deluxe:['Делюкс с видом на море','Номера'],
- harbour:['Вид на море с балкона','Балкон и вид'],
- swim:['Крытый бассейн','Бассейны'],
- breakfast:['Свежая выпечка к завтраку','Ресторан'],
- marina:['Вид со стороны марины','Территория'],
- terrace:['У открытого бассейна','Бассейны'],
- suite:['Полулюкс','Номера'],
- restaurant:['Ресторан «Гренадин»','Ресторан'],
- hammam:['Турецкий хаммам','Спа'],
- sauna:['Финская сауна','Спа'],
- standard:['Вид на горы с балкона','Балкон и вид'],
- 'pool-detail':['Зона отдыха у бассейна','Бассейны'],
- buffet:['Завтрак в ресторане','Ресторан'],
- baggio:['Итальянский ресторан «Баджо»','Ресторан'],
- fitness:['Тренажёрный зал','Спорт'],
- arrival:['Подъезд к конгресс-центру','Территория'],
- evening:['Отель в сумерках','Территория'],
-} as const;
-type Shot=keyof typeof shots;
-const image=(key:Shot)=>'/assets/hotels/mantera/'+key+'.webp';
+// Серии для прототипа по фотографиям соответствующих категорий Mantera.
+// Первый кадр в каждой серии — обложка номера.
+const base='/assets/hotels/mantera/';
+function roomGallery(room:string,captions:[string,string][]){
+ return captions.map(([label,category],index)=>({
+  src:base+'rooms/'+room+'-'+String(index+1).padStart(2,'0')+'.webp',
+  label,category,illustrative:true,
+ }));
+}
+function planGallery(room:string,detail:string){
+ return roomGallery(room,[['Спальня','Спальня'],[detail,'Интерьер']]);
+}
+export const manteraRoomPhotos={
+ 'sea-standard':roomGallery('standard',[
+  ['Стандарт с балконом','Спальня'],
+  ['Вид на балкон','Интерьер'],
+  ['Кресло у окна','Интерьер'],
+  ['Рабочее место','Интерьер'],
+  ['Ванная комната','Ванная'],
+  ['Вид на горы','Балкон и вид'],
+  ['Детали спальни','Спальня'],
+  ['Две односпальные кровати','Спальня'],
+ ]),
+ 'sea-deluxe':roomGallery('deluxe',[
+  ['Делюкс с видом на море','Спальня'],
+  ['Двуспальная кровать','Спальня'],
+  ['Зона отдыха','Интерьер'],
+  ['Рабочее место','Интерьер'],
+  ['Ванная комната','Ванная'],
+  ['Вид с балкона','Балкон и вид'],
+  ['Кофемашина и чайник','Интерьер'],
+  ['Спальня вечером','Спальня'],
+ ]),
+ 'sea-suite':roomGallery('suite',[
+  ['Полулюкс с видом на море','Спальня'],
+  ['Гостиная','Интерьер'],
+  ['Спальня','Спальня'],
+  ['Рабочее место','Интерьер'],
+  ['Ванная комната','Ванная'],
+  ['Вид на море','Балкон и вид'],
+  ['Зона отдыха в гостиной','Интерьер'],
+ ]),
+ 'plan-orbit-sea-family-room':roomGallery('family',[['Основная спальня','Спальня'],['Вторая спальня','Спальня']]),
+ 'plan-orbit-sea-family-room-comfort':planGallery('family-comfort','Обеденный стол'),
+ 'plan-orbit-sea-family-room-suite':planGallery('family-suite','Гостиная'),
+ 'plan-orbit-sea-spa-room':planGallery('spa','Зона отдыха'),
+ 'plan-orbit-sea-spa-room-comfort':planGallery('spa-comfort','Кресло для отдыха'),
+ 'plan-orbit-sea-spa-room-suite':planGallery('spa-suite','Зона отдыха с диваном'),
+ 'plan-orbit-sea-romantic-room':planGallery('romantic','Столик с видом на море'),
+ 'plan-orbit-sea-romantic-room-comfort':planGallery('romantic-comfort','Детали спальни'),
+ 'plan-orbit-sea-romantic-room-suite':planGallery('romantic-suite','Столик для двоих'),
+ 'plan-orbit-sea-food-room':planGallery('food','Чайная станция'),
+ 'plan-orbit-sea-food-room-comfort':planGallery('food-comfort','Кофемашина'),
+ 'plan-orbit-sea-food-room-suite':planGallery('food-suite','Обеденная зона'),
+};
+const byRoom=new Map(Object.entries(manteraRoomPhotos));
+export const manteraPhotosForRoom=(id:string)=>byRoom.get(id);
+
+const image=(key:string)=>base+key+'.webp';
 export const MANTERA_COVER=image('resort');
-// Исходное фото лобби https://mantera.ru/upload/iblock/085/k3rkzcqoh8t9b345pyoiz36iafe9ouro.jpg
 export const MANTERA_LOBBY='/assets/hotels/mantera-lobby.jpg';
+const shot=(key:string,label:string,category:string)=>({src:image(key),label,category,illustrative:true});
+const roomCover=(id:keyof typeof manteraRoomPhotos)=>({...manteraRoomPhotos[id][0],category:'Номера'});
 export const manteraGallery=[
- ...(Object.keys(shots) as Shot[]).map(key=>({
-  src:image(key),label:shots[key][0],category:shots[key][1],illustrative:true
- })),
+ shot('resort','Главный корпус и открытый бассейн','Территория'),
+ roomCover('sea-deluxe'),
+ manteraRoomPhotos['sea-suite'].find(p=>p.category==='Балкон и вид')!,
+ shot('swim','Крытый бассейн','Бассейны'),
+ shot('breakfast','Свежая выпечка к завтраку','Ресторан'),
+ shot('marina','Вид со стороны марины','Территория'),
+ shot('terrace','У открытого бассейна','Территория'),
+ roomCover('sea-suite'),
+ shot('restaurant','Ресторан «Гренадин»','Ресторан'),
+ shot('hammam','Турецкий хаммам','Спа'),
+ shot('sauna','Финская сауна','Спа'),
+ roomCover('sea-standard'),
+ shot('pool-detail','Зона отдыха у бассейна','Бассейны'),
+ shot('buffet','Завтрак в ресторане','Ресторан'),
+ shot('baggio','Итальянский ресторан «Баджо»','Ресторан'),
+ shot('fitness','Тренажёрный зал','Спорт'),
+ shot('arrival','Подъезд к конгресс-центру','Территория'),
+ shot('evening','Отель в сумерках','Территория'),
  {src:MANTERA_LOBBY,label:'Лобби отеля',category:'Интерьер',illustrative:false},
  {src:cataloguePhoto('orbit-sea'),label:'Стойка регистрации',category:'Интерьер',illustrative:true},
 ];
 export const manteraPhotoBySrc=new Map(manteraGallery.map(photo=>[photo.src,photo]));
-export const manteraRoomPhotos={
- 'sea-standard':{src:image('standard'),label:shots.standard[0],category:'Балкон и вид'},
- 'sea-deluxe':{src:image('deluxe'),label:shots.deluxe[0],category:'Спальня'},
- 'sea-suite':{src:image('suite'),label:shots.suite[0],category:'Спальня'},
-};
 export const manteraFacilityPhotos:Record<string,string[]>={
  pool:[image('swim'),image('pool-detail')],
  spa:[image('hammam'),image('sauna')],
@@ -52,6 +99,6 @@ export const manteraFacilityPhotos:Record<string,string[]>={
 // Для демоотзывов используем только исходные фотографии из галереи отеля.
 export const manteraReviewPhotos=[
  MANTERA_LOBBY,
- 'https://directus.manteratravel.ru/assets/e512f84a-c876-4ab6-a4bc-b332a2163c31?fit=cover&width=600&quality=80',
- 'https://directus.manteratravel.ru/assets/ed67b832-2e82-4e5f-bf10-9ad15d9481ab?fit=cover&width=600&quality=80',
+ 'https://directus.manteratravel.ru/assets/2cf9ade7-fdfe-4332-8607-51a869f276df?fit=cover&width=600&quality=80',
+ 'https://directus.manteratravel.ru/assets/95af3a59-a7d6-4f72-a1c7-26b4d63d5f51?fit=cover&width=600&quality=80',
 ];

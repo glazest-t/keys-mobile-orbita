@@ -60,14 +60,37 @@ test('Mantera использует одну галерею в поиске, ка
   assert.ok(existsSync(new URL('../app/public'+src,import.meta.url)),src);
  }
  assert.deepEqual(photosForHotel(id),manteraFacilityPhotos);
- for(const [roomId,photo] of Object.entries(manteraRoomPhotos)){
-  assert.ok(photos.includes(photo.src));
-  assert.ok(roomVisual(roomId).photos.some(p=>p.src===photo.src));
- }
  const facilities=tripFacilityCards(id,'sea-deluxe');
  for(const src of [...Object.values(manteraFacilityPhotos).flat(),...facilities.flatMap(f=>f.photos)]){
   assert.ok(photos.includes(src),src);
  }
  const illustrations=new Set(manteraGallery.filter(p=>p.illustrative).map(p=>p.src));
  assert.ok(!hotelReviews(id).some(r=>r.photos?.some(src=>illustrations.has(src))));
+});
+
+test('У всех номеров Mantera новые обложки и отдельные локальные галереи',()=>{
+ const rooms=catalog.rooms.filter(room=>room.hotelId==='orbit-sea');
+ assert.deepEqual(new Set(rooms.map(r=>r.id)),new Set(Object.keys(manteraRoomPhotos)));
+ const used=new Set();
+ const counts={'sea-standard':8,'sea-deluxe':8,'sea-suite':7};
+ for(const {id} of rooms){
+  const {photos}=roomVisual(id);
+  assert.deepEqual(photos,manteraRoomPhotos[id]);
+  assert.equal(photos.length,counts[id]??2,id);
+  if(counts[id]){
+   assert.ok(manteraGallery.some(p=>p.category==='Номера'&&p.src===photos[0].src));
+   assert.deepEqual(new Set(photos.map(p=>p.category)),new Set(['Спальня','Интерьер','Ванная','Балкон и вид']));
+  }
+  const series=id.replace(/^plan-orbit-sea-|^sea-/,'').replace('-room','');
+  assert.ok(photos[0].src.endsWith('/'+series+'-01.webp'));
+  for(const photo of photos){
+   assert.ok(photo.src.startsWith('/assets/hotels/mantera/rooms/'+series+'-'));
+   assert.ok(photo.illustrative&&photo.label);
+   assert.ok(existsSync(new URL('../app/public'+photo.src,import.meta.url)),photo.src);
+   assert.ok(!used.has(photo.src));
+   used.add(photo.src);
+  }
+ }
+ assert.equal(used.size,47);
+ assert.ok(!hotelReviews('orbit-sea').some(r=>r.photos?.some(src=>used.has(src))));
 });
