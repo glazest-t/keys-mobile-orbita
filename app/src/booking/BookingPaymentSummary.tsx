@@ -1,3 +1,4 @@
+import {formatVoucherPrice} from './voucherOptions';
 import {spaBasket} from './sanatorium.ts';
 import {usePrototypeCopy} from '../usePrototypeText';
 import {isDesktop} from '../desktop/surface';
@@ -35,12 +36,24 @@ function LodgingCostLine({checkIn,nights,amount,discounted}:{checkIn:string;nigh
   </div>
  </div>;
 }
-function CostLines({draft,quote}:{draft:Draft;quote:BookingQuote}){
+function CostLines({draft,quote,groupVouchers=false}:{draft:Draft;quote:BookingQuote;groupVouchers?:boolean}){
  const subtotal=usePrototypeCopy('Итого по брони',quote.applied.pointsMinor?'До списания баллов':'Итого по брони');
  const {price,services}=bookingCostLines(draft,quote);
- return <><div className="payment-cost-groups"><div className="payment-summary-group">{draft.spa?spaBasket(draft).rows.map(({seat,program,price})=><MoneyRow key={seat.key} label={program?.name||'Путёвка'} detail={seat.label} amount={price}/>):<LodgingCostLine checkIn={draft.search.checkIn} nights={quote.nights} amount={price.baseMinor} discounted={price.discountMinor>0}/>}{services.map(s=><MoneyRow key={s.id} label={s.title} detail={s.detail} amount={s.amount}/>)}</div>
- {price.discountMinor>0&&<div className="payment-summary-group"><MoneyRow label={<>{price.friendly?"Friendly Rate":"Скидка на проживание"} <b>−{price.percent}%</b></>} amount={-price.discountMinor} tone="saving"/></div>}</div>
- <MoneyRow label={subtotal} detail="Налоги и сборы включены" amount={quote.orderTotalMinor} tone="subtotal"/></>;
+ const grouped=!!draft.spa&&groupVouchers;
+ const showBreakdown=!grouped||services.length>0||price.discountMinor>0;
+ return <>
+  {showBreakdown&&<div className="payment-cost-groups">
+   <div className="payment-summary-group">
+    {grouped?<MoneyRow label="Путёвки">{formatVoucherPrice(price.baseMinor)}</MoneyRow>:
+     draft.spa?spaBasket(draft).rows.map(({seat,program,price})=>
+      <MoneyRow key={seat.key} label={program?.name||'Путёвка'} detail={seat.label}>{formatVoucherPrice(price)}</MoneyRow>):
+     <LodgingCostLine checkIn={draft.search.checkIn} nights={quote.nights} amount={price.baseMinor} discounted={price.discountMinor>0}/>}
+    {services.map(s=><MoneyRow key={s.id} label={s.title} detail={s.detail} amount={s.amount}/>)}
+   </div>
+   {price.discountMinor>0&&<div className="payment-summary-group"><MoneyRow label={<>{price.friendly?"Friendly Rate":"Скидка на проживание"} <b>−{price.percent}%</b></>} amount={-price.discountMinor} tone="saving"/></div>}
+  </div>}
+  <MoneyRow label={subtotal} detail="Налоги и сборы включены" amount={quote.orderTotalMinor} tone="subtotal">{draft.spa?formatVoucherPrice(quote.orderTotalMinor):undefined}</MoneyRow>
+ </>;
 }
 function PointsLines({quote,extra=0,confirmed=false}:{quote:BookingQuote;extra?:number;confirmed?:boolean}){
  if(!quote.applied.pointsMinor&&!extra)return null;
@@ -55,8 +68,8 @@ export function PaymentSchedule({draft,quote}:{draft:Draft;quote:BookingQuote}){
  return <section className="payment-summary-settlement" aria-label="Когда платить"><MoneyRow label="Сейчас к оплате" amount={now} tone="total"/>{later>0&&<MoneyRow label={draft.spa?'До заезда':'При заселении'} amount={later}/>}{now===0&&later>0&&<p className="payment-summary-note">При бронировании ничего не списываем.</p>}{quote.cashDueMinor===0&&<p className="payment-summary-note">Стоимость полностью покрыта баллами.</p>}</section>;
 }
 export function DraftPaymentSummary({draft,quote,pointsControl,showSettlement=true}:{draft:Draft;quote:BookingQuote;pointsControl?:ReactNode;showSettlement?:boolean}){
- return <div className="payment-summary"><CostLines draft={draft} quote={quote}/>{pointsControl}<PointsLines quote={quote}/>
- {quote.applied.pointsMinor>0&&<MoneyRow label="Итого деньгами" amount={quote.cashDueMinor} tone="subtotal"/>}
+ return <div className="payment-summary"><CostLines draft={draft} quote={quote} groupVouchers={!showSettlement}/>{pointsControl??<PointsLines quote={quote}/>}
+ {quote.applied.pointsMinor>0&&<MoneyRow label="Итого деньгами" amount={quote.cashDueMinor} tone="subtotal">{draft.spa&&!isDesktop?formatVoucherPrice(quote.cashDueMinor):undefined}</MoneyRow>}
  {showSettlement&&<PaymentSchedule draft={draft} quote={quote}/>}</div>;
 }
 export function BookingPaymentSummary({booking:b,commerce,setCommerce,failNext,onPaymentAttempt,children,initialPaymentOpen}:{initialPaymentOpen?:boolean;booking:Booking;commerce:Commerce;setCommerce:Dispatch<SetStateAction<Commerce>>;failNext?:boolean;onPaymentAttempt?:()=>void;children?:ReactNode}){

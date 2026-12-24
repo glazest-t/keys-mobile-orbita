@@ -24,7 +24,7 @@
 .keys-app.desktop-app .hotel-chat-message p{font:400 15px/23px Onest,sans-serif}
 
 /* Selected cart concept 1: one continuous trip summary and payment action. */
-.desktop-flow[data-step="checkout"]>.desktop-flow-layout{grid-template-columns:minmax(0,1fr) 400px}
+.desktop-flow:is([data-step="checkout"],[data-step="vouchers"])>.desktop-flow-layout{grid-template-columns:minmax(0,1fr) 400px}
 .desktop-flow[data-step="checkout"]>.desktop-flow-layout>.desktop-flow-footer{padding:24px;border-radius:24px}
 .desktop-flow .checkout-cta{gap:20px}
 .desktop-payment-summary{gap:24px}
@@ -48,7 +48,7 @@
 .desktop-flow .checkout-cta>.k-button{width:100%;min-height:52px;border-radius:16px;font-size:16px}
 .desktop-flow .checkout-cta .booking-total-details:focus-visible{outline:2px solid var(--k-primary,#2F5BFF);outline-offset:4px}
 @media(max-width:1150px){
- .desktop-flow[data-step="checkout"]>.desktop-flow-layout{grid-template-columns:minmax(0,1fr) 340px;gap:24px}
+ .desktop-flow:is([data-step="checkout"],[data-step="vouchers"])>.desktop-flow-layout{grid-template-columns:minmax(0,1fr) 340px;gap:24px}
  .desktop-flow[data-step="checkout"]>.desktop-flow-layout>.desktop-flow-footer{padding:20px}
  .desktop-cart-hotel{grid-template-columns:76px minmax(0,1fr);gap:12px}
  .desktop-cart-hotel img{width:76px;height:72px}
@@ -86,17 +86,6 @@
 .desktop-cart-cost-group h3{font:600 16px/24px Onest;margin:0 0 2px}
 .desktop-cart-cost-group>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font:400 14px/21px Onest}
 .desktop-cart-cost-group>div>span:last-child{font-weight:500;white-space:nowrap}
-.desktop-cart-points{border-top:1px solid var(--theme-border,#D4DBFF);padding-top:20px;display:flex;flex-direction:column;gap:14px}
-.desktop-cart-points .switch-row{border:0;padding:0;background:transparent;gap:14px;min-height:36px;align-items:center}
-.desktop-cart-points .switch-row>span:first-child{display:flex;flex-direction:column;gap:4px;text-align:left}
-.desktop-cart-points .switch-row strong{font:600 16px/24px Onest}
-.desktop-cart-points .switch-row small{font:400 12px/18px Onest;text-align:left}
-.desktop-cart-wallets{padding:14px;background:var(--theme-card,white);border-radius:16px;display:flex;flex-direction:column;gap:12px}
-.desktop-cart-wallets>div{display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 13px/20px Onest}
-.desktop-cart-wallets>div>span{display:flex;align-items:center;gap:8px}
-.desktop-cart-wallets strong{font-weight:500;white-space:nowrap}
-.desktop-cart-wallets .desktop-cart-points-applied{padding-top:10px;border-top:1px solid var(--k-border-subtle);color:var(--k-text-secondary)}
-.desktop-cart-points-applied strong{color:var(--theme-success,#16865A)}
 .desktop-flow .checkout-cta .booking-total-details{border-color:var(--theme-border,#D4DBFF)}
 
 /* Reserve the page scrollbar width on every route to keep navigation stable. */

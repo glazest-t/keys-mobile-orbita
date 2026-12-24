@@ -1,6 +1,6 @@
 import {extraResorts,kazanHotel} from './resortCatalog.ts';
 import {groupValues,normalizeFilters,token} from './filterSchema.ts';
-import {duration,nightText,programMealFilter,isResort,resortPrograms,sourceId,sourceHotel,spaPrice,spaSeats,validProgram,type Program} from './sanatorium.ts';
+import {stayPrograms,programKey,duration,nightText,programMealFilter,isResort,resortPrograms,sourceId,sourceHotel,spaPrice,spaSeats,validProgram,type Program} from './sanatorium.ts';
 import type {Search} from './model.ts';
 
 export const resortType=token('Тип размещения','Санаторий');
@@ -22,17 +22,24 @@ export const resortMode=(values:string[]=[])=>{
 };
 export const isProgramFilter=(v:string)=>[profileGroup,programGroup].some(group=>v.startsWith(group+': '));
 export const resortHotels=[sourceHotel,...extraResorts.map(r=>r.hotel),kazanHotel];
+// Общие категории фильтра объединяют путёвки нескольких санаториев. Заголовки тарифов остаются у поставщика.
+const categories:Record<string,string>={
+ light:'Отдых Лайт',rest:'Отдых',health:'Здоровье',anti:'Антистресс',reset:'Перезагрузка',
+ women:'Женское здоровье',men:'Мужское здоровье',diabetes:'Лечение сахарного диабета',balance:'Гормональный баланс',
+};
+export const programCategory=(p:Program)=>categories[programKey(p)]??p.name;
 const listings=resortHotels.flatMap(h=>resortPrograms(h.id).filter(p=>!p.childOnly).map(p=>({p,hotel:h})));
-const uniquePrograms=listings.filter(({p},index)=>listings.findIndex(v=>v.p.name===p.name)===index).map(v=>v.p);
+const uniquePrograms=listings.filter(({p},index)=>listings.findIndex(v=>programCategory(v.p)===programCategory(p))===index).map(v=>v.p);
 export const hotelProfiles=(id:string)=>profiles.filter(group=>resortPrograms(id).some(p=>group.ids.includes(p.id)));
 export function programVariants(program:Program,search:Search){
- return listings.filter(({p,hotel})=>p.name===program.name&&(!search.city||search.city==='Любой город'||search.city===hotel.city||search.city===hotel.name));
+ return listings.filter(({p,hotel})=>programCategory(p)===programCategory(program)&&(!search.city||search.city==='Любой город'||search.city===hotel.city||search.city===hotel.name))
+  .map(item=>item.hotel.id===sourceId?{...item,p:stayPrograms({hotelId:sourceId,search}).find(p=>programKey(p)===item.p.id)??item.p}:item);
 }
 export function resortCriteria(filters:string[]=[],hotelId?:string){
  const selected=groupValues(filters,profileGroup),names=groupValues(filters,programGroup);
  const ids=profiles.filter(p=>selected.includes(p.name)).flatMap(p=>p.ids);
  const options=(hotelId?resortPrograms(hotelId):uniquePrograms).filter(p=>!p.childOnly&&(!selected.length||ids.includes(p.id)));
- const matches=options.filter(p=>!names.length||names.includes(p.name));
+ const matches=options.filter(p=>!names.length||names.includes(programCategory(p)));
  return {selected,names,options,matches,filtered:!!(selected.length||names.length)};
 }
 export function toggleResortFilter(filters:string[],key:string){
@@ -40,7 +47,7 @@ export function toggleResortFilter(filters:string[],key:string){
  if(!resortMode(next))return next.filter(v=>!isProgramFilter(v));
  if(!key.startsWith(profileGroup+': '))return next;
  const {options}=resortCriteria(next);
- return next.filter(v=>!v.startsWith(programGroup+': ')||options.some(p=>token(programGroup,p.name)===v));
+ return next.filter(v=>!v.startsWith(programGroup+': ')||options.some(p=>token(programGroup,programCategory(p))===v));
 }
 export function resortMatches(filters:string[]=[],search:Search,hotelId=sourceId){
  const {matches}=resortCriteria(filters,hotelId);

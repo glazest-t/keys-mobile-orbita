@@ -37,17 +37,18 @@
 .desktop-app .desktop-search-popover .guest-fields {display:flex;flex-direction:column;gap:16px;}
 .desktop-app .desktop-search-popover .trip-features h3 {font:500 15px/22px var(--k-font-text);margin:0 0 12px;}
 .desktop-app .desktop-search-popover .field-error {margin-top:12px;}
-.desktop-app .desktop-results-search .desktop-search-bar {padding:8px;background:var(--theme-card,#fff);border:1px solid var(--k-border-subtle);border-radius:24px;grid-template-columns:minmax(0,1fr) 150px;gap:8px;}
-.desktop-app .desktop-results-search .desktop-search-fields {grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.75fr);}
+.desktop-app .desktop-results-search {container:results-search / inline-size;}
+.desktop-app .desktop-results-search .desktop-search-bar {padding:8px;background:var(--theme-card,#fff);border:1px solid var(--k-border-subtle);border-radius:24px;grid-template-columns:minmax(0,1fr) 150px;gap:8px;align-items:center;}
+.desktop-app .desktop-results-search .desktop-search-fields {grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,.8fr);}
 .desktop-app .desktop-results-search .desktop-search-trigger {padding:8px 12px;gap:10px;min-height:56px;}
-.desktop-app .desktop-results-search .desktop-search-bar>.k-button {height:56px;}
+.desktop-app .desktop-results-search .desktop-search-bar>.k-button {height:56px;padding:0 16px;white-space:nowrap;}
 .desktop-app .desktop-results-search .desktop-search-fields :is(strong,.desktop-search-destination input) {font-size:14px;}
 @media(max-width:1100px){
  .desktop-app .desktop-search-bar {grid-template-columns:minmax(0,1fr) 150px;gap:16px;}
  .desktop-app .desktop-search-trigger {padding-inline:12px;gap:8px;}
 }
 @media(max-width:760px){
- .desktop-app .desktop-search-bar,.desktop-app .desktop-results-search .desktop-search-bar {grid-template-columns:minmax(0,1fr) 120px;gap:12px;}
+ .desktop-app .desktop-search-bar {grid-template-columns:minmax(0,1fr) 120px;gap:12px;}
  .desktop-app .desktop-search-fields {grid-template-columns:1fr;}
  .desktop-app .desktop-search-field+.desktop-search-field::before {display:none;}
  .desktop-app .desktop-search-popover .calendar-months {grid-template-columns:1fr;}
@@ -79,7 +80,29 @@
 
 .desktop-app .desktop-search-field {position:relative;min-width:0;}
 .desktop-app .desktop-search-trigger {width:100%;height:100%;}
-.desktop-app .desktop-search-trigger.is-active {padding-right:44px;}
+/* The map and sidebar change the width of the results column independently of the viewport. */
+@container results-search (max-width:720px){
+ /* Both months need seven full day buttons, even above a narrow results column. */
+ .desktop-app .desktop-results-search .desktop-search-popover-dates{
+  left:0;transform:none;width:min(720px,calc(100vw - 48px))
+ }
+}
+@container results-search (max-width:680px){
+ /* The icon has an inline display style. Give its space to the close button. */
+ .desktop-app .desktop-search-trigger.is-active>.k-icon{display:none!important}
+}
+@container results-search (max-width:640px){
+ .desktop-app .desktop-results-search .desktop-search-bar{grid-template-columns:minmax(0,1fr)}
+ .desktop-app .desktop-results-search .desktop-search-fields{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.82fr)}
+ .desktop-app .desktop-results-search .desktop-search-trigger{gap:6px;padding:8px}
+ .desktop-app .desktop-results-search .desktop-search-bar>.k-button{height:48px;min-height:48px;border-radius:14px}
+}
+@container results-search (max-width:440px){
+ .desktop-app .desktop-results-search .desktop-search-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .desktop-app .desktop-search-field:first-child{grid-column:1/-1;border-bottom:1px solid var(--k-border-subtle)}
+ .desktop-app .desktop-search-field:nth-child(2)::before{display:none}
+}
+.desktop-app .desktop-search-fields .desktop-search-trigger.is-active {padding-right:44px;}
 .desktop-app .desktop-search-field-close {
  position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:2;
  display:grid;place-items:center;width:28px;height:28px;min-height:28px;padding:0;

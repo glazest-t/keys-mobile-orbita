@@ -107,9 +107,12 @@ export async function createCatalogueFixture(scene:CatalogueScene):Promise<Catal
  if(scene.id.startsWith('sanatorium')){
   state.users[owner].travelers.push({...blankTraveler('spa-companion'),name:'Мария',surname:'Орлова',citizenship:'Россия',phoneOptional:true});
  }
- if(hotelId==='istochnik-23199'||scene.id==='sanatorium-kazan'){
-  const checkIn=bookingDay(now+7*86400000),checkOut=bookingDay(now+14*86400000);
-  commerce={...commerce,search:{city:scene.id==='sanatorium-kazan'?'Казань':'Железноводск',checkIn,checkOut,adults:2,childrenAges:scene.id==='sanatorium-family'?[8]:[]}};
+ const kazanResort=hotelId==='kazan-health'&&scene.id.startsWith('sanatorium');
+ if(hotelId==='istochnik-23199'||kazanResort){
+  const sourceExample=!kazanResort&&bookingDay(now)<='2027-02-01';
+  const checkIn=sourceExample?'2027-02-01':bookingDay(now+7*86400000);
+  const checkOut=sourceExample?(scene.id==='sanatorium-family'?'2027-02-08':'2027-02-11'):bookingDay(now+14*86400000);
+  commerce={...commerce,search:{city:kazanResort?'Казань':'Железноводск',checkIn,checkOut,adults:2,childrenAges:scene.id==='sanatorium-family'?[8]:[]}};
  }
  if(scene.step){
   commerce=startDraft(commerce,hotelId,'catalogue-draft',owner);

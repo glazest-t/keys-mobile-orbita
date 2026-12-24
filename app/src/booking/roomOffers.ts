@@ -1,3 +1,4 @@
+import {resortFreeCancellation} from './bookingCancellation.ts';
 import {activeRoomFilters,type RoomSelectionFilters} from './roomFilters.ts';
 import {getPrototypeVariant} from '../prototypeVariant.ts';
 import {roomVisual} from './roomVisuals.ts';
@@ -75,7 +76,7 @@ function roomPlanThemes(draft:Draft){
 export function roomOffers(state:Commerce,owner:string|null,filters:RoomFilters={...emptyRoomFilters,selection:activeRoomFilters(state)},now=Date.now()){
  const d=state.draft;if(!d)return [];
  const selected=filters.selection;
- const free=!d.spa&&now<=Date.parse(cancellationDeadline(d.search));
+ const free=d.spa?resortFreeCancellation(d.hotelId,d.search.checkIn,now):now<=Date.parse(cancellationDeadline(d.search));
  if(selected?.payments.length&&!selected.payments.some(value=>roomPaymentMethods.includes(value as typeof roomPaymentMethods[number])))return [];
  if(selected?.cancellations.length&&!selected.cancellations.includes(free?'free':'penalty'))return [];
  if(filters.payment!=='any'&&!roomPaymentMethods.includes(filters.payment))return [];
@@ -87,7 +88,7 @@ export function roomOffers(state:Commerce,owner:string|null,filters:RoomFilters=
   const plan=travelPlanForRoom(r.id);
   return (plan?includeOtherPlans||r.id===d.roomId||themes.includes(plan.categoryId):acceptsChildren)&&available(state,r.id,d.search)&&(filters.bed==='any'||roomBeds(r.id).some(bed=>bed===filters.bed||bed==='queen'&&filters.bed==='double'))&&(!selected?.beds.length||selected.beds.some(value=>matchesBedType(roomFacets(r.id)?.beds||[],value)))&&(!selected?.views.length||selected.views.includes(roomVisual(r.id).view));
  })
- .map(room=>({room,rates:(catalogRatesByRoom.get(room.id)||[]).filter(rate=>canBookRate(state,owner,rate)&&(d.spa||!selected?.meals.length||selected.meals.includes(mealLabel(rate.mealPlan))||selected.meals.includes('Собственная кухня')&&roomFacets(room.id)?.kitchen)&&(!filters.breakfast||rate.mealPlan==='breakfast')&&(!filters.freeCancellation||now<=Date.parse(cancellationDeadline(d.search))))
+ .map(room=>({room,rates:(catalogRatesByRoom.get(room.id)||[]).filter(rate=>canBookRate(state,owner,rate)&&(d.spa||!selected?.meals.length||selected.meals.includes(mealLabel(rate.mealPlan))||selected.meals.includes('Собственная кухня')&&roomFacets(room.id)?.kitchen)&&(!filters.breakfast||rate.mealPlan==='breakfast')&&(!filters.freeCancellation||free))
  .map(rate=>({rate,quote:roomQuote(state,owner,rate.id)})).sort((a,b)=>compare(a.quote,b.quote))
  .filter(({rate,quote})=>!themes.length||rate.id===d.rateId||matchesSearchPrice(state,quote))})).filter(r=>r.rates.length)
  .sort((a,b)=>compare(a.rates[0].quote,b.rates[0].quote));

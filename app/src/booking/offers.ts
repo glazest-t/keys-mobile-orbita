@@ -1,4 +1,5 @@
 import {resortMode} from './sanatoriumSearch.ts';
+import {resortFreeCancellation} from './bookingCancellation.ts';
 import {isResort} from './sanatorium.ts';
 import {calculateBookingQuote,type BookingQuote} from '../../../prototype/domain/booking.mjs';
 import {getPrototypeVariant} from '../prototypeVariant.ts';
@@ -50,7 +51,7 @@ export function matchesHotelFilter(commerce:Commerce,id:string,group:string,valu
  if(group==='Возможности бронирования')return !!h?.booking.includes(value)||value==='Можно с детьми'&&!!plan?.party.maxChildren;
  if(group==='Парковка')return (h?.parking.includes(value)??false);
  if(group==='Общие удобства')return !!h?.amenities.includes(value)||value==='Детская комната'&&!!plan?.includedServiceIds.includes('kids-room');
- if(group==='Оплата')return value==='Бесплатная отмена'?!isResort(id)&&Date.now()<=Date.parse(cancellationDeadline(commerce.search)):(h?.payment.includes(value)??false);
+ if(group==='Оплата')return value==='Бесплатная отмена'?(isResort(id)?resortFreeCancellation(id,commerce.search.checkIn):Date.now()<=Date.parse(cancellationDeadline(commerce.search))):(h?.payment.includes(value)??false);
  if(!group)return value==='У моря'?(visual.styles.includes(value)||visual.distance.includes('моря')):value==='В центре'?visual.distance.includes('центре'):visual.styles.includes(value)||visual.amenities.includes(value);
  // Room and meal groups are matched together on an available room/rate in searchHotels.
  return undefined;

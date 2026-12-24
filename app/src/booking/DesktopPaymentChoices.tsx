@@ -1,3 +1,4 @@
+import {sourceCardOnly,sourceId} from './sanatorium.ts';
 import {CardPaymentPlan} from './CardPaymentPlan';
 import {useId,useLayoutEffect,useRef,useState} from 'react';
 import {Icon,RadioMark} from '../ui';
@@ -14,7 +15,14 @@ export function DesktopPaymentChoices({draft,onChange,onlineOnly=false}:{draft:D
  const rail=useRef<HTMLElement>(null),id=useId();
  const [width,setWidth]=useState(0),[expanded,setExpanded]=useState(false);
  useLayoutEffect(()=>{const el=rail.current;if(!el)return;const observer=new ResizeObserver(([entry])=>setWidth(entry.contentRect.width));setWidth(el.clientWidth);observer.observe(el);return()=>observer.disconnect();},[]);
- const options=methods.filter(o=>!onlineOnly||o.id!=='at_hotel');
+ const sourceBooking=draft.hotelId===sourceId&&!!draft.spa;
+ const cardOnly=sourceCardOnly(draft);
+ const options=methods.filter(o=>sourceBooking?
+  o.id==='card'||(!cardOnly&&o.id==='sbp'):o.id!=='at_hotel'||(!onlineOnly&&!draft.spa));
+ // Earlier desktop drafts could contain pay-on-arrival for a prepaid stay.
+ useLayoutEffect(()=>{
+  if(draft.spa&&draft.method==='at_hotel')onChange(paymentSelection(cardOnly?'card':draft.paymentOption??'sbp'));
+ },[draft.spa,draft.method,draft.paymentOption,cardOnly,onChange]);
  const {visible,overflow}=paymentLayout(options,width);
  const selected=draft.method==='at_hotel'?'at_hotel':draft.paymentOption||'sbp';
  const hiddenSelected=overflow.find(o=>o.id===selected);

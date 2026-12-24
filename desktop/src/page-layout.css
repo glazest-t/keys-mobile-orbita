@@ -22,6 +22,7 @@
   padding: 0;
   margin: 0 0 24px;
 }
+.desktop-app .desktop-resort-header > :is(h1,h2),
 .desktop-app :is(.record-header,.trip-header) > span:not(:empty),
 .desktop-app .detail-header > strong,
 .desktop-app .desktop-section-header > h1,
@@ -33,6 +34,7 @@
   text-align: left;
   flex: 1;
 }
+.desktop-app .desktop-resort-header > :is(h1,h2) { flex: initial; }
 .desktop-app :is(.record-header,.trip-header,.detail-header) > span:empty { display: none; }
 .desktop-app :is(.record-header,.trip-header,.detail-header,.desktop-section-header) > .k-icon-button { flex: none; }
 .desktop-app :is(.profile-page,.price-watches) { width: 100%; max-width: none; }
@@ -115,9 +117,9 @@
 }
 /* A compact, recognisable account control, with keyboard-accessible actions. */
 .desktop-navigation { gap: 40px; padding-inline: 32px; width: 100%; max-width: none; }
-.desktop-navigation .desktop-brand { margin-right: 0; }
+.desktop-navigation .desktop-brand { display:grid;place-items:center;margin-right:0; }
 .desktop-navigation .desktop-profile-link {
-  gap: 10px; padding: 6px 12px 6px 8px; min-height: 44px;
+  gap: 10px; padding: 6px 10px; min-height: 44px;
   border: 1px solid var(--k-border-subtle); background: var(--k-surface-app,var(--theme-tint,#eaf2ff));
   border-radius: 16px;
 }

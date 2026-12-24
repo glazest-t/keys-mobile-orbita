@@ -1,0 +1,24 @@
+.booking-points{border-top:1px solid var(--k-border-subtle);padding-top:12px;display:grid;gap:4px}
+.booking-points .switch-row{border:0;padding:0;background:transparent;gap:12px;min-height:32px;align-items:center}
+.booking-points .switch-row strong{font:600 16px/22px Onest}
+.booking-points .cart-points-value{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
+.booking-points p,.booking-points .cart-points-value>span{margin:0;color:var(--k-text-secondary);font:400 14px/20px Onest}
+.booking-points p{line-height:28px}
+.booking-points .text-action,.cart-points-editor .text-action{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0;text-align:left;font:500 14px/20px Onest}
+.cart-points-value strong{white-space:nowrap;font:600 15px/20px Onest;color:var(--theme-success,#16865A)}
+.cart-points-editor dl{display:grid;gap:10px;margin:0;font:400 15px/21px Onest}
+.cart-points-editor dl>div{display:flex;justify-content:space-between;gap:12px}
+.cart-points-editor dd{font-weight:500;margin:0}
+.cart-points-editor .k-field-box .text-action{flex:none;padding:0 12px}
+.cart-points-editor .field-hint{margin:0;font:400 13px/18px Onest;color:var(--k-text-secondary)}
+
+/* Keep the switch and amount as separate touch targets in the mobile summary. */
+.checkout-cost-card .booking-points{padding-top:8px;gap:0;margin-bottom:-6px}
+.checkout-cost-card .booking-points .switch-row{min-height:44px}
+.checkout-cost-card .booking-points .cart-points-value,
+.checkout-cost-card .booking-points .text-action{min-height:44px}
+.checkout-cost-card .booking-points .text-action{min-width:0;overflow-wrap:anywhere}
+.checkout-cost-card .booking-points p{line-height:20px;padding:8px 0}
+.bottom-sheet .cart-points-editor{gap:20px}
+.bottom-sheet .cart-points-editor .k-field-box input{min-width:0;flex:1}
+.bottom-sheet .cart-points-editor .text-action{min-height:44px}

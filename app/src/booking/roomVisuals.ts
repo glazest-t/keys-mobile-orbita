@@ -32,7 +32,7 @@ export function roomVisual(id:string){
   const bed=id.endsWith('twin')?'twin':'double';
   const family=id==='istochnik-family',area=sourceRoomFacets(id).area;
   const photos=(family?['2','']:['','2']).map((suffix,i)=>({src:sourcePhotos+bed+suffix+'.webp',label:(family?'Семейный номер':'Джуниор')+' · '+(i+1),category:'Спальня'}));
-  return {photos,area,view:family?'':'Вид на гору Бештау',floor:'',balcony:false,description:family?'До 4 гостей, 48 м²':'До 3 гостей, 36 м²',amenities:roomFacets(id).amenities.map(label=>['check',label])};
+  return {photos,area,view:family?'':'Вид на гору Бештау',floor:'',balcony:false,description:family?'До 4 гостей, 45 м²':'До 3 гостей, 36 м²',amenities:roomFacets(id).amenities.map(label=>['check',label])};
  }
  const imported=importedRoom(id);if(imported)return imported;
  const demo=demoRoomDetails(id);

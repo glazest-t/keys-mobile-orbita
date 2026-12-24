@@ -1,7 +1,7 @@
 import {useNovember} from '../usePrototypeVariant';
 import {usePrototypeCopy,usePrototypeText} from '../usePrototypeText';
 import {selectPrototypeText} from '../prototypeText';
-import {DialogActions} from '../dialogActions';
+import {DialogActions,useDesktopDialog} from '../dialogActions';
 import type {User} from '../state';
 import {GuestProgramLabel,SavedTravelerList,SaveGuestCheckbox} from './BookingGuestContact';
 import {availableBookingTravelers,type BookingCompanion} from './bookingGuestSelection';
@@ -20,7 +20,7 @@ export function GuestActions({draft,onEdit}:{draft:Draft;onEdit:(index:number)=>
   const person=draft.spa?.people[seat.key];
   const name=[person?.name,person?.surname].filter(Boolean).join(' ');
   const action=selectPrototypeText(edition,index?'Добавить ещё гостя':'Добавить второго гостя',seat.addLabel);
-  return <button type="button" key={seat.key} className="booking-add-guest" onClick={()=>onEdit(index)}>
+  return <button type="button" key={seat.key} className="booking-add-guest resort-guest-action" aria-haspopup="dialog" onClick={()=>onEdit(index)}>
    <span className="resort-guest-title">
     <Icon name={name?'edit':'plus'} size={18} inheritColor/>
     <span>{name||action}</span>
@@ -58,11 +58,13 @@ export function GuestEditor({draft,user,mode,index,onChange,onSaveCompanion,onCl
  const saveGuestLabel=usePrototypeCopy('Сохранить данные в профиле','Запомнить для будущих поездок');
  const [choosing,setChoosing]=useState(false);
  const row=draft.spa&&mode==='secondGuest'?spaBasket(draft).rows[index+1]:undefined;
+ const desktopDialog=useDesktopDialog();
+ const desktopResort=desktopDialog&&!!row;
  const saved=user?availableBookingTravelers(draft,user,index):[];
  const existing=bookingGuests(draft)[index];
+ const assigned=row&&draft.spa?.people[row.seat.key];
  const [resortGuest,setResortGuest]=useState(()=>{
-  const person=row&&draft.spa?.people[row.seat.key];
-  const initial=person??(row&&!row.seat.child?saved.find(t=>!t.primary):undefined);
+  const initial=assigned??(row&&!row.seat.child?saved.find(t=>!t.primary):undefined);
   return {name:initial?.name||'',surname:initial?.surname||'',citizenship:initial?.citizenship||undefined};
  });
  const [saveContact,setSaveContact]=useState(false);
@@ -82,7 +84,7 @@ export function GuestEditor({draft,user,mode,index,onChange,onSaveCompanion,onCl
   close();
  };
  if(mode==='wishes')return <div className="guest-editor"><p className="room-detail-caption">Отель учтёт пожелания при наличии возможности.</p>{!november&&<div className="stay-wish-options">{stayWishOptions.map(option=><button key={option} aria-pressed={wishes.options.includes(option)} onClick={()=>onChange({stayWishes:{...wishes,options:wishes.options.includes(option)?wishes.options.filter(v=>v!==option):[...wishes.options,option]}})}><span>{option}</span><span className="wish-check">{wishes.options.includes(option)&&<Icon name="check" size={16} inheritColor/>}</span></button>)}</div>}<div className="k-field"><KeyboardTextarea aria-label={november?"Комментарий к проживанию":"Другие пожелания"} id={id} className="stay-wish-note" value={wishes.note} maxLength={WISH_LIMIT} placeholder={november?"Ваши пожелания к проживанию":"Что ещё важно для вашего отдыха?"} onChange={e=>onChange({stayWishes:{...wishes,options:november?[]:wishes.options,note:e.target.value}})} onBlur={()=>keyboard.hide()} aria-describedby={id+'-count'}/><small id={id+'-count'}>{wishes.note.length} / {WISH_LIMIT}</small></div><Button onClick={close}>Готово</Button></div>;
- if(choosing)return <div className="guest-editor"><SavedTravelerList travelers={saved} onSelect={person=>{
+ if(choosing)return <div className="guest-editor">{desktopResort&&<h3>Гости из профиля</h3>}<SavedTravelerList travelers={saved} onSelect={person=>{
   if(row){
    setResortGuest({name:person.name,surname:person.surname,citizenship:person.citizenship||undefined});
    setSaveContact(false);
@@ -98,12 +100,29 @@ export function GuestEditor({draft,user,mode,index,onChange,onSaveCompanion,onCl
   if(saveContact)onSaveCompanion(guest);
   close();
  };
+ const choose=()=>{keyboard.hide();setChoosing(true);};
+ const field=(key:'name'|'surname')=><Field key={key} label={key==='surname'?'Фамилия':'Имя'} value={guest[key]} onChange={e=>update({...guest,[key]:e.target.value})}/>;
+ const saveOption=<SaveGuestCheckbox checked={saveContact} onChange={setSaveContact} label={saveGuestLabel}/>;
+ const warning=error&&<p className="field-error" role="alert">{error}</p>;
+ if(desktopResort)return <form className="guest-editor resort-guest-editor" onSubmit={event=>{event.preventDefault();save();}}>
+  <div className="resort-guest-heading">
+   <h3>Данные гостя</h3>
+   {saved.length>0&&<button type="button" className="room-link" onClick={choose}><Icon name="guests" size={18} inheritColor/>Из профиля</button>}
+  </div>
+  <div className="resort-guest-fields">{field('surname')}{field('name')}</div>
+  {saveOption}
+  {warning}
+  <DialogActions>
+   {assigned&&<button className="resort-remove-guest" type="button" onClick={remove}>Удалить гостя</button>}
+   <Button type="submit">{assigned?'Сохранить':'Добавить гостя'}</Button>
+  </DialogActions>
+ </form>;
  return <div className="guest-editor">
-  {saved.length>0&&<Button variant="secondary" className="booking-choose-saved-guest" onClick={()=>{keyboard.hide();setChoosing(true);}}><Icon name="guests" size={18} inheritColor/>{chooseGuestLabel}</Button>}
+  {saved.length>0&&<Button variant="secondary" className="booking-choose-saved-guest" onClick={choose}><Icon name="guests" size={18} inheritColor/>{chooseGuestLabel}</Button>}
   {!row&&<p className="room-detail-caption">Данные гостя для заселения</p>}
-  {(['name','surname'] as const).map((key,i)=><Field key={key} label={i?'Фамилия':'Имя'} value={guest[key]} onChange={e=>update({...guest,[key]:e.target.value})}/>)}
-  <SaveGuestCheckbox checked={saveContact} onChange={setSaveContact} label={saveGuestLabel}/>
-  {error&&<p className="field-error" role="alert">{error}</p>}
+  {field('name')}{field('surname')}
+  {saveOption}
+  {warning}
   <DialogActions><Button onClick={save}>Готово</Button>{(row?!!(existing?.name||existing?.surname||guest.name||guest.surname):!!existing)&&<Button variant="ghost" onClick={remove}>Удалить гостя</Button>}</DialogActions>
  </div>;
 }

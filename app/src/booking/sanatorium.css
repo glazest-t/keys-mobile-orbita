@@ -41,13 +41,26 @@
 .spa-seats:has(:nth-child(3)) button b{font-size:12px}
 .spa-info,.spa-summary{display:flex;flex-direction:column}
 .spa-info{gap:12px;margin:6px 0 16px}
+.spa-source-info .source-description{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--theme-text,#101320)}
+.spa-source-info .source-service{min-width:0}
+.source-service summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:6px 0;color:var(--theme-link,#2f5bff)}
+.source-meal summary{justify-content:flex-start}
+.source-meal summary .k-icon:last-child{margin-left:auto}
+.source-service summary::-webkit-details-marker{display:none}
+.source-service[open] summary .k-icon{transform:rotate(180deg)}
+.source-service p{padding:4px 0}
 .spa-info h3{font:600 16px/22px Onest}
 .spa-info>div:not(.spa-title){gap:8px}
 .spa-summary{grid-column:1/-1;width:100%;min-width:0}
 .spa-summary>div,.spa-summary>button{padding:10px 0;justify-content:space-between}
 .spa-summary:not(.booking-summary *){padding:4px 12px 12px}
+.spa-summary>.booking-summary-inclusions{margin-top:8px}
 .spa-summary .spa-docs{background:var(--theme-tint,#eaf2ff);border:none;border-radius:12px;margin-top:8px}
 .spa-summary .spa-guest-price{display:inline-flex;flex:none;align-items:center;gap:12px}
+:is(.spa-summary--source,.mobile-resort-booking .spa-summary)>:is(button,div){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+:is(.spa-summary--source,.mobile-resort-booking .spa-summary) .spa-guest-program{display:contents}
+:is(.spa-summary--source,.mobile-resort-booking .spa-summary) .spa-guest-price{grid-area:1/2}
+:is(.spa-summary--source,.mobile-resort-booking .spa-summary) .spa-guest-program>:not(:first-child){grid-column:1/-1;overflow-wrap:anywhere}
 .spa-guest-price strong{font:500 15px/21px Onest;white-space:nowrap;font-variant-numeric:tabular-nums}
 .spa-arrival-docs summary{padding-block:10px}
 .spa-arrival-docs summary>span:not(.k-icon){flex:1;min-width:0}
@@ -64,7 +77,9 @@
 .spa-seats button[aria-pressed=true]{background:var(--theme-tint,#eaf2ff)}
 .room-rate-price.resort-room-price{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;border:0;padding:14px}
 .room-rate-price.resort-room-price>button{width:auto;min-width:124px;padding-inline:16px}
-.spa-program-header{height:188px;background:var(--k-surface-app)}
+.spa-program-header{background:var(--k-surface-app)}
+.flow-fixed-header:has(> .spa-program-header){height:auto}
+.flow-fixed-header:has(> .spa-program-header > .spa-seats) + .flow-scenes{top:calc(var(--flow-header-height) + 68px)}
 .spa-program-header .spa-seats{padding:4px 16px 8px}
 .room-programs{min-width:0}
 .room-programs>.room-filter-rail{width:auto;margin:-6px -16px -12px}
@@ -79,24 +94,105 @@
 .room-program .room-rate-price{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .room-program .room-rate-price>button{width:auto;min-width:124px;padding-inline:16px}
 .room-program.selected .room-rate-price>button{background:var(--theme-tint,#eaf2ff);color:var(--theme-link,#2f5bff)}
-.spa-program-title .spa-program-chosen{display:inline-flex;align-items:center;gap:3px;margin-left:auto;flex:none;font:500 12px/18px Onest;color:var(--theme-link,#2f5bff)}
-.spa-program-title>div{min-width:0;overflow-wrap:anywhere}
+.spa-program-title .spa-program-chosen{float:right;display:inline-flex;align-items:center;gap:3px;margin-left:10px;white-space:nowrap;font:500 12px/18px Onest;color:var(--theme-link,#2f5bff)}
+.spa-program-title>div{flex:1;min-width:0;align-self:flex-start;overflow-wrap:anywhere}
+.spa-program-meta{display:block;clear:both}
 .room-program .room-program-match{color:var(--theme-link,#2f5bff)}
-.room-program-sum{display:flex;align-items:center;justify-content:space-between;gap:6px;border:0;background:none;color:inherit;width:100%;text-align:left;padding:0;min-height:32px;font:500 14px/19px Onest}
-.room-program-sum strong{display:flex;align-items:center;gap:4px;white-space:nowrap;font:500 16px/22px Unbounded;letter-spacing:-.4px}
-.spa-program-footer .room-program-sum{min-height:28px}
-.spa-program-footer .room-program-sum .k-icon{color:var(--theme-link,#2f5bff)}
+.spa-program-footer .room-program-sum{width:100%}
 
-.voucher-filters section h3{margin:8px 0 2px;font:600 16px/22px Onest}
-.voucher-filters label,.voucher-retained{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font:400 15px/21px Onest}
-.voucher-filters input{flex:none;width:21px;height:21px;margin:0;accent-color:var(--theme-link,#2f5bff)}
-.voucher-filters label:has(input:disabled),.room-programs .filter-chip:disabled{opacity:.45}
-.voucher-retained{font-size:13px}
-.voucher-retained .room-link{flex:none}
-.room-program .voucher-feature{margin:3px 0 0;color:var(--theme-secondary,#5a6072);font:400 13px/18px Onest}
+/* Корзина санатория на телефоне. Цена гостя остаётся справа и после редактирования. */
+.mobile-resort-booking,.resort-services-total{
+ --resort-value:500 14px/20px var(--k-font-text);
+ --resort-label:500 15px/20px var(--k-font-text);
+}
+.mobile-resort-booking .booking-summary{padding:16px}
+.mobile-resort-booking .spa-guest-program>:first-child{
+ display:flex;align-items:center;gap:6px;min-width:0;font:var(--resort-value);color:var(--k-text-primary)
+}
+.mobile-resort-booking .spa-guest-program .k-icon{flex:none;color:var(--theme-link,var(--k-action-primary))}
+.mobile-resort-booking .spa-guest-program b:not(:first-child){font:var(--resort-label);letter-spacing:normal}
+.mobile-resort-booking .spa-guest-program small:last-child{font:400 13px/18px var(--k-font-text)}
+.mobile-resort-booking .spa-guest-price{align-self:start}
+.mobile-resort-booking .spa-guest-price strong,
+.mobile-resort-booking .payment-summary-row>strong,
+.mobile-resort-booking .checkout-payment-split dd{font:var(--resort-value)}
+.mobile-resort-booking .payment-summary-row.subtotal>span{font:var(--resort-value)}
+
+/* На выборе путёвок, в данных брони и услугах совпадают высота панели и позиция кнопки. */
+.mobile-resort-booking .booking-footer:is(.spa-program-footer,.guest-cta,.services-cta){
+ height:var(--flow-footer-height);padding:10px 16px 12px;gap:8px
+}
+.mobile-resort-booking .flow-fixed-footer:has(.guest-cta .booking-error),
+.mobile-resort-booking .booking-footer.guest-cta:has(.booking-error){height:auto}
+.mobile-resort-booking :is(.spa-program-footer,.guest-cta,.services-cta)>.k-button,
+.mobile-resort-booking .checkout-pay-button,
+.booking-price-details:has(.resort-services-total)>.k-button{
+ min-height:52px;font:600 15px/22px var(--k-font-text)
+}
+.mobile-resort-booking :is(.room-program-sum,.resort-guest-total,.booking-services-total){
+ display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px
+}
+.mobile-resort-booking .booking-services-total .booking-total-arrow{order:1}
+.mobile-resort-booking .booking-services-total>strong{order:2;margin-left:auto}
+.mobile-resort-booking :is(.room-program-sum,.resort-guest-total,.booking-services-total-label),
+.mobile-resort-booking .checkout-payment-split>div:first-child,
+.booking-services-basket-total.resort-services-total{font:var(--resort-label)}
+.mobile-resort-booking :is(.room-program-sum,.resort-guest-total,.booking-services-total)>strong,
+.mobile-resort-booking .checkout-payment-split .checkout-pay-amount,
+.booking-services-basket-total.resort-services-total>strong{
+ font:500 19px/25px Unbounded,sans-serif;letter-spacing:-.6px;white-space:nowrap
+}
+.mobile-resort-booking .checkout-review .booking-legal{
+ margin-inline:-16px;background:var(--theme-card,#fff);gap:4px;border-top:1px solid var(--k-border-subtle)
+}
+.mobile-resort-booking .booking-legal-card{border:0;border-radius:0;padding:10px 16px 0;gap:8px}
+.mobile-resort-booking .checkout-payment-split{gap:4px;min-height:44px;align-content:center;padding-block:6px}
+.mobile-resort-booking .checkout-payment-split>div{align-items:center;gap:8px}
+html[data-app-theme=dark] .mobile-resort-booking .booking-footer:is(.spa-program-footer,.guest-cta,.services-cta){
+ box-shadow:0 -1px 0 var(--k-border-subtle)
+}
+
+.room-programs .filter-chip:disabled{opacity:.45}
 .room-program .voucher-duration{font-weight:500}
+.room-program .room-rate-conditions{min-width:0;gap:8px}
+.room-program .room-rate-rules{gap:5px}
+.voucher-features,.spa-info>.voucher-features:not(.spa-title){display:flex;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0}
+.voucher-features .k-status>.k-status-label{min-width:0;white-space:normal;overflow-wrap:anywhere;flex:0 1 auto}
+.voucher-features--compact{position:relative;width:100%;flex:none;align-content:flex-start;contain:inline-size}
+/* Только на десктопе оставляем место под две строки тегов. */
+.desktop-app .voucher-features--compact{height:60px}
+.mobile-resort-booking .voucher-features--compact:empty{display:none}
+.voucher-features--compact .k-status{max-width:none}
+.voucher-features--compact .k-status>.k-status-label{white-space:nowrap}
+.voucher-features--compact button{flex:none;width:max-content}
+/* Preserve natural widths for ResizeObserver when the card or font changes. */
+.voucher-features--compact .voucher-feature-hidden{position:absolute;inset:0 auto auto 0;visibility:hidden;pointer-events:none}
+.voucher-features button,.voucher-gifts{
+ display:flex;align-items:flex-start;gap:8px;cursor:pointer;border:none;padding:0;
+ color:inherit;background:transparent;font:inherit;text-align:left
+}
+.voucher-features button{border-radius:10px}
+.voucher-features button:hover .k-status-label{text-decoration:underline}
+.voucher-gifts{padding:3px 0;margin:-3px 0}
+.voucher-gifts .k-icon{flex:none;--k-interactive-icon-color:#df722d}
+.voucher-gifts span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.voucher-gifts:hover span{color:var(--k-action-primary)}
+.voucher-gifts:focus-visible,.voucher-features button:focus-visible{outline:2px solid var(--k-action-primary);outline-offset:2px}
 .room-program .room-rate-price>button:only-child{width:100%;background:var(--theme-tint,#eaf2ff);color:var(--theme-link,#2f5bff)}
 .spa-info>div>.k-icon{flex:none}
+
+.sheet-content:has(>.spa-sheet){padding-bottom:0}
+.sheet-body.spa-sheet{gap:0;padding-bottom:0}
+.voucher-sheet-actions{
+ position:sticky;bottom:0;flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;
+ padding:14px 0 max(20px,var(--device-safe-area-bottom,0px));border-top:1px solid var(--theme-border,#e4e7ef);
+ background:var(--theme-card,#fff)
+}
+.voucher-sheet-price{display:grid;gap:2px;white-space:nowrap}
+.voucher-sheet-price strong{font:500 17px/23px Unbounded;letter-spacing:-.4px}
+.voucher-sheet-price small{font:400 13px/18px Onest;color:var(--theme-secondary,#5a6072)}
+.spa-sheet .voucher-sheet-actions>.k-button{width:48%;min-width:0;min-height:48px}
+.spa-sheet .voucher-sheet-actions>.k-button:only-child{width:100%}
 
 .bottom-sheet:has(.voucher-dates) .sheet-content{display:flex;min-height:0;padding-bottom:max(24px,var(--device-safe-area-bottom,24px))}
 .sheet-body.voucher-dates{width:100%;min-height:0;gap:12px;padding:4px 0 0}
@@ -115,8 +211,8 @@
 }
 .spa-card-help-link>.k-icon{flex:none}
 .spa-card-help-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
-.room-rate-rules .spa-card-help-link{width:100%;margin:-5px 0;font:inherit;color:inherit}
-.room-rate-rules .spa-card-help-link>.k-icon:first-child{margin-right:2px;opacity:.7}
+.room-rate-rules .spa-card-help-link{width:100%;margin:-5px 0;gap:8px;font:inherit;color:inherit}
+.room-rate-rules .spa-card-help-link>.k-icon:first-child{opacity:.7}
 .room-rate-rules .spa-card-help-link>.k-icon:last-child{color:var(--theme-link,#2f5bff)}
 .spa-arrival-docs .spa-card-help-link{margin:0 12px 10px}
 .sheet-body.spa-card-help{display:flex;flex-direction:column;gap:18px}

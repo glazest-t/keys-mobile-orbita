@@ -1,3 +1,4 @@
+import {sourceCardOnly} from './sanatorium.ts';
 import {CardPaymentPlan} from './CardPaymentPlan';
 import {isDesktop} from '../desktop/surface';
 import {DesktopPaymentChoices} from './DesktopPaymentChoices';
@@ -11,6 +12,7 @@ import './paymentChoices.css';
 export function PaymentChoices(props:{draft:Draft;onChange:(value:Partial<Draft>)=>void;onlineOnly?:boolean}){return isDesktop?<DesktopPaymentChoices {...props}/>:<MobilePaymentChoices {...props}/>;}
 function MobilePaymentChoices({draft,onChange,onlineOnly=false}:{onlineOnly?:boolean;draft:Draft;onChange:(value:Partial<Draft>)=>void}){
  const [expanded,setExpanded]=useState(false),id=useId(),rail=useRef<HTMLElement>(null);
+ const cardOnly=sourceCardOnly(draft);
  const selected=draft.method==='at_hotel'?'at_hotel':draft.paymentOption||'sbp';
  const extra=extraPaymentOptions.find(o=>o.id===selected);
  useEffect(()=>{const scroller=rail.current?.querySelector<HTMLElement>('.mobile-carousel'),card=rail.current?.querySelector<HTMLElement>('.payment-choice.selected');if(scroller&&card)scroller.scrollTo({left:Math.max(0,card.offsetLeft-(scroller.clientWidth-card.offsetWidth)/2)});},[selected]);
@@ -21,7 +23,7 @@ function MobilePaymentChoices({draft,onChange,onlineOnly=false}:{onlineOnly?:boo
     {id:'sbp',label:'СБП',caption:'Через приложение банка',icon:'qr'},
     {id:'card',label:'Картой',caption:'Банковская карта',icon:'card'},
     {id:'at_hotel',label:'При заселении',caption:'Оплата в отеле',icon:'reception'},
-   ] as const).filter(o=>!onlineOnly&&!draft.spa||o.id!=='at_hotel').map(o=><button key={o.id} className={'payment-choice '+(selected===o.id?'selected':'')} aria-pressed={selected===o.id} onClick={()=>select(o.id)}><Icon name={o.icon} size={26} inheritColor/><span className="payment-choice-check" aria-hidden="true">{selected===o.id&&<Icon name="check" size={12} inheritColor/>}</span><strong>{o.label}</strong><small>{o.caption}</small></button>)}
+   ] as const).filter(o=>cardOnly?o.id==='card':(!onlineOnly&&!draft.spa||o.id!=='at_hotel')).map(o=><button key={o.id} className={'payment-choice '+(selected===o.id?'selected':'')} aria-pressed={selected===o.id} onClick={()=>select(o.id)}><Icon name={o.icon} size={26} inheritColor/><span className="payment-choice-check" aria-hidden="true">{selected===o.id&&<Icon name="check" size={12} inheritColor/>}</span><strong>{o.label}</strong><small>{o.caption}</small></button>)}
 
    {!draft.spa&&<button className={'payment-choice payment-more '+(extra?'selected':'')} aria-expanded={expanded} aria-controls={id} onClick={()=>setExpanded(v=>!v)}><Icon name="more" size={26} inheritColor/><span className="payment-choice-check" aria-hidden="true">{extra&&<Icon name="check" size={12} inheritColor/>}</span><strong>Другое <Icon name="chevron-down" size={14} inheritColor/></strong><small>{extra?.label||'Ещё 3 способа'}</small></button>}
   </Carousel>

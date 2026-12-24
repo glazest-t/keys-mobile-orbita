@@ -1,5 +1,11 @@
-/* Preserve the approved cart; only group the payment schedule below points. */
-.desktop-surface .desktop-app .desktop-cart-wallets>.november-partial-points{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:4px 0 0}
+/* Keep redemption next to the amount due, outside the list of vouchers. */
+.desktop-app .booking-points{border-top-color:var(--theme-border,#D4DBFF)}
+.desktop-modal:has(.cart-points-editor){width:min(440px,calc(100vw - 48px))}
+.desktop-modal .cart-points-editor{display:grid;gap:22px}
+.desktop-modal.keys-app .cart-points-editor .k-button{width:100%;max-width:none;justify-self:stretch}
+@media(min-width:801px) and (max-height:820px){
+ .desktop-app .booking-points{padding-top:8px;gap:0}
+}
 .desktop-surface .desktop-app .desktop-cart-settlement{display:flex;flex-direction:column;gap:18px;border-top:1px solid var(--theme-border,#D4DBFF);padding-top:20px}
 .desktop-surface .desktop-app .checkout-cta .desktop-cart-settlement .booking-total-details{border:0;padding:0}
 .desktop-surface .desktop-app .desktop-cart-pay-later{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font:400 14px/21px Onest,sans-serif}

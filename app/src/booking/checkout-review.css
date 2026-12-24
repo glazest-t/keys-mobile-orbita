@@ -23,3 +23,4 @@
 .checkout-payment-split dd{margin:0;font-weight:500;white-space:nowrap}
 
 .checkout-cost-expanded .payment-summary-note{display:none}
+.keys-app .checkout-cost-expanded .payment-summary-row.subtotal:first-child{padding-top:0;border-top:0}

@@ -1,4 +1,6 @@
-import {spaBasket} from './sanatorium';
+import {sourceSample} from './sourceOffers';
+import {duration,nightText,spaBasket} from './sanatorium';
+import {guestCountLabel} from './search';
 import {RoomFilterBar} from './RoomFilterBar';
 import {activeRoomFilters,emptyRoomSelectionFilters,updateRoomFilters} from './roomFilters';
 import {amenityIcon} from './amenityIcons';
@@ -49,10 +51,35 @@ function RoomBedTag({roomId}:{roomId:string}){
 
 const roomEquipmentPriority=['balcony','climate','wifi','tv','terrace','coffee-machine','kitchen','refrigerator','desk','safe'];
 
-function roomEquipmentSummary(visual:ReturnType<typeof roomVisual>){
+function roomEquipment(visual:ReturnType<typeof roomVisual>){
  const amenities=new Map(visual.amenities.map(([icon,label])=>[amenityIcon(label,icon),label]));
  if(visual.balcony)amenities.set('balcony','Балкон');
- return roomEquipmentPriority.flatMap(kind=>amenities.get(kind)||[]).slice(0,4).join(' · ');
+ return amenities;
+}
+
+function roomEquipmentSummary(visual:ReturnType<typeof roomVisual>){
+ const items=roomEquipment(visual);
+ return roomEquipmentPriority.flatMap(kind=>items.get(kind)||[]).slice(0,4).join(' · ');
+}
+
+function ResortRoomAmenities({roomId,visual}:{roomId:string;visual:ReturnType<typeof roomVisual>}){
+ const items=roomEquipment(visual);
+ for(const [,label] of visual.amenities){
+  if(label==='Фанкойл')items.set('climate',label);
+  if(label==='Рабочий стол')items.set('desk',label);
+ }
+ if(roomBeds(roomId).includes('sofa'))items.set('sofa-bed',bedOptions.sofa.label);
+ if(visual.view)items.set('view',visual.view);
+ if(items.has('bathroom'))items.set('bathroom','Ванная комната');
+ const priority=['view','sofa-bed',...roomEquipmentPriority,'bathroom'];
+ const highlights=priority.filter(key=>items.has(key)).slice(0,4);
+ if(!highlights.length)return null;
+ return <ul className="resort-room-amenities">
+  {highlights.map(key=><li key={key}>
+   <Icon name={key==='view'?amenityIcon(visual.view,'pin'):key} size={20} inheritColor/>
+   {items.get(key)}
+  </li>)}
+ </ul>;
 }
 
 function RateInclusionsTag({rate}:{rate:CatalogRate}){
@@ -73,7 +100,11 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
  const hasFilters=Object.values(activeRoomFilters(commerce)).some(values=>values.length>0);
  const {matching,other}=groupedRoomOffers(commerce,owner);
  const rate=details?catalog.rates.find(r=>r.id===details):undefined,detailRoom=rate?catalog.rooms.find(r=>r.id===rate.roomId):undefined,detailQuote=rate?roomQuote(commerce,owner,rate.id):undefined;
- const equipRoom=equipment?catalog.rooms.find(r=>r.id===equipment):undefined,v=equipment?roomVisual(equipment):null;
+ const visualForRoom=(id:string)=>{
+  const visual=roomVisual(id);
+  return id==='istochnik-double'&&sourceSample(d.search)==='january'?{...visual,view:'Вид на гору Железная'}:visual;
+ };
+ const equipRoom=equipment?catalog.rooms.find(r=>r.id===equipment):undefined,v=equipment?visualForRoom(equipment):null;
  const free=Date.now()<=Date.parse(cancellationDeadline(d.search));
  const ruleRows=(r:typeof catalog.rates[number])=>[
   ...(!travelPlanRate(r.id)||r.mealPlan!=='none'||travelPlanRate(r.id)?.includedServiceIds.includes('dinner-two')?[{icon:'cafe',text:rateMealLabel(r)}]:[]),
@@ -82,18 +113,23 @@ export function RoomsSelection({commerce,setCommerce,owner,onChoose,onEdit,activ
  ];
  const showGallery=(id:string)=>{gallery.setCategory('Все фото');flow.push(roomGalleryScreen(id));};
  const Container=embedded?'div':MobileScroll,Content=embedded?'div':'main';
- const renderOffer=({room,rates}:ReturnType<typeof groupedRoomOffers>['matching'][number])=>{const visual=roomVisual(room.id),equipmentSummary=roomEquipmentSummary(visual);return <article className="room-offer" key={room.id}><div className="room-offer-photo">{!visual.photos.length?<div className="gallery-empty"><Icon outline name="camera" size={32}/><p>Фото номера пока нет</p></div>:isDesktop?<RoomPhotoGallery title={room.title} photos={visual.photos}/>:<HotelCardPhotos name={room.title} photos={visual.photos.map(p=>p.src)} onOpen={()=>showGallery(room.id)}/>}</div><div className="room-offer-heading">
+ const desktopResort=isDesktop&&!!d.spa;
+ const renderOffer=({room,rates}:ReturnType<typeof groupedRoomOffers>['matching'][number])=>{
+  const visual=visualForRoom(room.id);
+  const equipmentSummary=desktopResort?'':roomEquipmentSummary(visual);
+  return <article className={desktopResort?'room-offer resort-room-offer':'room-offer'} key={room.id}><div className="room-offer-photo">{!visual.photos.length?<div className="gallery-empty"><Icon outline name="camera" size={32}/><p>Фото номера пока нет</p></div>:isDesktop?<RoomPhotoGallery title={room.title} photos={visual.photos}/>:<HotelCardPhotos name={room.title} photos={visual.photos.map(p=>p.src)} onOpen={()=>showGallery(room.id)}/>}</div><div className="room-offer-heading">
    <h2>{room.title}</h2>
    <Carousel className="room-offer-facts" contentClassName="room-offer-facts-track" ariaLabel={'Характеристики: '+room.title} showScrollbar>
     <RoomCapacityTag capacity={room.maxGuests}/>
     {visual.area>0&&<StatusBadge tone="info" icon="room-area">{visual.area} м²</StatusBadge>}
     <RoomBedTag roomId={room.id}/>
    </Carousel>
-   {equipmentSummary&&<p className="room-equipment-summary">{equipmentSummary}</p>}
+   {desktopResort?<ResortRoomAmenities roomId={room.id} visual={visual}/>:equipmentSummary&&<p className="room-equipment-summary">{equipmentSummary}</p>}
    {visual.amenities.length>0&&<button className="room-link" onClick={()=>setEquipment(room.id)}>Оснащение номера<Icon name="chevron-right" size={14} inheritColor/></button>}
   </div>
   {d.spa?<div className="room-rate-price resort-room-price">
    <strong>от {formatMoney(spaBasket({...d,roomId:room.id}).minimum)}</strong>
+   {desktopResort&&<small>за {nightText(duration(d.search))} · {guestCountLabel(d.search)}</small>}
    <button type="button" aria-label={'Выбрать номер · '+room.title} onClick={()=>onChoose(rates[0].rate.id)}>Выбрать</button>
   </div>:<Carousel ariaLabel={'Тарифы: '+room.title} contentClassName="room-offer-rates">
    {rates.map(({rate:r,quote:q})=>{

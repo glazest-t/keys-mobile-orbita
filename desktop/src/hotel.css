@@ -102,10 +102,22 @@ html[data-app-theme="dark"] .desktop-hotel-reviews>.review-card{background:var(-
 .desktop-service-footer strong{font:500 24px/32px Unbounded,sans-serif;white-space:nowrap}
 .desktop-service-footer>.k-button{width:auto;min-width:180px}
 
-.desktop-payment-choices .card-payment-plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:0}
-.desktop-payment-choices .card-payment-plan>button{min-height:56px;padding:10px 12px;justify-content:flex-start;gap:8px}
-.desktop-payment-choices .card-payment-plan>button>.radio-dot{order:-1}
-.desktop-payment-choices .card-payment-plan .radio-dot{flex:none}
+.desktop-payment-choices{container-type:inline-size}
+.desktop-payment-choices .card-payment-plan{
+ display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:6px;margin-top:6px;border-radius:18px;
+}
+.desktop-payment-choices .card-payment-plan>button{
+ min-height:48px;min-width:0;padding:10px 12px;justify-content:flex-start;gap:8px;
+}
+.desktop-payment-choices .payment-plan-mark{order:-1}
+.desktop-payment-choices .card-payment-plan>button[aria-pressed=false]:hover{background:var(--k-surface-app)}
+.desktop-payment-choices .card-payment-plan>button:focus-visible{outline:2px solid var(--k-action-primary);outline-offset:1px}
+@container (max-width:560px){
+ .desktop-payment-choices .card-payment-plan:has(>button:nth-child(3)){grid-auto-flow:row}
+}
+@container (max-width:440px){
+ .desktop-payment-choices .card-payment-plan{grid-auto-flow:row}
+}
 
 .desktop-nearby-dates{min-width:0;margin:0 0 24px}
 .desktop-nearby-dates>header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0 0 12px;padding:0 4px}

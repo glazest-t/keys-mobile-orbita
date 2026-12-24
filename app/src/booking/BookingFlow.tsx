@@ -1,3 +1,4 @@
+import {formatVoucherPrice,sharedServices} from './voucherOptions';
 import {roomVisual} from './roomVisuals';
 import {RoomPrograms,ProgramSeats,ProgramTotal,ResortContactPicker} from './ResortBooking';
 import {spaBasket,spaGuestError,spaPartyError,updateSpaSearch} from './sanatorium';
@@ -15,7 +16,6 @@ import type {ReactNode} from 'react';
 import {DraftPaymentSummary} from './BookingPaymentSummary';
 import {BookingSteps} from './BookingSteps';
 import {useNovember} from '../usePrototypeVariant';
-import {PartialPoints} from './PartialPoints';
 import {ServiceSheet} from './ServiceSheet';
 import {BookingReward} from './BookingReward';
 import {DesktopNearbyDates} from './DesktopNearbyDates';
@@ -44,15 +44,15 @@ import {GuestActions,StayWishesButton,GuestEditor,BookingGuestDetails} from './G
 import {trimGuests,prefillAdditionalGuest,resortGuestPatch} from './bookingParty';
 import {createContext,useContext,useEffect,useLayoutEffect,useRef,useState,type Dispatch,type SetStateAction} from 'react';
 import {FlowStack,MobileScroll,BottomSheet,useFlow,useKeyboard, type FlowScreen} from '../mobile';
-import {Button,Field,Icon,IconButton,Switch} from '../ui';
+import {Button,Field,Icon,IconButton} from '../ui';
 import {type User} from '../state';
-import {enrollHotelProgramAtCheckout,programWallets,hotelLoyaltySnapshot} from '../rewards/loyalty';
+import {enrollHotelProgramAtCheckout,hotelLoyaltySnapshot} from '../rewards/loyalty';
 import {catalog,type Commerce,type Draft,previewBookingQuote,quoteDraft,formatMoney,dateLabel,guestLabel,nights,contactErrors,additionalGuestError,commitBooking,available,cancellationLabel} from './model';
 import {DatePicker,GuestPicker} from './SearchControls';
 import {HotelOverview} from './HotelOverview';
 import './booking.css';
-import {PaymentChoices,PaymentPoints} from './PaymentChoices';
-import {visibleWallets} from './paymentOptions';
+import {PaymentChoices} from './PaymentChoices';
+import {BookingPoints} from './BookingPoints';
 import {RoomsSelection,RoomGalleryProvider} from './Rooms';
 import {selectRoomRate,updateRoomSearch} from './roomOffers';
 import {HotelDetailProvider,hotelDetailScreen} from './HotelDetails';
@@ -61,31 +61,30 @@ type Props={onToast:(message:string)=>void;summaryExample?:BookingSummaryExample
 const Context=createContext<(Props&{active:string;activate:(key:string)=>void;applyDates:(s:Draft['search'],pick?:{key:string;id:string})=>string|undefined;busy:boolean;pay:()=>void;error:string;setError:(s:string)=>void;saveContact:boolean;setSaveContact:(checked:boolean)=>void;saveBookingContact:()=>void;editGuest:(index:number)=>void;edit:(s:'search'|'dates'|'guests'|'services'|'room'|'secondGuest'|'wishes'|'arrival'|'departure')=>void})|null>(null);
 const useBooking=()=>useContext(Context)!;
 const names:Record<string,string>={hotel:'Об отеле',rooms:'Выбор номера',vouchers:'Выбор путёвок',guest:'Данные гостя',checkout:'Оплата',confirmation:'Ваша бронь',services:'Добавить к поездке'};
+const desktopBookingTitle=()=>novemberEditorialText("Т-0313", "Оформление бронирования", "Данные брони");
+function ResortHeader({step,back,disabled}:{step:1|2|3;back?:()=>void;disabled?:boolean}){
+ const backLabel=step===2?'К выбору номера':'К выбору путёвок';
+ return <header className="desktop-resort-header desktop-booking-title">
+  {back&&<button type="button" className="desktop-hotel-back" aria-label={backLabel} title={backLabel} onClick={back} disabled={disabled}>
+   <span className="desktop-hotel-back-icon"><Icon name="back" size={20} inheritColor/></span>
+  </button>}
+  {step===1?<h2>{names.rooms}</h2>:<h1>{step===2?names.vouchers:desktopBookingTitle()}</h1>}
+  <span className="desktop-resort-step" aria-current="step">Шаг {step} из 3</span>
+ </header>;
+}
+function useBackToRooms(){
+ const flow=useFlow();
+ return ()=>{
+  if(flow.canGoBack)flow.pop();else flow.replace(screen('hotel'));
+  requestAnimationFrame(()=>document.getElementById('hotel-rooms')?.scrollIntoView({block:'start'}));
+ };
+}
 function VoucherHeader(){
- const ctx=useBooking(),flow=useFlow(),draft=ctx.commerce.draft!;
+ const ctx=useBooking(),draft=ctx.commerce.draft!;
+ const back=useBackToRooms();
+ if(isDesktop)return <ResortHeader step={2} back={back}/>;
  const room=catalog.rooms.find(r=>r.id===draft.roomId)!;
  const photo=roomVisual(room.id).photos[0];
- if(isDesktop){
-  const back=()=>{
-   if(flow.canGoBack)flow.pop();else flow.replace(screen('hotel'));
-   requestAnimationFrame(()=>document.getElementById('hotel-rooms')?.scrollIntoView({block:'start'}));
-  };
-  return <header className="desktop-voucher-header">
-   <button type="button" className="desktop-hotel-back" onClick={back}>
-    <span className="desktop-hotel-back-icon"><Icon name="back" size={20} inheritColor/></span>К выбору номера
-   </button>
-   <div className="desktop-voucher-heading">
-    <h1>Выбор путёвок</h1>
-    <div className="desktop-voucher-room">
-     {photo&&<img src={photo.src} alt=""/>}
-     <div><strong>{room.title}</strong><span>{dateLabel(draft.search)} · {guestLabel(draft.search)}</span></div>
-     <button type="button" className="text-action" aria-label="Изменить даты и гостей" onClick={()=>ctx.edit('search')}>
-      <Icon name="edit" size={18} inheritColor/>Изменить
-     </button>
-    </div>
-   </div>
-  </header>;
- }
  return <div className="spa-program-header"><FlowHeader page="vouchers"/>
   <div className="spa-selected-room">
    {photo&&<img src={photo.src} alt=""/>}
@@ -93,6 +92,42 @@ function VoucherHeader(){
   </div>
   <ProgramSeats draft={draft} active={ctx.active} activate={ctx.activate}/>
  </div>;
+}
+function DesktopCartDates(){
+ const {commerce,edit,busy}=useBooking(),d=commerce.draft!;
+ return (
+  <div className="desktop-cart-dates"><div><strong>{dateLabel(d.search)}</strong><p>{nights(d.search)} ноч. · {guestLabel(d.search)}</p></div><button className="text-action" disabled={busy} aria-label="Изменить даты и гостей" onClick={()=>edit('search')}><Icon name="edit" size={16} inheritColor/>Изменить</button></div>
+ );
+}
+function CartRoom({draft,back}:{draft:Draft;back?:()=>void}){
+ const room=catalog.rooms.find(r=>r.id===draft.roomId)!;
+ const hotel=catalog.hotels.find(h=>h.id===draft.hotelId)!;
+ const photo=roomVisual(room.id).photos[0];
+ const details=<>
+  {photo&&<img src={photo.src} alt=""/>}
+  <span><strong>{hotel.name}</strong><small>{room.title}</small></span>
+ </>;
+ return back?<button type="button" className="desktop-voucher-room" onClick={back} aria-label={'Изменить номер · '+room.title}>
+  {details}<Icon name="edit" size={18} inheritColor/>
+ </button>:<div className="desktop-voucher-room">{details}</div>;
+}
+function VoucherTrip(){
+ const {commerce,active,activate}=useBooking(),draft=commerce.draft!;
+ const back=useBackToRooms();
+ const {count,rows}=spaBasket(draft);
+ return <section className="desktop-booking-rail desktop-payment-summary desktop-resort-cart desktop-voucher-cart">
+  <h2>Ваша поездка</h2>
+  <CartRoom draft={draft} back={back}/>
+  <DesktopCartDates/>
+  <div className="desktop-cart-price-groups">
+   <section className="desktop-cart-cost-group">
+    {rows.length===1?<><h3>Путёвка</h3><p className="desktop-cart-included" aria-live="polite">{rows[0].program?.name??'Не выбрана'}</p></>:<>
+     <header className="desktop-voucher-count"><h3>Путёвки</h3><span aria-live="polite">Выбрано {count} из {rows.length}</span></header>
+     <ProgramSeats draft={draft} active={active} activate={activate}/>
+    </>}
+   </section>
+  </div>
+ </section>;
 }
 function VoucherFooter(){
  const ctx=useBooking(),flow=useFlow(),draft=ctx.commerce.draft!;
@@ -103,14 +138,10 @@ function VoucherFooter(){
   if(!ctx.user)ctx.onLogin();else flow.push(screen('guest'));
  };
  const total=<ProgramTotal draft={draft} active={ctx.active} activate={ctx.activate} onNext={proceed}/>;
- return isDesktop?<div className="desktop-voucher-cart">
-  <h2>Гости</h2>
-  <ProgramSeats draft={draft} active={ctx.active} activate={ctx.activate}/>
-  {total}
- </div>:total;
+ return isDesktop?<><VoucherTrip/>{total}</>:total;
 }
 function screen(id:string):FlowScreen{
- if(id==='vouchers')return {id,headerHeight:188,header:()=> <VoucherHeader/>,footerHeight:112,footer:()=> <VoucherFooter/>,render:()=> <BookingPage page={id}/>};
+ if(id==='vouchers')return {id,headerHeight:120,header:isDesktop?undefined:()=> <VoucherHeader/>,footerHeight:isDesktop?112:128,footer:()=> <VoucherFooter/>,render:()=> <BookingPage page={id}/>};
  if(isDesktop&&id==='guest')id='checkout';return {id,headerHeight:id==='rooms'&&!isDesktop?112:0,header:id==='rooms'&&!isDesktop?()=> <RoomsHeader/>:undefined,footerHeight:id==='rooms'||(id==='checkout'&&!isDesktop)?0:['hotel','confirmation'].includes(id)?76:id==='checkout'?160:['guest','services'].includes(id)?128:112,footer:id==='rooms'||(isDesktop&&id==='hotel')||(!isDesktop&&id==='checkout')?undefined:()=> <FlowFooter/>,render:()=> <BookingPage page={id}/>};}
 function RoomsHeader(){const ctx=useBooking();return <div className="rooms-fixed-header"><FlowHeader page="rooms"/><RoomFilterBar commerce={ctx.commerce} setCommerce={ctx.setCommerce} owner={ctx.user?.phone||null} disabled={ctx.busy}/></div>;}
 function HotelPreferencesEditor(){
@@ -136,13 +167,15 @@ function FlowHeader({page}:{page:string}){const {busy,onClose,edit,commerce}=use
   </div>;
  }
  if(isDesktop&&commerce.draft?.spa&&['guest','checkout'].includes(page)){
-  return <div className="booking-header"><button className="desktop-hotel-back" disabled={busy}
-   onClick={()=>flow.previous?.id==='vouchers'?flow.pop():flow.replace(screen('vouchers'))}>
-   <span className="desktop-hotel-back-icon"><Icon name="back" size={20} inheritColor/></span>К выбору путёвок
-  </button></div>;
+  return <ResortHeader step={3} disabled={busy}
+   back={()=>flow.previous?.id==='vouchers'?flow.pop():flow.replace(screen('vouchers'))}/>;
  }
  const parent:Record<string,string>={rooms:'hotel',vouchers:'rooms',guest:'rooms',checkout:isDesktop?'rooms':'guest',services:'guest'};if(isDesktop&&['guest','checkout'].includes(page))return <div className="booking-header"><button className="desktop-hotel-back" disabled={busy} onClick={()=>{if(flow.canGoBack)flow.pop();else flow.replace(screen('rooms'));}}><span className="desktop-hotel-back-icon"><Icon name="back" size={20} inheritColor/></span><span>К выбору номера</span></button></div>;return <div className="booking-header"><button className="k-icon-button" disabled={busy} aria-label="Назад" onClick={()=>{if(page==='confirmation')onClose();else if(flow.canGoBack)flow.pop();else if(parent[page])flow.replace(screen(parent[page]));else onClose();}}><Icon name="back" size={20}/></button><span>{['guest','checkout'].includes(page)?(isDesktop?'К выбору номера':'Оформление брони'):names[page]}</span>{page==='rooms'?<button className="k-icon-button room-search-edit" disabled={busy} aria-label="Изменить даты и гостей" title="Изменить даты и гостей" onClick={()=>edit('search')}><Icon name="edit" size={18} inheritColor/></button>:<span aria-hidden="true"/>}</div>;}
-function BookingProgress({step}:{step:1|2}){if(isDesktop)return <div className="desktop-booking-title"><h1>{novemberEditorialText("Т-0313", "Оформление бронирования", "Данные брони")}</h1></div>;return <BookingSteps step={step} title={step===1?novemberEditorialText("Т-0313", 'Данные бронирования', "Данные брони"):'Подтверждение и оплата'}/>;}
+function BookingProgress({step}:{step:1|2}){
+ const {commerce}=useBooking();
+ if(isDesktop)return commerce.draft?.spa?null:<div className="desktop-booking-title"><h1>{desktopBookingTitle()}</h1></div>;
+ return <BookingSteps step={step} title={step===1?novemberEditorialText("Т-0313", 'Данные бронирования', "Данные брони"):'Подтверждение и оплата'}/>;
+}
 function ServiceOptions({catalogue=!isDesktop}:{catalogue?:boolean}){const {commerce,setCommerce,busy}=useBooking();return <DesktopBookingServices commerce={commerce} setCommerce={setCommerce} disabled={busy} catalogue={catalogue}/>;}
 
 function Price({children,settlement=true}:{children?:ReactNode;settlement?:boolean}){const {commerce,user}=useBooking();let q;try{q=previewBookingQuote(commerce,user?.phone||null);}catch(e){return <p role="alert" className="field-error">{(e as Error).message}</p>;}return <DraftPaymentSummary draft={commerce.draft!} quote={q} pointsControl={children} showSettlement={settlement}/>;}
@@ -150,25 +183,45 @@ function DesktopCartCost(){
  const {commerce,user}=useBooking(),d=commerce.draft!;
  let q;try{q=previewBookingQuote(commerce,user?.phone||null);}catch{return null;}
  const {price,services}=bookingCostLines(d,q);
- return <div className="desktop-cart-price-groups"><section aria-label="Проживание и скидки" className="desktop-cart-cost-group"><div><span>Проживание за {q.nights} ноч.</span><span>{formatMoney(price.baseMinor)}</span></div>{price.discountMinor>0&&<div><span>{price.friendly?<FriendlyRateBadge percent={price.percent}/>:<>Скидка на проживание −{price.percent}%</>}</span><span>−{formatMoney(price.discountMinor)}</span></div>}</section>{services.length>0&&<section className="desktop-cart-cost-group"><h3>Услуги</h3>{services.map(service=><div key={service.id}><span>{service.title}</span><span>{formatMoney(service.amount)}</span></div>)}</section>}</div>;
+ const rows=d.spa?spaBasket(d).rows:undefined;
+ const included=rows?sharedServices(d.hotelId,rows.map(row=>row.program)):[];
+ return <div className="desktop-cart-price-groups">
+  <section aria-label={rows?'Путёвки':'Проживание и скидки'} className="desktop-cart-cost-group">
+   {rows?<>
+    <h3>Путёвки</h3>
+    {rows.map(({seat,program,price:amount},index)=>{
+     const person=index?d.spa?.people[seat.key]:d.contact;
+     return <div key={seat.key} className="desktop-cart-voucher">
+      <span>{seat.label}{person?.name&&' · '+person.name}</span>
+      <span>{formatVoucherPrice(amount)}</span>
+      <small>{program?.name}</small>
+     </div>;
+    })}
+   </>:<div><span>Проживание за {q.nights} ноч.</span><span>{formatMoney(price.baseMinor)}</span></div>}
+   {price.discountMinor>0&&<div><span>{price.friendly?<FriendlyRateBadge percent={price.percent}/>:<>Скидка на проживание −{price.percent}%</>}</span><span>−{formatMoney(price.discountMinor)}</span></div>}
+  </section>
+  {(services.length>0||included.length>0)&&<section className="desktop-cart-cost-group">
+   <h3>Услуги</h3>
+   {included.length>0&&<p className="desktop-cart-included">Включено для каждого · {included.join(', ')}</p>}
+   {services.map(service=><div key={service.id}><span>{service.title}</span><span>{formatMoney(service.amount)}</span></div>)}
+  </section>}
+ </div>;
 }
 function DesktopPaymentSummary(){
- const november=useNovember();
- const {commerce,edit,busy,user,setCommerce,setError}=useBooking(),d=commerce.draft!;
+ const {commerce,busy,user,setCommerce,setError}=useBooking(),d=commerce.draft!;
  let q;try{q=previewBookingQuote(commerce,user?.phone||null);}catch{}
- const wallets=visibleWallets(programWallets(commerce,user?.phone,d.hotelId),d.rateId.includes('friendly'));
- const available=wallets.filter(w=>w.available),hasPoints=available.length>0;
- const applied=(q?.applied.keysPoints||0)+(q?.applied.hotelPoints||0);
- return <section className="desktop-booking-rail desktop-payment-summary">
+ return <>
+ <section className={'desktop-booking-rail desktop-payment-summary'+(d.spa?' desktop-resort-cart':'')}>
   <h2>Ваша поездка</h2>
-  <div className="desktop-cart-dates"><div><strong>{dateLabel(d.search)}</strong><p>{nights(d.search)} ноч. · {guestLabel(d.search)}</p></div><button className="text-action" disabled={busy} aria-label="Изменить даты и гостей" onClick={()=>edit('search')}><Icon name="edit" size={16} inheritColor/>Изменить</button></div>
+  {d.spa&&<CartRoom draft={d}/>}
+  <DesktopCartDates/>
   <DesktopCartCost/>
-  <section className="desktop-cart-points" aria-label="Баллы">
-   <Switch checked={hasPoints&&d.usePoints} disabled={busy||!hasPoints} onChange={usePoints=>{setError('');setCommerce(c=>({...c,draft:c.draft?{...c.draft,usePoints}:null}));}}><span><strong>Списать баллы</strong>{!hasPoints&&<small>Нет доступных баллов</small>}</span></Switch>
-   {hasPoints&&d.usePoints&&<div className="desktop-cart-wallets">{available.map(w=><div key={w.id}><span><Icon name={w.id==='keys'?'points':'hotel-building'} size={20}/>{w.id==='keys'?'Баллы «Ключей»':'Баллы отеля'}</span><strong>{w.points.toLocaleString('ru-RU')} баллов</strong></div>)}{!november&&<div className="desktop-cart-points-applied"><span>Спишем</span><strong>−{formatMoney(applied*100)}</strong></div>}
-   {november&&q&&<PartialPoints draft={d} wallets={programWallets(commerce,user?.phone,d.hotelId)} totalMinor={q.orderTotalMinor} applied={applied} onChange={pointsToUse=>setCommerce(c=>({...c,draft:c.draft?{...c.draft,pointsToUse}:null}))}/>}</div>}
-  </section>
- </section>;
+ </section>
+ <BookingPoints quote={q} busy={busy} onChange={patch=>{
+  setError('');
+  setCommerce(c=>c.draft?{...c,draft:{...c.draft,...patch}}:c);
+ }}/>
+ </>;
 }
 function DesktopCheckoutSubmit(){
  const ctx=useBooking(),d=ctx.commerce.draft!;
@@ -181,7 +234,13 @@ function FlowFooter(){const [priceOpen,setPriceOpen]=useState(false),keyboard=us
  const servicesPage=flow.current.id==='services';
  const action=()=>{ctx.setError('');if(flow.current.id==='services'){if(flow.canGoBack)flow.pop();else flow.replace(screen('guest'));return;}if(flow.current.id==='hotel')flow.push(screen('rooms'));else if(flow.current.id==='rooms'){ctx.setCommerce(s=>({...s,draft:s.draft?{...s.draft,step:'guest',contact:{...s.draft.contact,name:s.draft.contact.name||ctx.user?.name||'',phone:s.draft.contact.phone||ctx.user?.phone||''}}:null}));if(!ctx.user)ctx.onLogin();else flow.push(screen('guest'));}else if(flow.current.id==='guest'){if(Object.keys(contactErrors(d.contact)).length){ctx.setError('Проверьте обязательные поля');return;}if(d.spa&&spaGuestError(d)){ctx.setError(spaGuestError(d));return;}if(additionalGuestError(d)){ctx.setError(additionalGuestError(d));return;}ctx.saveBookingContact();flow.push(screen('checkout'));}else if(flow.current.id==='checkout')ctx.pay();else ctx.onTrip(d.id);};
  const label=flow.current.id==='services'?'Готово':flow.current.id==='hotel'?'Выбрать номер':flow.current.id==='rooms'?'Продолжить':flow.current.id==='guest'?'Продолжить':flow.current.id==='checkout'?(d.method==='at_hotel'||(q?.paymentSchedule?.nowMinor??q?.cashDueMinor)===0?'Подтвердить бронь':'Оплатить'):'К поездке';
- return <><div className={'booking-footer '+(flow.current.id==='guest'?'guest-cta':servicesPage?'services-cta':flow.current.id==='hotel'?'hotel-cta':flow.current.id==='checkout'?'checkout-cta':flow.current.id==='confirmation'?'confirmation-cta':'')}>{isDesktop&&flow.current.id!=='confirmation'&&(flow.current.id==='checkout'?<DesktopPaymentSummary/>:<section className="desktop-booking-rail"><h2>{flow.current.id==='hotel'?'Ваше бронирование':'Ваша поездка'}</h2><strong>{catalog.hotels.find(h=>h.id===d.hotelId)?.name}</strong><p>{dateLabel(d.search)}</p><p>{guestLabel(d.search)}</p><button className="text-action" onClick={()=>ctx.edit('search')}><Icon name="edit" size={16} inheritColor/>Изменить даты и гостей</button>{flow.current.id!=='hotel'&&<Price/>}</section>)}{ctx.error&&!(isDesktop&&flow.current.id==='checkout')&&<p className="booking-error" role="alert">{ctx.error}</p>}{!['hotel','confirmation'].includes(flow.current.id)&&!(isDesktop&&flow.current.id==='checkout')&&q&&<>{flow.current.id==='checkout'&&(!isDesktop||d.method==='at_hotel'||!!q.paymentSchedule?.laterMinor)&&<div><span>В отеле</span><span>{formatMoney(q.paymentSchedule?.laterMinor??(d.method==='at_hotel'?q.cashDueMinor:0))}</span></div>}{flow.current.id==='services'?<button className="footer-total booking-total-details booking-services-total" disabled={ctx.busy} aria-label={`Посмотреть добавленные услуги: ${serviceItems.length}`} aria-haspopup="dialog" aria-expanded={priceOpen} onClick={()=>{keyboard.hide();setPriceOpen(true);}}><span className="booking-services-total-label">Добавлено <span className="booking-services-count">{serviceItems.length}</span></span><strong>{formatMoney(q.serviceTotalMinor)}</strong><span className="booking-total-arrow"><Icon name="chevron-down" size={18} inheritColor/></span></button>:<button className="footer-total booking-total-details" onFocus={event=>{const screen=event.currentTarget.closest<HTMLElement>('[data-phone-screen]');if(screen)screen.scrollTop=0;}} disabled={ctx.busy} aria-label="Посмотреть расчёт стоимости бронирования" aria-haspopup="dialog" aria-expanded={priceOpen} onClick={()=>{keyboard.hide();setPriceOpen(true);}}><span className="booking-total-label"><span>{flow.current.id==='checkout'?(isDesktop&&d.method!=='at_hotel'&&!q.paymentSchedule?.laterMinor?'К оплате':'Сейчас к оплате'):'Итого'}</span><small>Расчёт стоимости</small></span><strong>{formatMoney(flow.current.id==='checkout'?(q.paymentSchedule?.nowMinor??q.cashDueMinor):q.orderTotalMinor)}</strong><span className="booking-total-arrow"><Icon name="chevron-down" size={18} inheritColor/></span></button>}</>}{isDesktop&&flow.current.id==='checkout'&&q&&<section className="desktop-cart-settlement" aria-label="Оплата"><button className="footer-total booking-total-details" disabled={ctx.busy} aria-label="Посмотреть расчёт стоимости бронирования" aria-haspopup="dialog" aria-expanded={priceOpen} onClick={()=>setPriceOpen(true)}><span className="booking-total-label">Сейчас к оплате</span><strong>{formatMoney(q.paymentSchedule?.nowMinor??(d.method==='at_hotel'?0:q.cashDueMinor))}</strong></button>{(q.paymentSchedule?.laterMinor??(d.method==='at_hotel'?q.cashDueMinor:0))>0&&<div className="desktop-cart-pay-later"><span>В отеле при заселении</span><strong>{formatMoney(q.paymentSchedule?.laterMinor??q.cashDueMinor)}</strong></div>}</section>}{isDesktop&&flow.current.id==='checkout'&&q&&<BookingReward quote={q} hotelLoyalty={ctx.user?hotelLoyaltySnapshot(ctx.commerce,ctx.user.phone,d.hotelId,d.rateId):undefined}/>}{!(isDesktop&&flow.current.id==='checkout')&&<Button busy={ctx.busy} disabled={flow.current.id!=='confirmation'&&!q} onClick={action}>{label}</Button>}</div>{isDesktop&&flow.current.id==='checkout'&&<DesktopCheckoutSubmit/>}<BottomSheet open={priceOpen} onOpenChange={setPriceOpen} title={servicesPage?'Добавленные услуги':'Расчёт стоимости'} snap={.8}><div className="sheet-body booking-price-details" onFocusCapture={event=>{const screen=event.currentTarget.closest<HTMLElement>('[data-phone-screen]');if(screen)screen.scrollTop=0;}}><div className="booking-price-content">{servicesPage?<div className="booking-services-basket">{serviceItems.length?<div className="booking-services-basket-list">{serviceItems.map(item=><div className="booking-services-basket-row" key={item.id}><span><strong>{bookingAddOnDetails(item.id)?.title||item.title}</strong>{isBookingBreakfast(item.id)?<small>{d.search.adults+d.search.childrenAges.length} гост. × {nights(d.search)} дн. × {formatMoney(item.unitPriceMinor)}</small>:item.stayTime?<small>{item.stayTime.kind==='arrival'?'Заезд с':'Выезд до'} {selectedBookingTime(d,item.stayTime.kind as 'arrival'|'departure').time}</small>:null}</span><b>{formatMoney(item.unitPriceMinor*item.quantity)}</b><button type="button" className="booking-service-remove" aria-label={`Удалить услугу: ${item.title}`} title="Удалить услугу" disabled={ctx.busy} onClick={()=>{ctx.setError('');ctx.setCommerce(current=>current.draft?.id===d.id?{...current,draft:{...current.draft,services:current.draft.services.filter(id=>id!==item.id)}}:current);}}><Icon name="trash" size={20} inheritColor/></button></div>)}</div>:<p className="booking-services-basket-empty">Пока ничего не добавлено. Выберите услуги для вашей поездки.</p>}<div className="booking-services-basket-total"><span>Итого за услуги</span><strong>{formatMoney(q?.serviceTotalMinor||0)}</strong></div></div>:<Price/>}</div><Button dismissOnly onClick={event=>{const screen=event.currentTarget.closest<HTMLElement>('[data-phone-screen]');if(screen)screen.scrollTop=0;setPriceOpen(false);}}>Понятно</Button></div></BottomSheet></>;
+ return <><div className={'booking-footer '+(flow.current.id==='guest'?'guest-cta':servicesPage?'services-cta':flow.current.id==='hotel'?'hotel-cta':flow.current.id==='checkout'?'checkout-cta':flow.current.id==='confirmation'?'confirmation-cta':'')}>{isDesktop&&flow.current.id!=='confirmation'&&(flow.current.id==='checkout'?<DesktopPaymentSummary/>:<section className="desktop-booking-rail"><h2>{flow.current.id==='hotel'?'Ваше бронирование':'Ваша поездка'}</h2><strong>{catalog.hotels.find(h=>h.id===d.hotelId)?.name}</strong><p>{dateLabel(d.search)}</p><p>{guestLabel(d.search)}</p><button className="text-action" onClick={()=>ctx.edit('search')}><Icon name="edit" size={16} inheritColor/>Изменить даты и гостей</button>{flow.current.id!=='hotel'&&<Price/>}</section>)}{ctx.error&&!(isDesktop&&flow.current.id==='checkout')&&<p className="booking-error" role="alert">{ctx.error}</p>}{!['hotel','confirmation'].includes(flow.current.id)&&!(isDesktop&&flow.current.id==='checkout')&&q&&<>{flow.current.id==='checkout'&&(!isDesktop||d.method==='at_hotel'||!!q.paymentSchedule?.laterMinor)&&<div><span>В отеле</span><span>{formatMoney(q.paymentSchedule?.laterMinor??(d.method==='at_hotel'?q.cashDueMinor:0))}</span></div>}{flow.current.id==='services'?<button className="footer-total booking-total-details booking-services-total" disabled={ctx.busy} aria-label={`Посмотреть добавленные услуги: ${serviceItems.length}`} aria-haspopup="dialog" aria-expanded={priceOpen} onClick={()=>{keyboard.hide();setPriceOpen(true);}}><span className="booking-services-total-label">Добавлено <span className="booking-services-count">{serviceItems.length}</span></span><strong>{formatMoney(q.serviceTotalMinor)}</strong><span className="booking-total-arrow"><Icon name="chevron-down" size={18} inheritColor/></span></button>:d.spa&&flow.current.id==='guest'?(
+ <div className="resort-guest-total"><span>Итого</span><strong>{formatVoucherPrice(q.orderTotalMinor)}</strong></div>
+ ):<button className="footer-total booking-total-details" onFocus={event=>{const screen=event.currentTarget.closest<HTMLElement>('[data-phone-screen]');if(screen)screen.scrollTop=0;}} disabled={ctx.busy} aria-label="Посмотреть расчёт стоимости бронирования" aria-haspopup="dialog" aria-expanded={priceOpen} onClick={()=>{keyboard.hide();setPriceOpen(true);}}><span className="booking-total-label"><span>{flow.current.id==='checkout'?(isDesktop&&d.method!=='at_hotel'&&!q.paymentSchedule?.laterMinor?'К оплате':'Сейчас к оплате'):'Итого'}</span><small>Расчёт стоимости</small></span><strong>{formatMoney(flow.current.id==='checkout'?(q.paymentSchedule?.nowMinor??q.cashDueMinor):q.orderTotalMinor)}</strong><span className="booking-total-arrow"><Icon name="chevron-down" size={18} inheritColor/></span></button>}</>}{isDesktop&&flow.current.id==='checkout'&&q&&<section className="desktop-cart-settlement" aria-label="Оплата">
+ {d.spa?<div className="resort-payment-total">
+  <span>Сейчас к оплате</span><strong>{formatVoucherPrice(q.paymentSchedule?.nowMinor??q.cashDueMinor)}</strong>
+ </div>:<button className="footer-total booking-total-details" disabled={ctx.busy} aria-label="Посмотреть расчёт стоимости бронирования" aria-haspopup="dialog" aria-expanded={priceOpen} onClick={()=>setPriceOpen(true)}><span className="booking-total-label">Сейчас к оплате</span><strong>{formatMoney(q.paymentSchedule?.nowMinor??(d.method==='at_hotel'?0:q.cashDueMinor))}</strong></button>}
+ {(q.paymentSchedule?.laterMinor??(d.method==='at_hotel'?q.cashDueMinor:0))>0&&<div className="desktop-cart-pay-later"><span>{d.spa?'До заезда':'В отеле при заселении'}</span><strong>{(d.spa?formatVoucherPrice:formatMoney)(q.paymentSchedule?.laterMinor??q.cashDueMinor)}</strong></div>}</section>}{isDesktop&&flow.current.id==='checkout'&&q&&<BookingReward quote={q} hotelLoyalty={ctx.user?hotelLoyaltySnapshot(ctx.commerce,ctx.user.phone,d.hotelId,d.rateId):undefined}/>}{!(isDesktop&&flow.current.id==='checkout')&&<Button busy={ctx.busy} disabled={flow.current.id!=='confirmation'&&!q} onClick={action}>{label}</Button>}</div>{isDesktop&&flow.current.id==='checkout'&&<DesktopCheckoutSubmit/>}<BottomSheet open={priceOpen} onOpenChange={setPriceOpen} title={servicesPage?'Добавленные услуги':'Расчёт стоимости'} snap={.8}><div className="sheet-body booking-price-details" onFocusCapture={event=>{const screen=event.currentTarget.closest<HTMLElement>('[data-phone-screen]');if(screen)screen.scrollTop=0;}}><div className="booking-price-content">{servicesPage?<div className="booking-services-basket">{serviceItems.length?<div className="booking-services-basket-list">{serviceItems.map(item=><div className="booking-services-basket-row" key={item.id}><span><strong>{bookingAddOnDetails(item.id)?.title||item.title}</strong>{isBookingBreakfast(item.id)?<small>{d.search.adults+d.search.childrenAges.length} гост. × {nights(d.search)} дн. × {formatMoney(item.unitPriceMinor)}</small>:item.stayTime?<small>{item.stayTime.kind==='arrival'?'Заезд с':'Выезд до'} {selectedBookingTime(d,item.stayTime.kind as 'arrival'|'departure').time}</small>:null}</span><b>{formatMoney(item.unitPriceMinor*item.quantity)}</b><button type="button" className="booking-service-remove" aria-label={`Удалить услугу: ${item.title}`} title="Удалить услугу" disabled={ctx.busy} onClick={()=>{ctx.setError('');ctx.setCommerce(current=>current.draft?.id===d.id?{...current,draft:{...current.draft,services:current.draft.services.filter(id=>id!==item.id)}}:current);}}><Icon name="trash" size={20} inheritColor/></button></div>)}</div>:<p className="booking-services-basket-empty">Пока ничего не добавлено. Выберите услуги для вашей поездки.</p>}<div className={d.spa&&!isDesktop?'booking-services-basket-total resort-services-total':'booking-services-basket-total'}><span>Итого за услуги</span><strong>{formatMoney(q?.serviceTotalMinor||0)}</strong></div></div>:<Price/>}</div><Button dismissOnly onClick={event=>{const screen=event.currentTarget.closest<HTMLElement>('[data-phone-screen]');if(screen)screen.scrollTop=0;setPriceOpen(false);}}>Понятно</Button></div></BottomSheet></>;
 
 }
 function BookingPage({page}:{page:string}){
@@ -189,6 +248,8 @@ function BookingPage({page}:{page:string}){
  const addServicesLabel=usePrototypeCopy('Добавить к поездке','Добавить услуги к поездке');
  const ctx=useBooking(),flow=useFlow(),d=ctx.commerce.draft!;
  let rewardQuote;try{if(page==='checkout')rewardQuote=previewBookingQuote(ctx.commerce,ctx.user?.phone||null);}catch{}
+ const desktopPolicy=page==='checkout'&&isDesktop?cancellationPolicyFor(d):undefined;
+ const desktopPenalty=november&&rewardQuote&&desktopPolicy&&!desktopPolicy.guests?policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,desktopPolicy):0;
  const hotelLoyalty=page==='checkout'&&ctx.user?hotelLoyaltySnapshot(ctx.commerce,ctx.user.phone,d.hotelId,d.rateId):undefined;
  const current=flow.current.id===page,mainRef=useRef<HTMLElement>(null);
  useEffect(()=>{if(isDesktop&&current&&ctx.error)mainRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();},[ctx.error,current]);
@@ -234,14 +295,16 @@ function BookingPage({page}:{page:string}){
    if(!ctx.user)ctx.onLogin();else flow.push(screen('guest'));
   }catch(e){ctx.setError((e as Error).message);}
  };
- if(page==='vouchers'&&d.spa)return <RoomPrograms draft={d} active={ctx.active}
-  change={change} applyDates={ctx.applyDates} disabled={!current||ctx.busy}/>;
+ if(page==='vouchers'&&d.spa)return <>{isDesktop&&<VoucherHeader/>}<RoomPrograms draft={d} active={ctx.active} activate={ctx.activate}
+  change={change} applyDates={ctx.applyDates} disabled={!current||ctx.busy}/></>;
  if(page==='rooms')return <RoomsSelection setCommerce={ctx.setCommerce} header={isDesktop?<div inert={!current} aria-hidden={!current}><FlowHeader page={page}/></div>:null} error={ctx.error} active={current&&!ctx.busy} commerce={ctx.commerce} owner={ctx.user?.phone||null} onEdit={ctx.edit} onChoose={chooseRate}/>;
  return <MobileScroll className={"booking-scroll "+(page!=="hotel"?"page-scroll":"")+(page==='services'?' booking-services-scroll':'')}>{!["hotel","confirmation"].includes(page)&&<div inert={!current} aria-hidden={!current}><FlowHeader page={page}/></div>}<main ref={mainRef} className={"booking-content "+(page==='hotel'?'hotel-page':page==='confirmation'?'confirmation-page':page==='rooms'?'rooms-page':page==='checkout'?'checkout-page':'')} inert={!current||ctx.busy} aria-hidden={!current}>
- {page==='hotel'?<HotelOverview onPushWatchSaved={ctx.onPushWatchSaved} onResults={()=>d.returnTo?.startsWith('favorite')?ctx.onClose():ctx.onNavigate('results')} rooms={isDesktop?<section id="hotel-rooms" className="desktop-hotel-rooms"><DesktopRoomSearch key={JSON.stringify(d.search)} value={d.search} onApply={search=>{if(d.spa)return ctx.applyDates(search);try{ctx.setCommerce(updateRoomSearch(ctx.commerce,ctx.user?.phone||null,search));ctx.setError('');}catch(e){return (e as Error).message;}}}/><DesktopNearbyDates commerce={ctx.commerce} owner={ctx.user?.phone||null} onApply={(search,pricedCommerce)=>{if(d.spa)return ctx.applyDates(search);try{ctx.setCommerce(updateRoomSearch(pricedCommerce,ctx.user?.phone||null,search));ctx.setError('');}catch(e){return (e as Error).message;}}}/><RoomsSelection embedded setCommerce={ctx.setCommerce} header={null} error={ctx.error} active={current&&!ctx.busy} commerce={ctx.commerce} owner={ctx.user?.phone||null} onEdit={ctx.edit} onChoose={chooseRate}/></section>:undefined} commerce={ctx.commerce} setCommerce={ctx.setCommerce} owner={ctx.user?.phone||null} onBack={ctx.onClose} onPreferences={()=>flow.push({id:"hotel-preferences",headerHeight:0,footerHeight:0,render:()=> <HotelPreferencesEditor/>})} onDetail={(kind,nearby)=>flow.push(hotelDetailScreen(kind,nearby))}/>:
+ {page==='hotel'?<HotelOverview onPushWatchSaved={ctx.onPushWatchSaved} onResults={()=>d.returnTo?.startsWith('favorite')?ctx.onClose():ctx.onNavigate('results')} rooms={isDesktop?<section id="hotel-rooms" className="desktop-hotel-rooms">{d.spa&&<ResortHeader step={1}/>}<DesktopRoomSearch key={JSON.stringify(d.search)} value={d.search} onApply={search=>{if(d.spa)return ctx.applyDates(search);try{ctx.setCommerce(updateRoomSearch(ctx.commerce,ctx.user?.phone||null,search));ctx.setError('');}catch(e){return (e as Error).message;}}}/><DesktopNearbyDates commerce={ctx.commerce} owner={ctx.user?.phone||null} onApply={(search,pricedCommerce)=>{if(d.spa)return ctx.applyDates(search);try{ctx.setCommerce(updateRoomSearch(pricedCommerce,ctx.user?.phone||null,search));ctx.setError('');}catch(e){return (e as Error).message;}}}/><RoomsSelection embedded setCommerce={ctx.setCommerce} header={null} error={ctx.error} active={current&&!ctx.busy} commerce={ctx.commerce} owner={ctx.user?.phone||null} onEdit={ctx.edit} onChoose={chooseRate}/></section>:undefined} commerce={ctx.commerce} setCommerce={ctx.setCommerce} owner={ctx.user?.phone||null} onBack={ctx.onClose} onPreferences={()=>flow.push({id:"hotel-preferences",headerHeight:0,footerHeight:0,render:()=> <HotelPreferencesEditor/>})} onDetail={(kind,nearby)=>flow.push(hotelDetailScreen(kind,nearby))}/>:
  page==='services'?<ServiceOptions catalogue/>:
  page==='guest'?<><BookingProgress step={1}/><BookingSummary draft={d} example={ctx.summaryExample} onPick={editVoucher}/>{guestFields}</>:
- page==='checkout'?<><BookingProgress step={2}/><BookingSummary draft={d} example={ctx.summaryExample} onPick={isDesktop&&d.spa&&!ctx.busy?editVoucher:undefined}/>{isDesktop&&guestFields}{owner&&d.hotelLoyaltyEnrolledFor===owner&&d.bookingFor!=='other'&&<HotelLoyaltyCheckout commerce={ctx.commerce} owner={owner} hotelId={hotel.id} friendly={d.rateId.includes('friendly')} quote={rewardQuote} hotelLoyalty={hotelLoyalty}/>}<PaymentChoices draft={d} onChange={change}/>{!isDesktop&&<PaymentPoints wallets={programWallets(ctx.commerce,ctx.user?.phone,hotel.id)} friendly={d.rateId.includes('friendly')} checked={d.usePoints} onChange={usePoints=>change({usePoints})}>{november&&d.usePoints&&rewardQuote&&<PartialPoints draft={d} wallets={programWallets(ctx.commerce,ctx.user?.phone,hotel.id)} totalMinor={rewardQuote.orderTotalMinor} applied={rewardQuote.applied.hotelPoints+rewardQuote.applied.keysPoints} onChange={pointsToUse=>change({pointsToUse})}/>}</PaymentPoints>}{!isDesktop?<CheckoutReview hotelLoyalty={hotelLoyalty} draft={d} quote={rewardQuote} price={<Price/>} busy={ctx.busy} error={ctx.error} onPay={ctx.pay}/>:<><div className="cancellation-note"><Icon name="info" size={18}/><span>{cancellationTerms(d.search.checkIn,cancellationPolicyFor(d)).map(text=><span className="cancellation-sentence" key={text}>{text}</span>)}{november&&rewardQuote&&policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,cancellationPolicyFor(d))>0?<span className="cancellation-sentence">{`Сумма удержания — ${formatMoney(policyPenalty(rewardQuote.lodgingMinor,rewardQuote.nights,cancellationPolicyFor(d)))}.`}</span>:null}</span></div><BookingLegal actionLabel={d.method==='at_hotel'||(rewardQuote?.paymentSchedule?.nowMinor??rewardQuote?.cashDueMinor)===0?'Подтвердить бронь':'Оплатить'}/></>}</>:
+ page==='checkout'?<><BookingProgress step={2}/><BookingSummary draft={d} example={ctx.summaryExample} onPick={isDesktop&&d.spa&&!ctx.busy?editVoucher:undefined}/>{isDesktop&&guestFields}{owner&&d.hotelLoyaltyEnrolledFor===owner&&d.bookingFor!=='other'&&<HotelLoyaltyCheckout commerce={ctx.commerce} owner={owner} hotelId={hotel.id} friendly={d.rateId.includes('friendly')} quote={rewardQuote} hotelLoyalty={hotelLoyalty}/>}<PaymentChoices draft={d} onChange={change}/>{!isDesktop?<CheckoutReview hotelLoyalty={hotelLoyalty} draft={d} quote={rewardQuote} price={<Price settlement={!d.spa}>
+  <BookingPoints quote={rewardQuote} busy={ctx.busy} onChange={change}/>
+ </Price>} busy={ctx.busy} error={ctx.error} onPay={ctx.pay}/>:<><div className="cancellation-note"><Icon name="info" size={18}/><span>{desktopPolicy&&cancellationTerms(d.search.checkIn,desktopPolicy).map(text=><span className="cancellation-sentence" key={text}>{text}</span>)}{desktopPenalty>0?<span className="cancellation-sentence">{`Сумма удержания — ${formatMoney(desktopPenalty)}.`}</span>:null}</span></div><BookingLegal actionLabel={d.method==='at_hotel'||(rewardQuote?.paymentSchedule?.nowMinor??rewardQuote?.cashDueMinor)===0?'Подтвердить бронь':'Оплатить'}/></>}</>:
  null}
 
 
@@ -275,7 +338,7 @@ export function BookingFlow(props:Props){
  const guestTitle=guestRow?selectPrototypeText(edition,defaultGuestTitle+' · '+guestRow.seat.label,guestRow.seat.guestTitle):defaultGuestTitle;
  const EditSheet=edit==='arrival'||edit==='departure'?ServiceSheet:BottomSheet;
  const starting=currentDraft.step==='spaRooms'?'rooms':currentDraft.step==='vouchers'&&currentDraft.spa?'vouchers':['hotel','rooms','guest','checkout','confirmation','services'].includes(currentDraft.step)?currentDraft.step:'hotel';
- return <Context.Provider value={ctx}><div className="booking-flow-base" inert={!isDesktop&&edit==='search'} aria-hidden={!isDesktop&&edit==='search'} style={!isDesktop&&edit==='search'?{visibility:'hidden'}:undefined}><HotelDetailProvider commerce={props.commerce} onNavigate={props.onNavigate}><RoomGalleryProvider><FlowStack key={revision} initial={screen(starting)}/></RoomGalleryProvider></HotelDetailProvider></div>{isDesktop&&<BottomSheet open={edit==='search'} onOpenChange={open=>{if(!open){setEdit(null);setError('');}}} title={searchEditorTitle}>{edit==='search'&&<DesktopBookingSearchEditor value={currentDraft.search} onApply={search=>saveSearch(search)}/>}</BottomSheet>}{!isDesktop&&edit==='search'&&<div className="booking-date-editor"><ResultsSearch sourceAges={!!currentDraft.spa} value={currentDraft.search} showTripFeatures={false} onClose={()=>{setEdit(null);setError('');}} onApply={search=>saveSearch(search)}/></div>}<EditSheet description={guestProgram?'Путёвка · '+guestProgram.name:undefined} open={!!edit&&edit!=='search'} onOpenChange={v=>{if(!v){setEdit(null);setError('');}}} title={edit==='arrival'?'Время заезда':edit==='departure'?'Время выезда':edit==='wishes'?'Пожелания к проживанию':edit==='secondGuest'?guestTitle:edit==='dates'?'Даты поездки':edit==='guests'?'Гости':edit==='services'?'Добавить к поездке':'Оснащение номера'} snap={edit==='dates'?.9:edit==='guests'?.65:.75}><div className={'sheet-body '+(edit==='secondGuest'?'room-detail-panel additional-guest-form':'')}>{edit==='arrival'||edit==='departure'?<BookingTimeEditor key={currentDraft.id+edit} commerce={props.commerce} owner={props.user?.phone||null} kind={edit} onApply={id=>{const kind=edit;props.setCommerce(s=>s.draft?{...s,draft:selectBookingTime(s.draft,kind,id)}:s);setEdit(null);setError('');}}/>:edit==='secondGuest'||edit==='wishes'?<GuestEditor key={edit+guestIndex} mode={edit} user={props.user} onSaveCompanion={props.onSaveCompanion} index={guestIndex} draft={currentDraft} onChange={patch=>{setError('');props.setCommerce(s=>({...s,draft:s.draft?{...s.draft,...patch}:null}));}} onClose={()=>setEdit(null)}/>:edit==='services'?<><ServiceOptions/><Button onClick={()=>setEdit(null)}>Готово</Button></>:edit==='room'?<div className="hotel-amenities">{['Wi-Fi','Телевизор','Кондиционер','Ванная комната','Сейф','Фен'].map(t=><span key={t}><Icon name="check" size={16}/>{t}</span>)}</div>:edit&&(edit==='dates'?<DatePicker value={currentDraft.search} onSave={saveSearch}/>:<GuestPicker value={currentDraft.search} onSave={saveSearch}/>)}{error&&<p role="alert" className="field-error">{error}</p>}</div></EditSheet></Context.Provider>;
+ return <Context.Provider value={ctx}><div className={currentDraft.spa&&!isDesktop?'booking-flow-base mobile-resort-booking':'booking-flow-base'} inert={!isDesktop&&edit==='search'} aria-hidden={!isDesktop&&edit==='search'} style={!isDesktop&&edit==='search'?{visibility:'hidden'}:undefined}><HotelDetailProvider commerce={props.commerce} onNavigate={props.onNavigate}><RoomGalleryProvider><FlowStack key={revision} initial={screen(starting)}/></RoomGalleryProvider></HotelDetailProvider></div>{isDesktop&&<BottomSheet open={edit==='search'} onOpenChange={open=>{if(!open){setEdit(null);setError('');}}} title={searchEditorTitle}>{edit==='search'&&<DesktopBookingSearchEditor value={currentDraft.search} onApply={search=>saveSearch(search)}/>}</BottomSheet>}{!isDesktop&&edit==='search'&&<div className="booking-date-editor"><ResultsSearch sourceAges={!!currentDraft.spa} value={currentDraft.search} showTripFeatures={false} onClose={()=>{setEdit(null);setError('');}} onApply={search=>saveSearch(search)}/></div>}<EditSheet description={guestProgram?'Путёвка · '+guestProgram.name:undefined} open={!!edit&&edit!=='search'} onOpenChange={v=>{if(!v){setEdit(null);setError('');}}} title={edit==='arrival'?'Время заезда':edit==='departure'?'Время выезда':edit==='wishes'?'Пожелания к проживанию':edit==='secondGuest'?guestTitle:edit==='dates'?'Даты поездки':edit==='guests'?'Гости':edit==='services'?'Добавить к поездке':'Оснащение номера'} snap={edit==='dates'?.9:edit==='guests'?.65:.75}><div className={'sheet-body '+(edit==='secondGuest'?'room-detail-panel additional-guest-form':'')}>{edit==='arrival'||edit==='departure'?<BookingTimeEditor key={currentDraft.id+edit} commerce={props.commerce} owner={props.user?.phone||null} kind={edit} onApply={id=>{const kind=edit;props.setCommerce(s=>s.draft?{...s,draft:selectBookingTime(s.draft,kind,id)}:s);setEdit(null);setError('');}}/>:edit==='secondGuest'||edit==='wishes'?<GuestEditor key={edit+guestIndex} mode={edit} user={props.user} onSaveCompanion={props.onSaveCompanion} index={guestIndex} draft={currentDraft} onChange={patch=>{setError('');props.setCommerce(s=>({...s,draft:s.draft?{...s.draft,...patch}:null}));}} onClose={()=>setEdit(null)}/>:edit==='services'?<><ServiceOptions/><Button onClick={()=>setEdit(null)}>Готово</Button></>:edit==='room'?<div className="hotel-amenities">{['Wi-Fi','Телевизор','Кондиционер','Ванная комната','Сейф','Фен'].map(t=><span key={t}><Icon name="check" size={16}/>{t}</span>)}</div>:edit&&(edit==='dates'?<DatePicker value={currentDraft.search} onSave={saveSearch}/>:<GuestPicker value={currentDraft.search} onSave={saveSearch}/>)}{error&&<p role="alert" className="field-error">{error}</p>}</div></EditSheet></Context.Provider>;
  function saveSearch(search:Draft['search'],pick?:{key:string;id:string}){
   const d=props.commerce.draft!;
   if(d.spa){

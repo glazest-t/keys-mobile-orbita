@@ -385,6 +385,22 @@
     "step": "hotel"
   },
   {
+    "id": "sanatorium-vouchers",
+    "title": "Равновесие · выбор путёвок",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "kazan-health-rate",
+    "step": "vouchers"
+  },
+  {
+    "id": "sanatorium-source-vouchers",
+    "title": "Источник · выбор путёвок",
+    "group": "Отель и бронирование",
+    "route": "booking-flow",
+    "rateId": "istochnik-double-stay",
+    "step": "vouchers"
+  },
+  {
     "id": "sanatorium",
     "title": "Источник · санаторий",
     "group": "Отель и бронирование",

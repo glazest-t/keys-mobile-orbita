@@ -1,5 +1,5 @@
-import {sharedServices} from './voucherOptions.ts';
-import {spaBasket,programMeal} from './sanatorium.ts';
+import {sharedServices,voucherMeal} from './voucherOptions.ts';
+import {spaBasket} from './sanatorium.ts';
 import {bookingNumber} from './bookingNumber.ts';
 import {bookingCancellationPolicy,cancellationTerms} from './bookingCancellation.ts';
 import {catalog,guestLabel,type Booking} from './model.ts';
@@ -52,7 +52,7 @@ export function bookingVoucher(b:Booking):VoucherRow[][]{
   'Чтобы изменить даты, номер, контакты или отменить бронь, откройте детали поездки в «Ключах». Возможность изменений зависит от тарифа.';
  const reference=[contact('Служебный номер',number),contact('Код доступа','K7M4Q2')];
  const spaGuests=draft.spa?spaBasket(draft).rows:undefined;
- const included=spaGuests?[...sharedServices(draft.hotelId,spaGuests.map(row=>row.program)),...spaGuests.map(({seat,program})=>seat.label+' — '+programMeal(program!))]:includedRateServices(rate).map(service=>service.title);
+ const included=spaGuests?[...sharedServices(draft.hotelId,spaGuests.map(row=>row.program)),...spaGuests.map(({seat,program})=>seat.label+' — '+voucherMeal(draft.hotelId,program!))]:includedRateServices(rate).map(service=>service.title);
  const nights=quote.nights;
  const lodging=roundToRubles(quote.lodgingMinor);
  const perNight=Math.floor(lodging/nights);

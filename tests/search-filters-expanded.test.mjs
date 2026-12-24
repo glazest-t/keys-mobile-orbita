@@ -5,6 +5,7 @@ import {discoveryOffers,clearFilters,districtsFor} from '../app/src/booking/offe
 import {token,normalizeFilters,priceMode,priceError,convertPriceRange,priceCeiling,compareNumber,sortKey,filterRailOptions,toggleQuick,updateSearchOptions} from '../app/src/booking/filterSchema.ts';
 import {hotelFacets,roomFacets,mealLabel} from '../app/src/booking/searchFacets.ts';
 import {rememberSearch,destinationSuggestions} from '../app/src/booking/search.ts';
+import {spaBasket,programMealFilter} from '../app/src/booking/sanatorium.ts';
 import {hotelVisual} from '../app/src/booking/presentation.ts';
 const state=()=>({...initialCommerce(),search:{city:'Казань',checkIn:'2026-11-13',checkOut:'2026-11-15',adults:1,childrenAges:[]}});
 const ids=s=>discoveryOffers(s,null).map(v=>v.h.id);
@@ -27,7 +28,15 @@ test('Счётчики и оснащение совпадают на одном 
 test('Питание OR выбирает соответствующий тариф и сохраняет ту же цену при открытии',()=>{
  for(const label of ['Завтрак включён','Собственная кухня','Завтрак и ужин включены','Полный пансион','Всё включено','Без питания']){
   const s=filtered(token('Питание',label)),offers=discoveryOffers(s,null);assert.ok(offers.length,label);
-  for(const {h,q} of offers){const d=startDraft(s,h.id,'test'),rate=catalog.rates.find(v=>v.id===d.draft.rateId);assert.ok(mealLabel(rate.mealPlan)===label||label==='Собственная кухня'&&roomFacets(d.draft.roomId).kitchen);assert.equal(quoteDraft(d,null).lodgingMinor,q.lodgingMinor);}
+  for(const {h,q} of offers){
+   const d=startDraft(s,h.id,'test'),rate=catalog.rates.find(v=>v.id===d.draft.rateId);
+   if(d.draft.spa){
+    const {rows,suggested}=spaBasket(d.draft);
+    assert.equal(programMealFilter(rows[0].base),label);
+    assert.equal(programMealFilter(suggested[0]),label);
+   }else assert.ok(mealLabel(rate.mealPlan)===label||label==='Собственная кухня'&&roomFacets(d.draft.roomId).kitchen);
+   assert.equal(quoteDraft(d,null).lodgingMinor,q.lodgingMinor);
+  }
  }
  assert.equal(ids(filtered(token('Питание','Полный пансион'),token('Питание','Всё включено'))).length,2);
 });

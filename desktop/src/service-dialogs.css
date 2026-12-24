@@ -23,7 +23,6 @@
 .desktop-modal:has(.service-detail-intro) .breakfast-form-card { flex:none; }
 /* Dialog actions align left across the desktop prototype. */
 .desktop-modal .dialog-actions { justify-content:flex-start; }
-.desktop-modal :is(.sheet-body,.cancellation-panel,.service-action-footer) > .k-button,
 .desktop-modal .desktop-flow-footer :is(.record-footer,.document-footer,.review-footer) { align-self:flex-start;align-items:flex-start; }
 .desktop-modal .k-button { justify-self:start; }
 .desktop-modal.keys-app .k-button { align-self:flex-start; }

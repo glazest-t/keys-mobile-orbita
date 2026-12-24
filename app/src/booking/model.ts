@@ -4,7 +4,7 @@ import {bookingDay} from './bookingDay.ts';
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {roomFiltersFromSearch,type RoomSelectionFilters} from './roomFilters.ts';
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
-import {cancellationPolicyFor,bookingCancellationPolicy,policyDeadline,policyPenalty} from './bookingCancellation.ts';
+import {cancellationPolicyFor,cancellationCharge} from './bookingCancellation.ts';
 import {getPrototypeSelection,getPrototypeVariant} from '../prototypeVariant.ts';
 import {canBookRate} from './rateAccess.ts';
 import {bookingPayment} from './bookingPayment.ts';
@@ -103,7 +103,7 @@ export function searchHotels(state:Commerce,{includeStyleExamples=false,themes=[
  return data.hotels.filter(h=>(!resorts||hotelFacets(h.id)?.type==='Санаторий')&&matchesResortSearch(state.searchFilters,state.search,h.id)&&tripIdeaHotel(h.id)?.ideaId===ideaId&&(!h.styleExample||includeStyleExamples||normalizeQuery(state.search.city)===normalizeQuery(h.name))&&matchesDestination(state.search.city,h)&&(!state.search.withPet||hotelFacets(h.id)?.booking.includes('Можно с питомцем'))&&bookingRateChoices(state,h.id,null,{fromSearch:true,themes}).length>0);
 }
 function newDraft(state:Commerce,hotelId:string,id:string,owner:string|null,rate:CatalogRate,themes:readonly string[]):Draft{
- return {id,owner,hotelId,...(isResort(hotelId)?{spa:{...emptySpa(),suggestions:resortSuggestions(state.searchFilters,state.search,hotelId)},cardPaymentPlan:'night' as const}:{}),roomFilters:roomFiltersFromSearch(state.searchFilters),roomId:rate.roomId,rateId:rate.id,search:{...state.search,childrenAges:[...state.search.childrenAges]},travelPlanThemes:[...themes],services:[],usePoints:!!owner&&!isResort(hotelId),method:'online',paymentOption:'sbp',contact:{name:'',surname:'',phone:'',email:''},step:'hotel'};
+ return {id,owner,hotelId,...(isResort(hotelId)?{spa:{...emptySpa(),suggestions:resortSuggestions(state.searchFilters,state.search,hotelId)},cardPaymentPlan:'night' as const}:{}),roomFilters:roomFiltersFromSearch(state.searchFilters),roomId:rate.roomId,rateId:rate.id,search:{...state.search,childrenAges:[...state.search.childrenAges]},travelPlanThemes:[...themes],services:[],usePoints:!!owner,method:'online',paymentOption:'sbp',contact:{name:'',surname:'',phone:'',email:''},step:'hotel'};
 }
 // Keep the selected collection and travel requirements consistent from search to rooms.
 export function bookingPriceOrder(themes:readonly string[],children:number,collection?:string){
@@ -219,9 +219,7 @@ export function cancellationPreview(b:Booking,now=new Date().toISOString()){
  if(b.stay)throw Error(editorialText("РШ-231", "Проживание уже началось. Обратитесь в отель", "Проживание уже началось. Для отмены свяжитесь с отелем"));
  if(!Number.isFinite(Date.parse(now)))throw Error('Не удалось определить срок отмены');
  if(Date.parse(now)>=Date.parse(b.draft.search.checkIn+'T15:00:00+03:00'))throw Error(editorialText("РШ-233", "Срок заезда наступил. Для отмены свяжитесь с отелем", "Время заезда наступило. Для отмены свяжитесь с отелем"));
- const policy=bookingCancellationPolicy(b);
- const free=policy.afterPayment?b.operation.status==='awaiting_payment':Date.parse(now)<=Date.parse(policyDeadline(b.draft.search.checkIn,policy));
- const penalty=free?0:policyPenalty(b.quote.lodgingMinor,b.quote.nights,policy);
+ const penalty=cancellationCharge(b,Date.parse(now));
  const cashKept=Math.min(penalty,b.operation.paidCashMinor);
  let pointsKept=Math.min(Math.floor((penalty-cashKept)/100),b.operation.pointsMinor/100);
  const due=penalty-cashKept-pointsKept*100,pointReturns:Record<string,number>={};
