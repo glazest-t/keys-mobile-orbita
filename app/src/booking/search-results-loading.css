@@ -12,16 +12,10 @@
 .search-loading-copy .search-loading-line{width:60%;height:14px}
 .search-loading-copy .search-loading-rating{width:38%;height:20px}
 .search-loading-copy .search-loading-price{align-self:flex-end;width:35%;height:24px}
-.desktop-app .search-loading-card{display:grid;grid-template-columns:42% minmax(0,1fr);min-height:190px}
-.desktop-app .search-loading-card .search-loading-photo{height:100%}
 .desktop-app .search-loading-copy .search-loading-price{margin-top:auto}
 .search-loading-map{position:relative;height:100%;min-height:220px;border-radius:22px;background:radial-gradient(ellipse at 50% 45%,var(--theme-card,#f9fcff) 0%,var(--theme-tint,#edf5ff) 55%,var(--theme-tint,#e7f0fc) 100%)}
 @media(prefers-reduced-motion:reduce){.search-results-loading .skeleton{animation:none}}
 .desktop-app .search-loading-map{height:calc(100dvh - 120px)}
-@media(max-width:1100px),(min-width:1501px) and (max-width:1900px){
- .desktop-app .search-loading-card{display:block}
- .desktop-app .search-loading-card .search-loading-photo{height:200px}
-}
 
 .search-results-loading-mobile{background:radial-gradient(ellipse at center,var(--theme-tint,#edf5ff) 0%,var(--theme-card,#f7fbff) 45%,transparent 75%)}
 

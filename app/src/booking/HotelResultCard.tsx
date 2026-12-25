@@ -16,9 +16,9 @@ import {HotelSpecialOfferMarker} from './HotelSpecialOfferMarker';
 import type {SpecialOffer} from './specialOffers';
 
 /** Shared search-result card: assistant results use the same photos, favorite action, rating and price. */
-export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOpen,startingNightlyMinor,details,specialOffers,photoNavigation=false,location='details',highlight,stayedHere=false,reason,price,footer}:{
+export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOpen,startingNightlyMinor,details,specialOffers,photoNavigation=false,allowPhotoDrag=!photoNavigation,location='details',highlight,stayedHere=false,reason,price,footer}:{
  hotelId:string;quote?:BookingQuote;commerce:Commerce;owner:string|null;setCommerce:Dispatch<SetStateAction<Commerce>>;
- onOpen:()=>void;startingNightlyMinor?:number;details?:ReactNode;specialOffers?:readonly SpecialOffer[];photoNavigation?:boolean;location?:'details'|'photo'|'city-center';highlight?:string;stayedHere?:boolean;reason?:ReactNode;price?:ReactNode;footer?:ReactNode;
+ onOpen:()=>void;startingNightlyMinor?:number;details?:ReactNode;specialOffers?:readonly SpecialOffer[];photoNavigation?:boolean;allowPhotoDrag?:boolean;location?:'details'|'photo'|'city-center';highlight?:string;stayedHere?:boolean;reason?:ReactNode;price?:ReactNode;footer?:ReactNode;
 }){
  const stayedLabel=usePrototypeCopy('Вы тут проживали','Вы уже здесь жили');
  const highlightId=useId();
@@ -43,7 +43,7 @@ export function HotelResultCard({hotelId,quote:q,commerce,owner,setCommerce,onOp
  return <article className="hotel-list-card" data-hotel-id={h.id}>
   {stayBadge}
   <div className="discovery-photo">
-   <HotelCardPhotos name={h.name} photos={v.photos} onOpen={onOpen} showArrows={photoNavigation} allowPhotoDrag={!photoNavigation}
+   <HotelCardPhotos name={h.name} photos={v.photos} onOpen={onOpen} showArrows={photoNavigation} allowPhotoDrag={allowPhotoDrag}
     sticker={sticker&&<span className="hotel-card-highlight" id={highlightId} data-extended={sticker.length>23||undefined}>{sticker}</span>}/>
    {location==='photo'&&<span className="hotel-photo-city"><Icon name="pin" size={16} inheritColor/><span>{h.city}</span></span>}
    {!!specialOffers?.length&&<HotelSpecialOfferMarker offers={specialOffers}/>}

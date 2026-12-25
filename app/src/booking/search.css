@@ -761,10 +761,6 @@ html[data-app-theme="dark"] .desktop-app .find-preferences-banner{
  gap:12px;
  margin-block:8px;
 }
-.desktop-results-list>.hotel-offer-rail{
- --find-carousel-card-width:min(100%,372px);
- --results-rail-photo-height:132px;
-}
 :is(.discovery-results,.desktop-results-list)>.hotel-offer-rail .discovery-photo{
  height:var(--results-rail-photo-height);
  min-height:0;

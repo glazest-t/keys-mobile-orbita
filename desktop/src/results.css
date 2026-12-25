@@ -35,24 +35,133 @@
 .desktop-results-filters .filter-editor-footer{position:static;flex-shrink:0;padding:12px;background:var(--theme-card,white);border-top:1px solid var(--theme-border,#e4e7ef)}
 .desktop-results-filters .filter-editor-footer:after{display:none}
 .desktop-results-filters .filter-editor-footer .k-button{min-height:44px;font-size:13px;border-radius:14px}
-.desktop-results-list{min-width:0;display:flex;flex-direction:column;gap:16px}
+.desktop-results-list{container:hotel-results / inline-size;min-width:0;display:flex;flex-direction:column;gap:16px}
 .desktop-results-list-heading{display:flex;align-items:center;justify-content:space-between;min-height:38px}
 .desktop-results-list-heading h1{margin:0;font:500 20px/28px Unbounded;letter-spacing:-.6px}
 .desktop-results-sort{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--theme-border,#e4e7ef);border-radius:50%;background:var(--theme-card,#fff);cursor:pointer}
-.desktop-results-list>.hotel-list-card{display:grid;grid-template-columns:minmax(140px,29%) minmax(0,1fr);min-width:0;min-height:176px;margin:0;border-radius:24px}
+/* The map and optional filter column change how much space the list actually gets. */
+.desktop-results-list>.hotel-list-card,
+.desktop-results-list .search-loading-card{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ min-width:0;
+ --result-photo-height:max(200px,56.25cqi);
+}
+.desktop-results-list>.hotel-list-card{--result-inset:16px;position:relative;margin:0;border-radius:24px}
 .desktop-results-list>.hotel-list-card>.guest-style-match{grid-column:1/-1;min-width:0}
-.desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;align-items:start;gap:6px 12px;padding:16px;min-width:0;text-align:left}
+.desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;align-items:start;gap:6px 12px;padding:var(--result-inset);min-width:0;text-align:left}
 .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info h2{grid-column:1/-1;grid-row:1;margin:0;font:500 18px/24px Onest;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.desktop-results-list>:where(.hotel-list-card) .discovery-price{grid-column:2;grid-row:2;align-self:end;position:static;order:0;margin:0;text-align:right;display:flex;align-items:flex-end;flex-direction:column;gap:6px;min-width:0}
+.desktop-results-list>:where(.hotel-list-card) .discovery-price{grid-column:2;grid-row:3;align-self:end;position:static;order:0;margin:0;text-align:right;display:grid;align-items:flex-end;gap:4px 6px;min-width:0}
 .desktop-results-list>:where(.hotel-list-card) .discovery-price strong{font:500 18px/25px Unbounded;letter-spacing:-.6px;white-space:nowrap}
 .desktop-results-list>:where(.hotel-list-card) .discovery-price>span{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info>p{grid-column:1;grid-row:2;margin:0;font-size:12px;line-height:18px;align-self:start}
-.desktop-results-list>:where(.hotel-list-card) .discovery-rating{grid-column:1/-1;grid-row:3;align-self:end;display:flex;align-items:center;gap:8px}
+.desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info>p{grid-column:1/-1;grid-row:2;margin:0;font-size:12px;line-height:18px;align-self:start}
+.desktop-results-list>:where(.hotel-list-card) .discovery-rating{grid-column:1;grid-row:3;align-self:end;display:flex;align-items:center;padding-right:0;min-height:26px;flex-wrap:wrap;gap:4px 6px}
 .desktop-results-list>:where(.hotel-list-card) .discovery-rating span{font-size:12px}
-.desktop-results-list>:where(.hotel-list-card) .discovery-photo{height:auto;min-height:176px}
-.desktop-results-list>:where(.hotel-list-card) .discovery-photo > .hotel-card-photos{position:absolute;inset:0}
-.desktop-results-list>:where(.hotel-list-card) .discovery-photo .hotel-card-photos,.desktop-results-list>:where(.hotel-list-card) .discovery-photo .hotel-photo-carousel,.desktop-results-list>:where(.hotel-list-card) .discovery-photo .hotel-photo-track,.desktop-results-list>:where(.hotel-list-card) .discovery-photo .photo-open{height:100%;min-height:176px}
-.desktop-results-list>:where(.hotel-list-card) .discovery-photo .photo-open img{height:100%;min-height:176px;object-fit:cover}
+.desktop-results-list>.hotel-list-card>.discovery-photo,
+.desktop-results-list .search-loading-card .search-loading-photo{height:auto;min-height:var(--result-photo-height)}
+.desktop-results-list>.hotel-list-card>.discovery-photo>.hotel-card-photos{position:absolute;inset:0}
+.desktop-results-list>.hotel-list-card>.discovery-photo :is(.hotel-card-photos,.hotel-photo-carousel,.hotel-photo-track,.photo-open,.photo-open img){height:100%}
+.desktop-results-list .hotel-card-photo-arrows{padding-inline:12px}
+.desktop-results-list>.hotel-list-card .hotel-photo-carousel:not([data-dragging=true]){scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+.desktop-results-list>.hotel-list-card .hotel-photo-track>.photo-open{scroll-snap-align:start;scroll-snap-stop:always}
+@container hotel-results (width >= 560px) {
+ .desktop-results-list>.hotel-list-card,
+ .desktop-results-list .search-loading-card{
+  grid-template-columns:45% minmax(0,1fr);
+  /* Aim for 3:2, keeping the frame no wider than 1.8:1 on large displays. */
+  --result-photo-height:max(25cqi,clamp(192px,30cqi,240px));
+ }
+ .desktop-results-list>.hotel-list-card>.hotel-card-stayed{
+  position:absolute;
+  inset-block-start:var(--result-inset);
+  inset-inline-end:var(--result-inset);
+  padding:4px 8px;
+  gap:5px;
+  border-radius:var(--k-radius-xs);
+  background:var(--k-action-tint);
+  color:var(--theme-link,var(--k-action-pressed));
+  line-height:16px;
+ }
+ .desktop-results-list>.hotel-list-card>.hotel-card-stayed+.discovery-photo{background:transparent}
+ .desktop-results-list>.hotel-list-card>.hotel-card-stayed+.discovery-photo>.hotel-card-photos{border-radius:0}
+ .desktop-results-list>.hotel-list-card:has(>.hotel-card-stayed) .hotel-list-card-info>h2{padding-inline-end:160px}
+}
+@container hotel-results (width < 400px) or (560px <= width < 600px) {
+ .desktop-results-list>.hotel-list-card{--result-inset:14px}
+ .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info{gap:8px}
+ .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info h2{font-size:16px;line-height:22px}
+ .desktop-results-list>:where(.hotel-list-card) .discovery-price strong{font-size:15px;line-height:22px}
+}
+@container hotel-results (width >= 760px) {
+ .desktop-results-list>.hotel-list-card{--result-inset:24px}
+ .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info{row-gap:10px}
+ .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info h2{font-size:20px;line-height:26px}
+ .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info>p,
+ .desktop-results-list>:where(.hotel-list-card) .discovery-rating span{font-size:14px;line-height:20px}
+ .desktop-results-list>:where(.hotel-list-card) .discovery-price strong{font-size:20px;line-height:28px}
+}
+/* Leave a preview of the next hotel. The carousel advances by whole cards. */
+.desktop-results-list>.results-special-offers .find-hotel-rail:not([data-dragging=true]){
+ scroll-snap-type:x mandatory;
+ overscroll-behavior-x:contain;
+}
+.desktop-results-list>.results-special-offers .find-hotel-rail:has(+ .desktop-carousel-controls>.next){
+ mask-image:linear-gradient(to left,transparent,#000 32px);
+}
+.desktop-results-list>.results-special-offers .find-hotel-rail:has(+ .desktop-carousel-controls>.previous:only-child){
+ mask-image:linear-gradient(to right,transparent,#000 32px);
+}
+.desktop-results-list>.results-special-offers .find-hotel-track{
+ --find-carousel-card-width:100%;
+}
+@container hotel-results (width < 592px){
+ .desktop-results-list>.results-special-offers .find-hotel-track:has(> :nth-child(2)){
+  --find-carousel-card-width:calc(100% - var(--find-hotel-card-gap) - 48px);
+ }
+}
+@container hotel-results (width >= 592px){
+ .desktop-results-list>.results-special-offers .find-hotel-track{
+  --offer-column:calc((100% + var(--find-hotel-card-gap)) / var(--offer-columns,2) - var(--find-hotel-card-gap));
+  --find-carousel-card-width:calc(var(--offer-column) * var(--offer-scale,1.25));
+ }
+}
+@container hotel-results (width < 896px){
+ .desktop-results-list>.results-special-offers .hotel-list-card{scroll-snap-stop:always}
+}
+@container hotel-results (width >= 896px){
+ .desktop-results-list>.results-special-offers{--offer-columns:3}
+}
+@container hotel-results (width >= 1200px){
+ .desktop-results-list>.results-special-offers{--offer-columns:4}
+}
+@container hotel-results (width >= 1504px){
+ .desktop-results-list>.results-special-offers{--offer-columns:5;--offer-scale:1.2}
+}
+.desktop-results-list>.results-special-offers .hotel-list-card{
+ container:result-offer / inline-size;
+ scroll-snap-align:start;
+ --results-rail-photo-height:max(208px,60cqi);
+ --offer-stay-height:32px;
+}
+/* Keep the arrow step and the browser's snap positions on the same pixel. */
+@supports (flex-basis:round(50%,1px)){
+ .desktop-results-list>.results-special-offers .hotel-list-card{flex-basis:round(var(--find-carousel-card-width),1px)}
+}
+/* The stay banner shares the photo area so titles and prices line up across cards. */
+.desktop-results-list>.results-special-offers .hotel-card-stayed{height:var(--offer-stay-height)}
+.desktop-results-list>.results-special-offers .hotel-card-stayed+.discovery-photo{
+ height:calc(var(--results-rail-photo-height) - var(--offer-stay-height));
+}
+@container result-offer (width >= 320px){
+ .keys-app .desktop-results-list>.results-special-offers .hotel-list-card-info{padding:14px;row-gap:6px}
+ .keys-app .desktop-results-list>.results-special-offers .hotel-list-card-info h2,
+ .keys-app .desktop-results-list>.results-special-offers .discovery-price>strong{font-size:16px;line-height:22px}
+}
+@container result-offer (width >= 400px){
+ .keys-app .desktop-results-list>.results-special-offers .hotel-list-card-info{padding:16px}
+ .keys-app .desktop-results-list>.results-special-offers .hotel-list-card-info h2,
+ .keys-app .desktop-results-list>.results-special-offers .discovery-price>strong{font-size:18px;line-height:24px}
+}
 .desktop-results-map{position:sticky;top:20px;min-width:0;border-radius:24px;overflow:hidden}
 .desktop-results-map .source-map{height:calc(100dvh - 220px);min-height:420px;margin:0;border-radius:24px}
 .desktop-results-map .map-price{font-size:11px;padding:8px 10px}
@@ -61,19 +170,11 @@
 @media(max-width:1250px){
  .desktop-results-layout{grid-template-columns:300px minmax(0,1fr) 240px;gap:16px}
  .desktop-results-search{margin:20px 20px 0}
- .desktop-results-list>.hotel-list-card{grid-template-columns:140px minmax(0,1fr)}
- .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info{padding:14px;gap:8px}
- .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info h2{font-size:16px;line-height:22px}
- .desktop-results-list>:where(.hotel-list-card) .discovery-price strong{font-size:15px;line-height:22px}
  .desktop-results-search form{grid-template-columns:minmax(150px,1fr) minmax(220px,1fr) 150px 160px}
  .desktop-results-search form>button:not(.k-button){padding:8px 12px;gap:8px}
 }
 @media(max-width:1050px){
  .desktop-results-layout{grid-template-columns:280px minmax(0,1fr) 220px;gap:12px}
- .desktop-results-list>.hotel-list-card{grid-template-columns:110px minmax(0,1fr)}
- .desktop-results-list>:where(.hotel-list-card) .discovery-price strong{font-size:14px}
- .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info{padding:12px}
- .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info h2{font-size:15px;line-height:21px}
 }
 @media(max-width:900px){
  .desktop-results-layout{grid-template-columns:280px minmax(0,1fr)}
@@ -81,7 +182,6 @@
  .desktop-results-filters{grid-row:1/3}
  .desktop-results-search form{grid-template-columns:1fr 1fr}
  .desktop-results-search form>button:nth-child(2){border-right:0}
- .desktop-results-list>.hotel-list-card{grid-template-columns:130px minmax(0,1fr)}
 }
 /* Keep price markers separate even in a narrow map column. */
 .desktop-results-map .map-price:nth-of-type(odd){left:12px!important;right:auto}
@@ -118,9 +218,6 @@
 }
 .desktop-results-search form>.k-button{padding:0 12px;gap:8px;white-space:nowrap;font-size:14px}
 
-/* Explicit choice action, sibling of the clickable details (no nested buttons). */
-.desktop-results-list>.hotel-list-card{position:relative}
-
 /* Filter sidebar follows the shared type scale and 4 px spacing rhythm. */
 .desktop-results-filters{background:var(--k-surface-card);color:var(--k-text-primary);border-color:var(--k-border-subtle)}
 .desktop-results-filters .filter-editor-content{padding:20px 16px}
@@ -150,13 +247,6 @@
 .desktop-results-layout { grid-template-columns: 300px minmax(0,1fr) calc(50% - 12px); gap: 24px; }
 .desktop-results-list .all-filters-chip { display: none; }
 .desktop-results-search form { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr) minmax(0,.75fr) 150px; }
-@media (min-width:1501px) and (max-width:1900px) {
- .desktop-results-list>.hotel-list-card { grid-template-columns: minmax(0,1fr); }
- .desktop-results-list>:where(.hotel-list-card) .discovery-photo,
- .desktop-results-list>:where(.hotel-list-card) .discovery-photo :is(.hotel-card-photos,.hotel-photo-carousel,.hotel-photo-track,.photo-open),
- .desktop-results-list>:where(.hotel-list-card) .discovery-photo .photo-open img { height: 200px; min-height: 200px; }
- .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info { min-height: 0; }
-}
 @media (max-width:1500px) {
  .desktop-results-layout { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; }
  .desktop-results-layout > .desktop-results-search { grid-column: 1; grid-row: 1; }
@@ -168,29 +258,6 @@
  .desktop-results-search form { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
  .desktop-results-search form > button:nth-child(2) { border-right: 0; }
  .desktop-results-search form > .k-button { max-width: none; }
-}
-@media (max-width:1100px) {
- .desktop-results-list>.hotel-list-card { grid-template-columns: minmax(0,1fr); }
- .desktop-results-list>:where(.hotel-list-card) .discovery-photo,
- .desktop-results-list>:where(.hotel-list-card) .discovery-photo :is(.hotel-card-photos,.hotel-photo-carousel,.hotel-photo-track,.photo-open),
- .desktop-results-list>:where(.hotel-list-card) .discovery-photo .photo-open img { height: 200px; min-height: 200px; }
- .desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info { min-height: 0; }
-}
-@media (1100px < width <= 1500px), (width > 1900px) {
- .desktop-results-list>.hotel-list-card>.hotel-card-stayed{
-  position:absolute;
-  inset-block-start:16px;
-  inset-inline-end:16px;
-  padding:4px 8px;
-  gap:5px;
-  border-radius:var(--k-radius-xs);
-  background:var(--k-action-tint);
-  color:var(--theme-link,var(--k-action-pressed));
-  line-height:16px;
- }
- .desktop-results-list>.hotel-list-card>.hotel-card-stayed+.discovery-photo{background:transparent}
- .desktop-results-list>.hotel-list-card>.hotel-card-stayed+.discovery-photo>.hotel-card-photos{border-radius:0}
- .desktop-results-list>.hotel-list-card:has(>.hotel-card-stayed) .hotel-list-card-info>h2{padding-inline-end:148px}
 }
 /* Map and results stay in sync without moving the camera on marker hover. */
 .desktop-map-results-status { display:flex;align-items:center;justify-content:space-between;gap:12px;font:400 13px/20px Onest;color:var(--k-text-secondary); }
@@ -211,9 +278,3 @@
 .desktop-map-preview-discount { grid-column:2;grid-row:2; background:#D72778;color:#fff;font:500 12px/18px Onest;padding:3px 8px;border-radius:8px;white-space:nowrap; }
 .desktop-map-preview-rating { display:flex;gap:6px;align-items:center;flex-wrap:wrap; }
 .desktop-map-preview-rating small { font:400 12px/18px Onest;color:var(--k-text-secondary); }
-
-/* Price replaces the former select action at the bottom right. */
-.desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info { grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto; }
-.desktop-results-list>:where(.hotel-list-card) .discovery-price { display:grid;grid-row:3;grid-column:2;align-self:end;gap:4px 6px; }
-.desktop-results-list>:where(.hotel-list-card) .hotel-list-card-info > p { grid-column:1/-1; }
-.desktop-results-list>:where(.hotel-list-card) .discovery-rating { grid-column:1;grid-row:3;align-self:end;padding-right:0;min-height:26px;flex-wrap:wrap;gap:4px 6px; }
