@@ -1,6 +1,7 @@
 import {novemberEditorialText} from '../../../prototype/domain/novemberEditorialText.mjs';
 import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import {isDesktop} from '../desktop/surface';
+import {usePrototypeIcons} from '../usePrototypeIcons';
 import {useState} from 'react';
 import {BottomSheet} from '../mobile';
 import {DialogActions} from '../dialogActions';
@@ -18,10 +19,14 @@ export function HotelierProfileBadge({onClick}:{onClick:()=>void}){
 
 export function HotelierProfileEntry({status,onVerify}:{status:Exclude<HotelierStatus,'approved'>;onVerify:()=>void}){
  const [open,setOpen]=useState(false);
- if(status!=='none')return <Row icon="reception" title={hotelierLabels.none} subtitle={hotelierLabels[status]} onClick={onVerify}/>;
+ // At 20px the contour atlas reception symbol has a 1.5px stroke, matching invite.
+ const iconSize=usePrototypeIcons()==='new'?20:22;
+ const entry=<Row icon="reception" iconSize={iconSize} title={hotelierLabels.none}
+  subtitle={status==='none'?undefined:hotelierLabels[status]} onClick={status==='none'?()=>setOpen(true):onVerify}/>;
+ if(status!=='none')return entry;
  const close=()=>setOpen(false);
  return <>
-  <Row icon="reception" title={hotelierLabels.none} onClick={()=>setOpen(true)}/>
+  {entry}
   <BottomSheet open={open} onOpenChange={setOpen} title="Статус отельера" description="Для сотрудников отелей — партнёров TravelLine" snap={0.92}>
    <div className="hotelier-info hotelier-intro">
     <p>Если вы гость, ничего подтверждать не нужно.</p>

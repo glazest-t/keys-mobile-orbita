@@ -1,6 +1,6 @@
 import {LanguageSetting} from '../profile/LanguageSetting';
 import {ThemeSetting} from '../profile/ThemeSetting';
-import {useNovember} from '../usePrototypeVariant';
+import {useNovember,usePrototypeSelection} from '../usePrototypeVariant';
 import {usePrototypeCopy} from '../usePrototypeText';
 import {travelersTitleCopy} from '../travelers/copy';
 import {isDesktop} from '../desktop/surface';
@@ -17,6 +17,7 @@ import './profile.css';
 
 export function ProfilePage({user,commerce,onPhotoChange,onEdit,onBenefits,onHotelier,onGuests,onStyle,onNotifications,onSecurity,onData,onHistory,onHelp,onWatches,onInvite,onAbout,onLogout,onLanguage,onSupport}:{user:User;commerce:Commerce;onPhotoChange:(photo?:string)=>void;onEdit:()=>void;onBenefits:()=>void;onHotelier:()=>void;onGuests:()=>void;onStyle:()=>void;onNotifications:()=>void;onSecurity:()=>void;onData:()=>void;onHistory:()=>void;onHelp:()=>void;onWatches:()=>void;onInvite:()=>void;onAbout:()=>void;onLogout:()=>void;onLanguage:(language:'ru'|'en')=>void;onSupport:()=>void}){
  const november=useNovember();
+ const showPriceWatches=usePrototypeSelection()!=='current';
  const travelersTitle=usePrototypeCopy(...travelersTitleCopy);
  const hotelierStatus=commerce.accounts[user.phone]?.hotelierStatus??'none';
  const approved=hotelierStatus==='approved';
@@ -34,7 +35,7 @@ export function ProfilePage({user,commerce,onPhotoChange,onEdit,onBenefits,onHot
    {!november&&<Row icon="style-match" title="Мой стиль" onClick={onStyle}/>}
   </div></section>
   <section className="profile-navigation-group" aria-labelledby="profile-benefits-title"><h2 id="profile-benefits-title">Моя выгода</h2><div className="k-card">
-   <Row icon="discount" title="Следим за ценами" onClick={onWatches}/>
+   {showPriceWatches&&<Row icon="discount" title="Следим за ценами" onClick={onWatches}/>}
    <Row icon="invite" title="Пригласить друзей" subtitle={november?"Поделитесь ссылкой на приложение":"1 000 баллов за друга"} onClick={onInvite}/>
    {!approved&&<HotelierProfileEntry status={hotelierStatus} onVerify={onHotelier}/>}
   </div></section>

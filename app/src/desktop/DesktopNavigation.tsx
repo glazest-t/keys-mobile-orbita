@@ -1,4 +1,4 @@
-import {useNovember} from '../usePrototypeVariant';
+import {useNovember,usePrototypeSelection} from '../usePrototypeVariant';
 import {usePrototypeCopy} from '../usePrototypeText';
 import {travelersTitleCopy} from '../travelers/copy';
 import {useState,useEffect,useRef} from 'react';
@@ -9,6 +9,7 @@ const addBookingLabel='У меня есть бронь';
 
 export function DesktopNavigation({route,name,photo,points=0,unread=false,onNavigate,onLogin,onLogout,onAddBooking}:{route:string;onAddBooking?:()=>void;name?:string;photo?:string;points?:number;unread?:boolean;onNavigate:(route:string)=>void;onLogin:()=>void;onLogout:()=>void}){
  const november=useNovember();
+ const showPriceWatches=usePrototypeSelection()!=='current';
  const travelersTitle=usePrototypeCopy(...travelersTitleCopy);
  const active=route==='ai-assistant'||route==='trip-chat'||route.startsWith('hotel-chat/')?'chats':route.startsWith('trip')||route==='booking-record'?'trips':route==='points'||route.startsWith('loyalty-')?'rewards':['results','results-map','booking-flow','swipe','wish-search','search-params'].includes(route)?'find':route;
  const pointsWord=new Intl.PluralRules('ru').select(points);
@@ -18,7 +19,7 @@ export function DesktopNavigation({route,name,photo,points=0,unread=false,onNavi
  const menuItems=[
   ['profile-history','nav-trips','История поездок'],
   ['travelers','guests',travelersTitle],
-  ['price-watches','discount','Следим за ценами'],
+  ...(showPriceWatches?[['price-watches','discount','Следим за ценами']]:[]),
   ['help','help','Помощь и поддержка'],
  ];
  useEffect(()=>{window.scrollTo(0,0);},[route]);
