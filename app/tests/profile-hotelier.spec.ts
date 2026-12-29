@@ -1,4 +1,4 @@
-import {expect,test,type Page} from '@playwright/test';
+import {devices,expect,test,type Page} from '@playwright/test';
 import {completeName,initialState,STORAGE_KEY} from '../src/state';
 
 const email='hotel@example.test';
@@ -75,6 +75,28 @@ test('Обычный гость может отложить и повторит�
  await page.getByRole('button',{name:'Подтвердить',exact:true}).click();
  await checkApproved(page);
  expect(await page.evaluate(()=>localStorage.getItem('keys-orbita-booking-v1'))).toBeNull();
+});
+
+test('На телефоне можно отправить запрос и войти, пока курсор в поле',async({browser,baseURL})=>{
+ const page=await browser.newPage({...devices['iPhone 13'],baseURL});
+ try{
+  await page.goto('/?variant=current&icons=new&catalogue=profile&guestProfile=yes&text=edited#profile');
+  await entry(page).tap();
+  await intro(page).getByRole('button',{name:'Перейти к подтверждению'}).tap();
+  const field=page.locator('#hotelier-email input');
+  await field.fill(email);
+  await expect(field).toBeFocused();
+  await page.locator('button[form="hotelier-email"]').tap();
+  await portal(page).tap();
+  const loginEmail=page.locator('#hotelier-portal-login input[type=email]');
+  await loginEmail.tap();
+  await expect(loginEmail).toBeFocused();
+  await page.locator('button[form="hotelier-portal-login"]').tap();
+  await page.getByRole('button',{name:'Подтвердить',exact:true}).tap();
+  await checkApproved(page);
+ }finally{
+  await page.close();
+ }
 });
 
 test('Вне каталога подтверждение во второй вкладке обновляет профиль гостя',async({page})=>{
