@@ -237,7 +237,13 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  useEffect(()=>{if(route==='trip-bill'&&(!currentBooking?.stay||currentBooking.operation.status!=='confirmed'))go('trips',true);},[route,currentBooking?.id,currentBooking?.stay?.status,currentBooking?.operation.status]);
  useEffect(()=>{const d=commerce.draft;if(d&&d.step!=='confirmation'&&catalog.rates.find(r=>r.id===d.rateId)?.kind==='friendly_rate'&&commerce.accounts[user?.phone||'']?.hotelierStatus!=='approved'){const regular=catalog.rates.find(r=>r.roomId===d.roomId&&r.kind==='standard');if(regular){setCommerce(s=>({...s,draft:s.draft?{...s.draft,rateId:regular.id}:null}));setToast('Статус изменился. Выбран обычный тариф');}}},[user?.phone,commerce.accounts,commerce.draft?.rateId]);
  useEffect(()=>{if(user)setCommerce(s=>ensureDemoHotelPoints(ensureDemoPointsHistory(ensureWelcomePoints(ensureAccount(s,user.phone,{hotelLoyalty:false}),user.phone),user.phone),user.phone));},[user?.phone,commerce.welcomePoints?.[user?.phone||'']]);
- useEffect(()=>{if(user&&(route==='hotelier'||state.hotelierOnboarding)){setCommerce(s=>registerHotelierInterest(s,user.phone,state.hotelierOnboarding?state.hotelierInviter:undefined));if(route==='trips'&&state.hotelierOnboarding)setState(s=>({...s,hotelierOnboarding:false}));}},[user?.phone,route,state.hotelierOnboarding]);
+ useEffect(()=>{
+  // Opening the profile form alone should not trigger a reminder in Trips.
+  const openedOutsideProfile=route==='hotelier'&&state.hotelierReturnTo!=='profile';
+  if(!user||(!state.hotelierOnboarding&&!openedOutsideProfile))return;
+  setCommerce(s=>registerHotelierInterest(s,user.phone,state.hotelierOnboarding?state.hotelierInviter:undefined));
+  if(route==='trips'&&state.hotelierOnboarding)setState(s=>({...s,hotelierOnboarding:false}));
+ },[user?.phone,route,state.hotelierOnboarding,state.hotelierReturnTo,state.hotelierInviter]);
  useEffect(()=>{if(new URLSearchParams(location.search).get('scenario')==='friend-invite')setState(s=>({...s,hotelierOnboarding:false,hotelierInviter:undefined,returnTo:'trips'}));},[]);
  useEffect(()=>{if(route==='booking-flow'&&!commerce.draft)go('find',true);},[route,commerce.draft]);
  const demoBooking=route==='trips'&&user?selectedTrip(commerce,user.phone):currentBooking;
@@ -595,7 +601,7 @@ function Prototype({fixture}:{fixture?:CatalogueFixture}){usePrototypeIcons();co
  }else if(route==='hotelier-invite'){
   body=<HotelierInvitation onAccept={()=>acceptHotelierInvite()} onSkip={()=>acceptHotelierInvite(true)}/>;
  }else if(route==='hotelier'&&user){
-  body=<HotelierFlow key={user.phone} commerce={commerce} setCommerce={setCommerce} owner={user.phone} memoryOnly={bookingMemory} onDone={exitHotelier}/>;
+  body=<HotelierFlow key={user.phone} commerce={commerce} setCommerce={setCommerce} owner={user.phone} memoryOnly={bookingMemory} inlinePortal={!!catalogueScene} onDone={exitHotelier}/>;
  }else if(route==='hotelier-share'&&user){
   body=<HotelierSharePage name={user.name} approved={commerce.accounts[user.phone]?.hotelierStatus==='approved'} hotel={commerce.hotelierVerifications?.[user.phone]?.hotelName||'Отель'}/>;
  }else if(isHistoryRoute(route)&&user){

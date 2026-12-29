@@ -35,6 +35,14 @@
 .hotelier-info-rules{display:flex;flex-direction:column;gap:12px;font:400 14px/21px Onest}
 .hotelier-info-rules>div{display:flex;gap:10px;align-items:flex-start}
 .hotelier-info-rules .k-icon{color:var(--theme-success,#0b6b63);flex:none;margin-top:1px}
+.bottom-sheet:has(.hotelier-intro) .sheet-description{color:var(--k-text-secondary);text-wrap:balance}
+.hotelier-intro .hotelier-info-rules{gap:16px;color:var(--theme-success,#0b6b63)}
+.hotelier-intro h3{margin:0 0 4px;font:600 16px/22px Onest;color:var(--k-text-primary)}
+.hotelier-intro p{text-wrap:balance}
+.hotelier-intro .hotelier-info-rules p{color:var(--k-text-secondary)}
+.hotelier-intro-actions{display:grid;gap:6px;margin-top:4px}
+.desktop-modal:has(.hotelier-intro)>.desktop-modal-header{padding-bottom:4px}
+.desktop-modal:has(.hotelier-intro)>p{margin:0 28px 20px;color:var(--k-text-secondary);font:400 15px/22px Onest}
 .hotelier-inviter{display:flex;flex-direction:column;gap:8px}
 .hotelier-inviter small{font:400 12px/17px Onest;color:var(--k-text-secondary)}
 .hotelier-inviter>div{display:flex;gap:12px;align-items:center;padding:12px 14px;background:var(--theme-tint,#eaf2ff);border-radius:18px}

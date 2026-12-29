@@ -3,8 +3,9 @@ import {editorialText} from '../../../prototype/domain/editorialText.mjs';
 import {isDesktop} from '../desktop/surface';
 import {useState} from 'react';
 import {BottomSheet} from '../mobile';
-import {Button,Field,Icon,IconButton,Mark} from '../ui';
-import {appInvitationLink,type InvitationAudience,type HotelierInvitationData} from './verification';
+import {DialogActions} from '../dialogActions';
+import {Button,Field,Icon,IconButton,Mark,Row} from '../ui';
+import {appInvitationLink,hotelierLabels,type InvitationAudience,type HotelierInvitationData,type HotelierStatus} from './verification';
 import './hotelier.css';
 
 export function HotelierHeader({confirmed=false,onClose}:{confirmed?:boolean;onClose?:()=>void}){
@@ -13,6 +14,42 @@ export function HotelierHeader({confirmed=false,onClose}:{confirmed?:boolean;onC
 
 export function HotelierProfileBadge({onClick}:{onClick:()=>void}){
  return <button className="hotelier-profile-badge" onClick={onClick} aria-label="Отельер · Friendly Rate: о статусе"><span><img src="/brand/assets/logo/mark-white-ui.svg" alt="" width="12" height="12"/></span><span>Отельер · Friendly Rate</span><Icon name="chevron-right" size={12} inheritColor/></button>;
+}
+
+export function HotelierProfileEntry({status,onVerify}:{status:Exclude<HotelierStatus,'approved'>;onVerify:()=>void}){
+ const [open,setOpen]=useState(false);
+ if(status!=='none')return <Row icon="reception" title={hotelierLabels.none} subtitle={hotelierLabels[status]} onClick={onVerify}/>;
+ const close=()=>setOpen(false);
+ return <>
+  <Row icon="reception" title={hotelierLabels.none} onClick={()=>setOpen(true)}/>
+  <BottomSheet open={open} onOpenChange={setOpen} title="Статус отельера" description="Для сотрудников отелей — партнёров TravelLine" snap={0.92}>
+   <div className="hotelier-info hotelier-intro">
+    <p>Если вы гость, ничего подтверждать не нужно.</p>
+    <div className="hotelier-info-rules">
+     <div>
+      <Icon name="discount" size={22} inheritColor/>
+      <div>
+       <h3>Скидки на проживание</h3>
+       <p>В отелях-участниках вы сможете бронировать номера со скидкой по тарифу Friendly Rate.</p>
+      </div>
+     </div>
+     <div>
+      <Icon name="secure" size={22} inheritColor/>
+      <div>
+       <h3>Как подтвердить статус</h3>
+       <p>Укажите рабочую почту и подтвердите запрос в личном кабинете TravelLine.</p>
+      </div>
+     </div>
+    </div>
+    <div className="hotelier-intro-actions">
+     <DialogActions>
+      <Button onClick={()=>{close();onVerify();}}>Перейти к подтверждению</Button>
+      <Button variant="ghost" onClick={close}>Вернуться в профиль</Button>
+     </DialogActions>
+    </div>
+   </div>
+  </BottomSheet>
+ </>;
 }
 
 /** fr6: one explanation surface for the trip banner, profile and benefits. */

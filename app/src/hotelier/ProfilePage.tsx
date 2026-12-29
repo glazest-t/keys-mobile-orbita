@@ -12,13 +12,14 @@ import {displayPhone,type User} from '../state';
 import {type Commerce} from '../booking/model';
 import {SwipePreferences} from '../booking/SwipeWelcome';
 import {applySwipePreferences} from '../booking/swipePreferences';
-import {HotelierProfileBadge} from './HotelierBenefits';
+import {HotelierProfileBadge,HotelierProfileEntry} from './HotelierBenefits';
 import './profile.css';
 
 export function ProfilePage({user,commerce,onPhotoChange,onEdit,onBenefits,onHotelier,onGuests,onStyle,onNotifications,onSecurity,onData,onHistory,onHelp,onWatches,onInvite,onAbout,onLogout,onLanguage,onSupport}:{user:User;commerce:Commerce;onPhotoChange:(photo?:string)=>void;onEdit:()=>void;onBenefits:()=>void;onHotelier:()=>void;onGuests:()=>void;onStyle:()=>void;onNotifications:()=>void;onSecurity:()=>void;onData:()=>void;onHistory:()=>void;onHelp:()=>void;onWatches:()=>void;onInvite:()=>void;onAbout:()=>void;onLogout:()=>void;onLanguage:(language:'ru'|'en')=>void;onSupport:()=>void}){
  const november=useNovember();
  const travelersTitle=usePrototypeCopy(...travelersTitleCopy);
- const approved=commerce.accounts[user.phone]?.hotelierStatus==='approved';
+ const hotelierStatus=commerce.accounts[user.phone]?.hotelierStatus??'none';
+ const approved=hotelierStatus==='approved';
  const surname=user.travelers.find(t=>t.primary)?.surname||'';
  const name=[user.name,surname].filter(Boolean).join(' ');
  const balance=commerce.payment.balances['keys:'+user.phone]||0;
@@ -35,7 +36,7 @@ export function ProfilePage({user,commerce,onPhotoChange,onEdit,onBenefits,onHot
   <section className="profile-navigation-group" aria-labelledby="profile-benefits-title"><h2 id="profile-benefits-title">Моя выгода</h2><div className="k-card">
    <Row icon="discount" title="Следим за ценами" onClick={onWatches}/>
    <Row icon="invite" title="Пригласить друзей" subtitle={november?"Поделитесь ссылкой на приложение":"1 000 баллов за друга"} onClick={onInvite}/>
-   {!approved&&commerce.hotelierParticipants?.[user.phone]&&<Row icon="reception" title="Подтвердить статус отельера" onClick={onHotelier}/>}
+   {!approved&&<HotelierProfileEntry status={hotelierStatus} onVerify={onHotelier}/>}
   </div></section>
   <section className="profile-navigation-group" aria-labelledby="profile-settings-title"><h2 id="profile-settings-title">Настройки аккаунта</h2><div className="k-card">
    <Row icon="bell" title="Уведомления" onClick={onNotifications}/>
