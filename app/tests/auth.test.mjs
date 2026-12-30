@@ -6,6 +6,39 @@ function loggedIn(){return completeName(verifyCode(requestCode(initialState(),ph
 test('Российский номер нормализуется из локального, +7 и 8',()=>{for(const raw of [phone,'+7 (999) 000-00-00','8 999 000-00-00'])assert.equal(normalizePhone(raw),'+79990000000');for(const raw of ['','999','+19990000000'])assert.equal(normalizePhone(raw),null);});
 test('Неполный номер не создаёт запрос',()=>assert.throws(()=>requestCode(initialState(),'123'),/10 цифр/));
 test('Повтор ограничен 30 секундами, срок кода — 5 минут',()=>{const s=requestCode(initialState(),phone,1000);assert.throws(()=>requestCode(s,phone,30999),/Подождите/);assert.equal(requestCode(s,phone,31000).request.issuedAt,31000);assert.throws(()=>verifyCode(s,'123456',301000),/истёк/);});
+test('Прямой звонок не создаёт СМС, проверяет номер и продолжает нужный сценарий',()=>{
+ const direct=s=>startDemoLoginCall(s,1000,{phone});
+ assert.throws(()=>startDemoLoginCall(initialState(),1000,{phone:'123'}),/10 цифр/);
+ const waiting=direct(initialState());
+ assert.equal(waiting.request,null);
+ assert.equal(pendingDemoLoginCall(waiting).expiresAt,301000);
+ assert.throws(()=>verifyCode(waiting,'123456',1001),/Запросите/);
+ assert.throws(()=>verifyDemoLoginCall(waiting,'9990000001',1001),/указали/);
+ assert.throws(()=>verifyDemoLoginCall(waiting,phone,301000),/устарел/);
+ const approved=verifyDemoLoginCall(decodeState(JSON.stringify(waiting)),phone,1500);
+ assert.equal(approved.verifiedPhone,'+79990000000');
+ assert.equal(approved.pendingLoginCall,undefined);
+ const returning=direct({...loggedIn(),activePhone:null,returnTo:'profile'});
+ const guest=verifyDemoLoginCall(returning,phone,2000);
+ assert.equal(guest.activePhone,'+79990000000');
+ assert.equal(guest.returnTo,'profile');
+ const invited=direct({...initialState(),hotelierOnboarding:true,returnTo:'hotelier'});
+ const newUser=completeName(verifyDemoLoginCall(invited,phone,2000),'Анна');
+ assert.equal(newUser.hotelierTourTarget,'hotelier');
+});
+test('Переход между СМС и звонком сохраняет таймер и отменяет устаревшие запросы',()=>{
+ const direct=startDemoLoginCall(initialState(),1000,{phone});
+ const sms=requestCode(direct,phone,2000);
+ assert.equal(sms.pendingLoginCall,undefined);
+ assert.throws(()=>verifyDemoLoginCall(sms,phone,2050),/устарел/);
+ const call=startDemoLoginCall(sms,2100,{allowDuringResend:true});
+ assert.deepEqual(call.request,sms.request);
+ assert.equal(pendingDemoLoginCall(call).phone,sms.request.phone);
+ assert.throws(()=>requestCode(call,phone,2200),/Подождите/);
+ assert.equal(verifyDemoLoginCall(call,phone,2300).verifiedPhone,sms.request.phone);
+ const changed=startDemoLoginCall(direct,2400,{phone:'9990000001'});
+ assert.throws(()=>verifyDemoLoginCall(changed,phone,2500),/указали/);
+});
 test('Исходящий звонок подтверждает тот же номер после таймера без ввода кода',()=>{
  const sms=requestCode({...loggedIn(),activePhone:null,returnTo:'find'},phone,1000);
  assert.throws(()=>startDemoLoginCall(sms,30999),/Дождитесь/);

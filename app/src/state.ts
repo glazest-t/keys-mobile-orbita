@@ -4,7 +4,8 @@ import {normalizeContactPhone} from './travelers/contactPhone.ts';
 export type Traveler = {id:string; name:string; surname:string; patronymic:string; birthDate:string; citizenship:string; phone:string; email:string; primary?:boolean; phoneOptional?:true};
 export type User = {language?:'ru'|'en';travelStyleIntro?:'pending'|'seen';demoDeviceAccess?:boolean;photo?:string;helpBrowse?:{query:string;category:string};supportRequests?:import('./profile/support').SupportRequest[];supportDraft?:import('./profile/support').SupportDraft;supportMessages?:import('./profile/support').SupportMessage[];supportProgress?:import('./profile/support').SupportProgress;settings?:import('./profile/settings').ProfileSettings;phone:string; name:string; travelers:Traveler[]};
 export type CodeRequest = {phone:string; issuedAt:number; expiresAt:number; resendAt:number};
-export type DemoLoginCall={phone:string;smsIssuedAt:number;expiresAt:number};
+// A direct outgoing call has no associated SMS request.
+export type DemoLoginCall={phone:string;smsIssuedAt:number|null;expiresAt:number};
 export type State = {hotelierEntryVariant?:'pilot';hotelierTourTarget?:'hotelier'|'trips';securityRecoveryPhone?:string;demoRegistrationPhone?:string;hotelierInviter?:{name:string;hotel:string};hotelierOnboarding?:boolean;hotelierReturnTo?:string;version:1; onboarded:boolean; users:Record<string,User>; activePhone:string|null; request:CodeRequest|null; pendingLoginCall?:DemoLoginCall; verifiedPhone:string|null; returnTo:string; selectedTravelerId?:string};
 export const STORAGE_KEY='keys-orbita-demo-v1';
 export const codeRetryDelayMs=30_000;
@@ -13,8 +14,12 @@ export function initialState():State{return {version:1,onboarded:false,users:{},
 export function normalizePhone(raw:string){let digits=raw.replace(/\D/g,'');if(digits.length===11&&['7','8'].includes(digits[0]))digits=digits.slice(1);return /^\d{10}$/.test(digits)?'+7'+digits:null;}
 export function displayPhone(value:string){const n=value.replace(/\D/g,'').slice(-10);return n.length===10?`+7 ${n.slice(0,3)} ${n.slice(3,6)}-${n.slice(6,8)}-${n.slice(8)}`:value;}
 export function validName(value:string){const v=value.trim();return v.length>=2&&v.length<=40&&/^[\p{L}]+(?:[ '\-’][\p{L}]+)*$/u.test(v);}
-export function requestCode(state:State,raw:string,now=Date.now()):State{
+export function loginPhone(raw:string){
  const phone=normalizePhone(raw);if(!phone)throw Error(entryEditorialText("ДОП-010", "Введите 10 цифр номера после +7", "Должно быть 10 цифр после +7"));
+ return phone;
+}
+export function requestCode(state:State,raw:string,now=Date.now()):State{
+ const phone=loginPhone(raw);
  if(state.request?.phone===phone&&state.request.resendAt>now)throw Error(entryEditorialText("ДОП-011", "Подождите перед повторной отправкой", "Попробуйте ещё раз"));
  const next={...state,request:{phone,issuedAt:now,expiresAt:now+verificationLifetimeMs,resendAt:now+codeRetryDelayMs},verifiedPhone:null};
  delete next.pendingLoginCall;
@@ -28,15 +33,22 @@ export function verifyCode(state:State,code:string,now=Date.now()):State{
 }
 export function pendingDemoLoginCall(state:State){
  const call=state.pendingLoginCall;
- return call&&state.request?.phone===call.phone&&state.request.issuedAt===call.smsIssuedAt&&Number.isFinite(call.expiresAt)?call:undefined;
+ if(!call||!Number.isFinite(call.expiresAt))return;
+ if(call.smsIssuedAt===null){
+  if(state.request||state.activePhone||state.verifiedPhone||typeof call.phone!=='string'||normalizePhone(call.phone)!==call.phone)return;
+  return call;
+ }
+ return state.request?.phone===call.phone&&state.request.issuedAt===call.smsIssuedAt?call:undefined;
 }
-export function startDemoLoginCall(state:State,now=Date.now()):State{
- const request=state.request;
- if(!request)throw Error('Сначала укажите номер телефона');
- if(now<request.resendAt)throw Error('Дождитесь окончания таймера');
+export function startDemoLoginCall(state:State,now=Date.now(),options:{phone?:string;allowDuringResend?:boolean}={}):State{
+ const request=options.phone===undefined?state.request:null;
+ const phone=options.phone===undefined?request?.phone:loginPhone(options.phone);
+ if(!phone)throw Error('Сначала укажите номер телефона');
+ if(request&&now<request.resendAt&&!options.allowDuringResend)throw Error('Дождитесь окончания таймера');
  const pending=pendingDemoLoginCall(state);
- if(pending&&now<pending.expiresAt)return state;
- return {...state,pendingLoginCall:{phone:request.phone,smsIssuedAt:request.issuedAt,expiresAt:now+verificationLifetimeMs}};
+ const smsIssuedAt=request?.issuedAt??null;
+ if(pending?.phone===phone&&pending.smsIssuedAt===smsIssuedAt&&now<pending.expiresAt)return state;
+ return {...state,request,verifiedPhone:null,pendingLoginCall:{phone,smsIssuedAt,expiresAt:now+verificationLifetimeMs}};
 }
 export function verifyDemoLoginCall(state:State,callerPhone:string,now=Date.now()):State{
  const call=pendingDemoLoginCall(state);
